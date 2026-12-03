@@ -25,8 +25,15 @@ describe('readReferences', () => {
     expect(references).toEqual({
       source: 'reflector_fx',
       readings: [
-        { status: 'ok', fiat: 'USD', price: 100_000_000_000_000n, decimals: 14, oracleTime: null },
-        { status: 'ok', fiat: 'EUR', price: 109_531_321_156_430n, decimals: 14, oracleTime: 1_795_683_300 },
+        { status: 'ok', fiat: 'USD', price: 100_000_000_000_000n, decimals: 14, oracleTime: null, expiresAt: null },
+        {
+          status: 'ok',
+          fiat: 'EUR',
+          price: 109_531_321_156_430n,
+          decimals: 14,
+          oracleTime: 1_795_683_300,
+          expiresAt: 1_801_021_216,
+        },
       ],
     });
   });

@@ -5,7 +5,7 @@ import { buildLedgerSource, buildReferenceFeed } from '@fair-fx/core/testing';
 import { WriteRunOutcome } from '@fair-fx/db/writes';
 
 describe('runLogLine', () => {
-  it('reports the ledger clock, the age of each price and how each venue answered', async () => {
+  it('reports the ledger clock, the age and expiry date of each price and how each venue answered', async () => {
     const noRoute = buildVenueAdapter({
       id: VenueId.Aquarius,
       quote: () => Promise.resolve({ status: QuoteStatus.NoRoute, cause: NoRouteCause.NoPath }),
@@ -24,8 +24,8 @@ describe('runLogLine', () => {
       referenceState: 'fresh',
       clock: { status: 'usable', sequence: 65_693_709, closeTime: 1_795_754_616, skewMilliseconds: -5_000 },
       references: [
-        { fiat: 'USD', status: 'ok', oracleTime: null, ageSeconds: null },
-        { fiat: 'EUR', status: 'ok', oracleTime: 1_795_754_556, ageSeconds: 60 },
+        { fiat: 'USD', status: 'ok', oracleTime: null, ageSeconds: null, expiresAt: null },
+        { fiat: 'EUR', status: 'ok', oracleTime: 1_795_754_556, ageSeconds: 60, expiresAt: 1_801_021_216 },
       ],
       quotes: { sdex: { ok: 4 }, aquarius: { 'no_route:no_path': 4 } },
       shortfalls: 4,

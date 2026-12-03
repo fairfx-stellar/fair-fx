@@ -20,6 +20,8 @@ export interface ReferenceLog {
   readonly oracleTime?: number | null;
   /** `null` when the run has no ledger close time, or for the feed's base currency. */
   readonly ageSeconds?: number | null;
+  /** Unix seconds. `null` for the feed's base currency, absent when the read gave no price. */
+  readonly expiresAt?: number | null;
   readonly reason?: string;
 }
 

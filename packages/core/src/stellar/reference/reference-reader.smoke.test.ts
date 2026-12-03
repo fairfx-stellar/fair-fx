@@ -25,6 +25,7 @@ describe.skipIf(!SMOKE)('the live Reflector fiat feed', () => {
     price: expect.toSatisfy((price: bigint) => price > 50_000_000_000_000n && price < 200_000_000_000_000n),
     decimals: 14,
     oracleTime: expect.any(Number),
+    expiresAt: expect.any(Number),
   };
 
   it('holds a plausible EUR price on mainnet, at the addresses in config/', async () => {

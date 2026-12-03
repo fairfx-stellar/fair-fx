@@ -4,7 +4,7 @@ import type { ReferenceSet } from '../quotes/index.ts';
 
 /**
  * The samples a run stores for its reference reads: one per read, whether or not it gave a price.
- * The feed's base currency is left out: its price is a constant and has no oracle time.
+ * The feed's base currency is left out: its price is a constant, with no oracle time and no expiry date.
  */
 export function toReferenceSamples({ source, readings }: ReferenceSet): ReferenceSample[] {
   return readings.flatMap((reading): ReferenceSample[] => {
@@ -12,8 +12,8 @@ export function toReferenceSamples({ source, readings }: ReferenceSet): Referenc
       return [{ source, reading }];
     }
 
-    const { oracleTime } = reading;
+    const { oracleTime, expiresAt } = reading;
 
-    return oracleTime === null ? [] : [{ source, reading: { ...reading, oracleTime } }];
+    return oracleTime === null || expiresAt === null ? [] : [{ source, reading: { ...reading, oracleTime, expiresAt } }];
   });
 }

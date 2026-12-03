@@ -11,8 +11,11 @@ import type {
   VenueId,
 } from '@fair-fx/core';
 
-/** A price as a run stores it. The feed's base currency has no oracle time, and is not stored. */
-export type StoredPrice = ReferencePrice & { readonly oracleTime: number };
+/**
+ * A price as a run stores it. The feed's base currency has no oracle time and no expiry date, and is
+ * not stored.
+ */
+export type StoredPrice = ReferencePrice & { readonly oracleTime: number; readonly expiresAt: number };
 
 /** One read of a reference price in a run, whether or not it gave a price. */
 export interface ReferenceSample {

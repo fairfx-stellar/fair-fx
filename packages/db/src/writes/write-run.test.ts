@@ -48,6 +48,7 @@ describe('writeRun', () => {
           price: '109531321156430',
           decimals: 14,
           oracle_time: new Date('2026-11-26T08:55:00.000Z'),
+          expires_at: new Date('2027-01-27T03:40:16.000Z'),
           reason: null,
         },
       ],
@@ -107,7 +108,7 @@ describe('writeRun', () => {
     await writeRun(testDatabase.database, run);
 
     expect((await readStored(testDatabase.database)).references).toEqual([
-      { source: 'reflector_fx', symbol: 'EUR', price: null, decimals: null, oracle_time: null, ...stored },
+      { source: 'reflector_fx', symbol: 'EUR', price: null, decimals: null, oracle_time: null, expires_at: null, ...stored },
     ]);
   });
 

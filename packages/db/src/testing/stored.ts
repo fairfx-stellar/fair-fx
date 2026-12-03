@@ -13,7 +13,7 @@ export async function readStored(database: Database): Promise<Stored> {
     'SELECT slot, started_at, finished_at, ledger, reference_state FROM run ORDER BY slot',
   );
   const references = await database.query(
-    `SELECT source, symbol, status, price, decimals, oracle_time, reason
+    `SELECT source, symbol, status, price, decimals, oracle_time, expires_at, reason
      FROM reference_sample ORDER BY run_id, source, symbol`,
   );
   const quotes = await database.query(

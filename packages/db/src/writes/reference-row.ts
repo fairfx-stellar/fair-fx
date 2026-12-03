@@ -1,7 +1,8 @@
 import { ReferenceStatus } from '@fair-fx/core';
+import { isoTime } from './iso-time.ts';
+import { NO_PRICE } from './reference-row.constants.ts';
 import type { ReferenceSample } from './run.types.ts';
 import type { ReferenceRow } from './sample-row.types.ts';
-import { MILLISECONDS_PER_SECOND } from './time.constants.ts';
 
 /** The row a reference sample is stored as. A read that gave no price keeps its status and its reason. */
 export function toReferenceRow({ source, reading }: ReferenceSample): ReferenceRow {
@@ -13,13 +14,14 @@ export function toReferenceRow({ source, reading }: ReferenceSample): ReferenceR
         ...row,
         price: reading.price.toString(),
         decimals: reading.decimals,
-        oracle_time: new Date(reading.oracleTime * MILLISECONDS_PER_SECOND).toISOString(),
+        oracle_time: isoTime(reading.oracleTime),
+        expires_at: isoTime(reading.expiresAt),
         reason: null,
       };
     case ReferenceStatus.Missing:
-      return { ...row, price: null, decimals: null, oracle_time: null, reason: null };
+      return { ...row, ...NO_PRICE, reason: null };
     case ReferenceStatus.Invalid:
     case ReferenceStatus.Unavailable:
-      return { ...row, price: null, decimals: null, oracle_time: null, reason: reading.reason };
+      return { ...row, ...NO_PRICE, reason: reading.reason };
   }
 }

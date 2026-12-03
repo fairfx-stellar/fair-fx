@@ -7,10 +7,11 @@ export const INSERT_RUN_SQL = `
 
 /** Inserts the reference samples of run `$1` from `$2`, a JSON array of rows keyed by column name. */
 export const INSERT_REFERENCE_SAMPLES_SQL = `
-  INSERT INTO reference_sample (run_id, source, symbol, status, price, decimals, oracle_time, reason)
-  SELECT $1, source, symbol, status, price, decimals, oracle_time, reason
+  INSERT INTO reference_sample (run_id, source, symbol, status, price, decimals, oracle_time, expires_at, reason)
+  SELECT $1, source, symbol, status, price, decimals, oracle_time, expires_at, reason
   FROM jsonb_to_recordset($2::jsonb) AS sample (
-    source TEXT, symbol TEXT, status TEXT, price NUMERIC, decimals SMALLINT, oracle_time TIMESTAMPTZ, reason TEXT
+    source TEXT, symbol TEXT, status TEXT, price NUMERIC, decimals SMALLINT, oracle_time TIMESTAMPTZ,
+    expires_at TIMESTAMPTZ, reason TEXT
   )`;
 
 /** Inserts the quote samples of run `$1` from `$2`, a JSON array of rows keyed by column name. */
