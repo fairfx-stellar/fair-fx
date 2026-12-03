@@ -10,6 +10,10 @@ export enum LogEvent {
   RunFailed = 'run_failed',
   /** An idle connection of the database pool broke. */
   DatabaseError = 'database_error',
+  /** A CSV export wrote all its rows. */
+  Export = 'export',
+  /** A CSV export stopped: bad arguments or settings, or the database failed. Its output is incomplete. */
+  ExportFailed = 'export_failed',
 }
 
 /** One reference read, as plain JSON. The age is in seconds by the close time of the latest ledger. */
@@ -47,9 +51,21 @@ export interface RunLogLine {
   readonly shortfalls: number;
 }
 
+/** The line a finished CSV export logs. `from` and `to` are ISO times, `to` not included. */
+export interface ExportLogLine {
+  readonly event: LogEvent.Export;
+  readonly pair: string;
+  readonly from: string;
+  readonly to: string;
+  readonly rows: number;
+}
+
+/** The events that end in a failure line. */
+export type FailureEvent = LogEvent.RunFailed | LogEvent.DatabaseError | LogEvent.ExportFailed;
+
 export interface FailureLogLine {
-  readonly event: LogEvent.RunFailed | LogEvent.DatabaseError;
+  readonly event: FailureEvent;
   readonly reason: string;
 }
 
-export type LogLine = RunLogLine | FailureLogLine;
+export type LogLine = RunLogLine | ExportLogLine | FailureLogLine;

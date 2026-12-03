@@ -1,7 +1,7 @@
 {
   "name": "@fair-fx/db",
   "version": "0.0.1",
-  "description": "All Postgres access: the migrations and what a collector run writes.",
+  "description": "All Postgres access: the migrations, what a collector run writes and what an export reads.",
   "license": "Apache-2.0",
   "private": true,
   "type": "module",
@@ -16,6 +16,11 @@
       "@fair-fx/source": "./src/writes/index.ts",
       "types": "./dist/writes/index.d.ts",
       "default": "./dist/writes/index.js"
+    },
+    "./reads": {
+      "@fair-fx/source": "./src/reads/index.ts",
+      "types": "./dist/reads/index.d.ts",
+      "default": "./dist/reads/index.js"
     },
     "./testing": {
       "@fair-fx/source": "./src/testing/index.ts"
