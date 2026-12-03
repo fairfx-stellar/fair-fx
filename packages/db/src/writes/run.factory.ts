@@ -14,7 +14,7 @@ import type { FinishedRun, PricedQuoteSample, ReferenceSample, UnpricedQuoteSamp
 /** The slot every built run is for: 2026-11-26 08:55 UTC. */
 export const SLOT = new Date('2026-11-26T08:55:00.000Z');
 
-/** EUR at 1.0953 USD with 14 decimals, set by the feed at the start of `SLOT`. */
+/** EUR at 1.0953 USD with 14 decimals, set by the feed at the start of `SLOT`, kept until 2027-01-27 03:40:16 UTC. */
 export function buildReferenceSample(overrides: Partial<ReferenceSample> = {}): ReferenceSample {
   return {
     source: ReferenceSource.ReflectorFx,
@@ -24,6 +24,7 @@ export function buildReferenceSample(overrides: Partial<ReferenceSample> = {}): 
       price: 109_531_321_156_430n,
       decimals: 14,
       oracleTime: 1_795_683_300,
+      expiresAt: 1_801_021_216,
     },
     ...overrides,
   };

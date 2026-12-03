@@ -17,7 +17,7 @@ describe('migrate', () => {
 
     const applied = await migrate(testDatabase.url, discardLog);
 
-    expect(applied).toEqual(['0001_run-and-samples']);
+    expect(applied).toEqual(['0001_run-and-samples', '0002_reference-expires']);
     expect(await tableNames(testDatabase.database)).toEqual([
       'pgmigrations',
       'quote_sample',

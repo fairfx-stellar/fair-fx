@@ -33,6 +33,7 @@ describe('writeRun, values at the edge of what Postgres stores', () => {
       price: 123_456_789_012_345_678_901_234_567_890n,
       decimals: 14,
       oracleTime: 1_795_683_300,
+      expiresAt: 1_801_021_216,
     } as const;
     const priced = buildPricedQuoteSample();
     const run = buildFinishedRun({

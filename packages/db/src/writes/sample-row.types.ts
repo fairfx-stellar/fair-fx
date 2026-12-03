@@ -7,6 +7,8 @@ export interface ReferenceRow {
   readonly decimals: number | null;
   /** ISO 8601. */
   readonly oracle_time: string | null;
+  /** ISO 8601. */
+  readonly expires_at: string | null;
   readonly reason: string | null;
 }
 

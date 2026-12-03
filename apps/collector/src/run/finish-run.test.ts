@@ -3,7 +3,7 @@ import { buildLedgerClock, buildReferenceSet, buildRunReadings, buildTakenQuote 
 import { Fiat, LedgerStatus, NoRouteCause, QuoteErrorCause, QuoteStatus, ReferenceStatus } from '@fair-fx/core';
 import { buildReferencePrice, WEEKEND_WINDOW } from '@fair-fx/core/testing';
 
-const USD_READING = buildReferencePrice({ fiat: Fiat.Usd, price: 100_000_000_000_000n, oracleTime: null });
+const USD_READING = buildReferencePrice({ fiat: Fiat.Usd, price: 100_000_000_000_000n, oracleTime: null, expiresAt: null });
 
 describe('finishRun', () => {
   it('stores a run with a fresh reference under its slot, with the shortfall of the quote that paid', () => {
@@ -20,7 +20,14 @@ describe('finishRun', () => {
       references: [
         {
           source: 'reflector_fx',
-          reading: { status: 'ok', fiat: 'EUR', price: 109_531_321_156_430n, decimals: 14, oracleTime: 1_795_683_300 },
+          reading: {
+            status: 'ok',
+            fiat: 'EUR',
+            price: 109_531_321_156_430n,
+            decimals: 14,
+            oracleTime: 1_795_683_300,
+            expiresAt: 1_801_021_216,
+          },
         },
       ],
       quotes: [
@@ -90,6 +97,19 @@ describe('finishRun', () => {
       ledger,
       referenceState: 'unknown',
       references: [{ reading: { status: 'ok', fiat: 'EUR' } }],
+      quotes: [{ quote: { status: 'ok' }, shortfall: null }],
+    });
+  });
+
+  it('is unknown, with no shortfall and the missing read stored, when the feed has no EUR price', () => {
+    const missing = { status: ReferenceStatus.Missing as const, fiat: Fiat.Eur };
+    const readings = buildRunReadings({ references: buildReferenceSet({ readings: [USD_READING, missing] }) });
+
+    const run = finishRun(readings, WEEKEND_WINDOW);
+
+    expect(run).toMatchObject({
+      referenceState: 'unknown',
+      references: [{ source: 'reflector_fx', reading: { status: 'missing', fiat: 'EUR' } }],
       quotes: [{ quote: { status: 'ok' }, shortfall: null }],
     });
   });

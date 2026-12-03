@@ -7,7 +7,7 @@ export function buildReferenceSet(overrides: Partial<ReferenceSet> = {}): Refere
   return {
     source: ReferenceSource.ReflectorFx,
     readings: [
-      buildReferencePrice({ fiat: Fiat.Usd, price: 100_000_000_000_000n, oracleTime: null }),
+      buildReferencePrice({ fiat: Fiat.Usd, price: 100_000_000_000_000n, oracleTime: null, expiresAt: null }),
       buildReferencePrice(),
     ],
     ...overrides,

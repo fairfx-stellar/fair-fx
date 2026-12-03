@@ -1,6 +1,7 @@
 import { Contract, rpc, xdr } from '@stellar/stellar-sdk';
 import { DEFAULT_TIMEOUT_MS, type NetworkConfig, type ReferenceFeed } from '../../index.ts';
 import { simulateRead, type SimulationNetwork } from '../simulation/index.ts';
+import { fiatAsset } from './fiat-asset.ts';
 
 export type ReferenceFeedNetwork = SimulationNetwork & Pick<NetworkConfig, 'rpcUrl' | 'reflectorFiatFeed'>;
 
@@ -12,11 +13,7 @@ export function sorobanReferenceFeed(network: ReferenceFeedNetwork): ReferenceFe
 
   return {
     decimals: () => read(feed.call('decimals')),
-    lastPrice: (fiat) => {
-      // SEP-40 names a fiat currency as the enum variant `Other(Symbol)`.
-      const asset = xdr.ScVal.scvVec([xdr.ScVal.scvSymbol('Other'), xdr.ScVal.scvSymbol(fiat)]);
-
-      return read(feed.call('lastprice', asset));
-    },
+    lastPrice: (fiat) => read(feed.call('lastprice', fiatAsset(fiat))),
+    expires: (fiat) => read(feed.call('expires', fiatAsset(fiat))),
   };
 }
