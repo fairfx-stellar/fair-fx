@@ -1,8 +1,7 @@
-import { rateLeg, swapAssets } from '@fair-fx/core';
+import { measuredShortfallBps, rateLeg, swapAssets } from '@fair-fx/core';
 import type { Shortfall } from '@fair-fx/db/writes';
 import { INT32_MAX, INT32_MIN } from './quotes.constants.ts';
 import type { ReferenceSet, TakenQuote } from './quotes.types.ts';
-import { measuredShortfallBps } from './shortfall-bps.ts';
 
 /**
  * The shortfall to store for a quote that pays `amountOut`, or `null` when there is none to store:

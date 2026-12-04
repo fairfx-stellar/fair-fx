@@ -21,6 +21,7 @@ export {
 } from './pair/index.ts';
 export {
   floorOut,
+  measuredShortfallBps,
   rateLeg,
   RateMathError,
   RateMathErrorCode,

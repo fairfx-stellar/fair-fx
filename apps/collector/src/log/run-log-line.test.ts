@@ -1,7 +1,7 @@
 import { failureLogLine, LogEvent, runLogLine, runOnce, writeLogLine } from '@fair-fx/collector';
-import { buildCollectorPlan, buildCollectorPorts, buildVenueAdapter } from '@fair-fx/collector/testing';
+import { buildCollectorPlan, buildCollectorPorts } from '@fair-fx/collector/testing';
 import { NoRouteCause, QuoteErrorCause, QuoteStatus, VenueId } from '@fair-fx/core';
-import { buildLedgerSource, buildReferenceFeed } from '@fair-fx/core/testing';
+import { buildLedgerSource, buildReferenceFeed, buildVenueAdapter } from '@fair-fx/core/testing';
 import { WriteRunOutcome } from '@fair-fx/db/writes';
 
 describe('runLogLine', () => {

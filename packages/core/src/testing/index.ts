@@ -13,3 +13,4 @@ export {
 export { rateMathError } from './matchers.ts';
 export { hoursOpenInNewYorkWeekend } from './new-york-weekend.ts';
 export { legsOf, parseRateVectors } from './rate-vectors.ts';
+export { buildVenueAdapter } from '../venue/venue.factory.ts';
