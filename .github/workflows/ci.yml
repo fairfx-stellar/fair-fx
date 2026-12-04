@@ -10,16 +10,21 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   secrets:
     uses: ./.github/workflows/gitleaks.yml
 
   repo:
+    name: ${{ matrix.check }}
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [audit, lint, typecheck, deps]
     uses: ./.github/workflows/pnpm.yml
     with:
-      run: pnpm check:repo
+      run: pnpm run ${{ matrix.check }}
 
   test:
     name: ${{ matrix.package }}
