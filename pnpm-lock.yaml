@@ -234,6 +234,15 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
 
+  packages/cli:
+    dependencies:
+      '@fair-fx/sdk':
+        specifier: workspace:*
+        version: link:../sdk
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+
   packages/core:
     dependencies:
       '@stellar/stellar-sdk':
@@ -261,6 +270,15 @@ importers:
       '@types/pg':
         specifier: 8.23.1
         version: 8.23.1
+
+  packages/sdk:
+    dependencies:
+      '@fair-fx/core':
+        specifier: workspace:*
+        version: link:../core
+      '@fair-fx/venues':
+        specifier: workspace:*
+        version: link:../venues
 
   packages/venues:
     dependencies:
