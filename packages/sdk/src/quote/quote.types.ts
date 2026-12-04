@@ -28,18 +28,43 @@ export interface QuoteRequest {
   readonly amount: string;
 }
 
-/** How one venue answered, with what it pays as a decimal string. */
+/** Whether a venue's price was compared with the FX rate, and why not when it was not. */
+export enum FxComparison {
+  /** Compared: `shortfallBps` and `shortfallAmount` are set. */
+  Measured = 'measured',
+  /** The venue gave no price. */
+  NoQuote = 'no_quote',
+  /** No FX rate usable to compare with: a price could not be read, or its age could not be judged. */
+  NoReference = 'no_reference',
+  /** The amount in is worth less than one smallest unit of the output token at the FX rate, or the rate math refused it. */
+  NotMeasurable = 'not_measurable',
+}
+
+/** How one venue answered, with what it pays as a decimal string and how that compares with the FX rate. */
 export interface VenueQuote {
   readonly venue: VenueId;
   readonly quote: Quote;
   /** In whole units of the output token. `null` when the venue gave no price. */
   readonly amountOut: string | null;
+  readonly comparison: FxComparison;
   /**
-   * How far the venue pays below the FX rate, in basis points: negative when it pays more. `null`
-   * when there is no price, or no reference usable to compare with.
+   * How much less the venue pays than the FX rate, in basis points of `fxAmountOut`, rounded up.
+   * Positive means the user receives less than at the FX rate, negative means more. Set only when
+   * `comparison` is `measured`.
    */
   readonly shortfallBps: bigint | null;
+  /**
+   * `fxAmountOut` minus `amountOut`, in whole units of the output token, with the same sign as
+   * `shortfallBps`: `"19.1400000"` is 19.14 less than at the FX rate, `"-0.5519139"` is 0.5519139
+   * more. Set only when `comparison` is `measured`.
+   */
+  readonly shortfallAmount: string | null;
 }
+
+/** What the amount in is worth in the output token at the FX rate, or why it could not be priced. */
+export type FxAmount =
+  | { readonly amount: bigint }
+  | { readonly missing: FxComparison.NoReference | FxComparison.NotMeasurable };
 
 /** Every venue's answer for one swap, and the prices and ledger it was judged by. */
 export interface QuoteReport {
@@ -54,5 +79,12 @@ export interface QuoteReport {
   readonly references: readonly ReferenceReading[];
   /** Judged at the close time of the latest ledger. `unknown` when that ledger could not be read. */
   readonly referenceState: ReferenceState;
+  /**
+   * What `amountIn` is worth in the output token at the FX rate, in whole units, rounded down. The FX
+   * rate prices each token as its fiat (1 USDC = 1 USD, 1 EURC = 1 EUR), so a gap to it mixes the
+   * venue's spread with how far each stablecoin trades from its peg. `null` when it could not be
+   * priced; each venue's `comparison` says why.
+   */
+  readonly fxAmountOut: string | null;
   readonly venues: readonly VenueQuote[];
 }

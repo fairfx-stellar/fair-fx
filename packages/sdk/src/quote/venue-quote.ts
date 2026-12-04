@@ -1,38 +1,27 @@
-import {
-  formatDecimalAmount,
-  measuredShortfallBps,
-  QuoteStatus,
-  rateLeg,
-  type Quote,
-  type ReferenceReading,
-  type SwapAssets,
-  type VenueId,
-} from '@fair-fx/core';
-import type { VenueQuote } from './quote.types.ts';
+import { formatDecimalAmount, QuoteStatus, shortfallBps, type Quote, type VenueId } from '@fair-fx/core';
+import { FxComparison, type FxAmount, type VenueQuote } from './quote.types.ts';
+import { signedAmount } from './signed-amount.ts';
 
 /**
- * How `venue` answered a swap of `amountIn` from `assets.input` to `assets.output`. The shortfall is
- * measured against `references`, or left out when they are `null`, not usable to compare with.
+ * How `venue` answered, paying in a token of `decimals`, compared with `fx`, what the amount in is
+ * worth at the FX rate. A venue with no price, or an `fx` that is missing, gets no shortfall.
  */
-export function venueQuote(
-  venue: VenueId,
-  quote: Quote,
-  assets: SwapAssets,
-  amountIn: bigint,
-  references: readonly ReferenceReading[] | null,
-): VenueQuote {
+export function venueQuote(venue: VenueId, quote: Quote, decimals: number, fx: FxAmount): VenueQuote {
   if (quote.status !== QuoteStatus.Ok) {
-    return { venue, quote, amountOut: null, shortfallBps: null };
+    return { venue, quote, amountOut: null, comparison: FxComparison.NoQuote, shortfallBps: null, shortfallAmount: null };
   }
 
-  const input = references === null ? null : rateLeg(assets.input, references);
-  const output = references === null ? null : rateLeg(assets.output, references);
+  const amountOut = formatDecimalAmount(quote.amountOut, decimals);
+  if ('missing' in fx) {
+    return { venue, quote, amountOut, comparison: fx.missing, shortfallBps: null, shortfallAmount: null };
+  }
 
   return {
     venue,
     quote,
-    amountOut: formatDecimalAmount(quote.amountOut, assets.output.decimals),
-    shortfallBps:
-      input === null || output === null ? null : measuredShortfallBps(amountIn, quote.amountOut, input, output),
+    amountOut,
+    comparison: FxComparison.Measured,
+    shortfallBps: shortfallBps(fx.amount, quote.amountOut),
+    shortfallAmount: signedAmount(fx.amount - quote.amountOut, decimals),
   };
 }

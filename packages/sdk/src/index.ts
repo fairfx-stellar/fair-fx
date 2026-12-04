@@ -21,6 +21,7 @@ export {
   type ReferenceReading,
 } from '@fair-fx/core';
 export {
+  FxComparison,
   liveQuotePorts,
   QuoteRequestError,
   quoteVenues,

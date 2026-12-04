@@ -7,6 +7,7 @@ import {
   swapAssets,
   type Pair,
 } from '@fair-fx/core';
+import { fxAmount } from './fx-amount.ts';
 import type { QuotePorts, QuoteReport, QuoteRequest } from './quote.types.ts';
 import { readReferencesThenLedger } from './read-references-then-ledger.ts';
 import { requestAmount } from './request-amount.ts';
@@ -16,8 +17,8 @@ import { venueQuote } from './venue-quote.ts';
 /**
  * Asks every venue of `ports` what it would pay for `request`, and compares each answer with the FX
  * rate. The prices are judged at the close time of the latest ledger; when they are not usable, no
- * venue gets a shortfall. Throws a QuoteRequestError for a pair not in `pairs` or an amount that
- * does not parse. Reads only: nothing is signed or sent.
+ * venue gets a shortfall, and each says why. Throws a QuoteRequestError for a pair not in `pairs` or
+ * an amount that does not parse. Reads only: nothing is signed or sent.
  */
 export async function quoteVenues(
   ports: QuotePorts,
@@ -39,7 +40,7 @@ export async function quoteVenues(
     ledger.status === LedgerStatus.Ok
       ? referenceState(references, DEFAULT_MARKET_HOURS.closedWindow, ledger.closeTime)
       : ReferenceState.Unknown;
-  const comparable = state === ReferenceState.Unknown ? null : references;
+  const fx = fxAmount(amountIn, assets, state === ReferenceState.Unknown ? null : references);
 
   return {
     pair,
@@ -49,6 +50,7 @@ export async function quoteVenues(
     ledger,
     references,
     referenceState: state,
-    venues: quotes.map(({ venue, quote }) => venueQuote(venue, quote, assets, amountIn, comparable)),
+    fxAmountOut: 'amount' in fx ? formatDecimalAmount(fx.amount, assets.output.decimals) : null,
+    venues: quotes.map(({ venue, quote }) => venueQuote(venue, quote, assets.output.decimals, fx)),
   };
 }

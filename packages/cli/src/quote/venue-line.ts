@@ -1,5 +1,5 @@
 import { QuoteStatus, type PinnedAsset, type VenueQuote } from '@fair-fx/sdk';
-import { percentFromFx } from './percent-from-fx.ts';
+import { fxComparisonText } from './fx-comparison-text.ts';
 import { VENUE_COLUMN_WIDTH } from './quote.constants.ts';
 
 /** One line for how a venue answered: what it pays in `output` and how that compares with the FX rate. */
@@ -14,7 +14,5 @@ export function venueLine(venue: VenueQuote, output: PinnedAsset): string {
     return `${name}error (${quote.cause}): ${quote.reason}`;
   }
 
-  const comparison = venue.shortfallBps === null ? 'no FX rate to compare with' : percentFromFx(venue.shortfallBps);
-
-  return `${name}${venue.amountOut} ${output.code}  ${comparison}`;
+  return `${name}${venue.amountOut} ${output.code}  ${fxComparisonText(venue, output.code)}`;
 }

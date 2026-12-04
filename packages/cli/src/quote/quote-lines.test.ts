@@ -11,7 +11,7 @@ import {
 const REQUEST = { pair: 'USDC/EURC', direction: Direction.BaseToQuote, amount: '100' };
 
 describe('quoteLines', () => {
-  it('prints the swap, the EUR price with its age, then each venue with how it compares with the FX rate', async () => {
+  it('prints the swap, the EUR price with its age, the amount at the FX rate, then each venue with how much more or less it pays', async () => {
     const noRoute = () => Promise.resolve({ status: QuoteStatus.NoRoute as const, cause: NoRouteCause.NoPath });
     const timeout = () =>
       Promise.resolve({ status: QuoteStatus.Error as const, cause: QuoteErrorCause.Timeout, reason: 'no answer within 10000 ms' });
@@ -30,9 +30,11 @@ describe('quoteLines', () => {
       'USDC/EURC base_to_quote, 100.0000000 USDC to EURC',
       'Reference EUR 1.09531321156430 USD, set 2026-11-27T04:42:36.000Z, 60 s old at ledger 65693709',
       'Reference state: fresh',
-      'sdex      91.8500000 EURC  0.60% above the FX rate',
+      'At the FX rate: 91.2980861 EURC',
+      'sdex      91.8500000 EURC  0.60% more (+0.5519139 EURC)',
       'soroswap  no route (no_path)',
       'aquarius  error (timeout): no answer within 10000 ms',
+      'Quotes, not executed trades. Assumes 1 USDC = 1 USD and 1 EURC = 1 EUR.',
     ]);
   });
 
@@ -50,6 +52,7 @@ describe('quoteLines', () => {
       'Reference EUR: unavailable, simulation failed',
       'Reference state: unknown',
       'sdex      91.8500000 EURC  no FX rate to compare with',
+      'Quotes, not executed trades. Assumes 1 USDC = 1 USD and 1 EURC = 1 EUR.',
     ]);
   });
 });

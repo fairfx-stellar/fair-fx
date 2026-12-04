@@ -157,16 +157,21 @@ pnpm --silent fairfx quote --pair USDC/EURC --amount 10000
 
 ```text
 USDC/EURC base_to_quote, 10000.0000000 USDC to EURC
-Reference EUR 1.08224577495006 USD, set 2026-12-04T01:45:00.000Z, 82 s old at ledger 65812531
+Reference EUR 1.08237240119603 USD, set 2026-12-04T02:50:00.000Z, 47 s old at ledger 65813304
 Reference state: fresh
-sdex      9220.9130182 EURC  0.21% below the FX rate
-soroswap  8912.4630417 EURC  3.55% below the FX rate
-aquarius  9177.9682732 EURC  0.68% below the FX rate
+At the FX rate: 9238.9643240 EURC
+sdex      9224.6295181 EURC  0.16% less (-14.3348059 EURC)
+soroswap  8912.4630417 EURC  3.54% less (-326.5012823 EURC)
+aquarius  9178.5067587 EURC  0.66% less (-60.4575653 EURC)
+Quotes, not executed trades. Assumes 1 USDC = 1 USD and 1 EURC = 1 EUR.
 ```
 
 - Reads mainnet only and sends no transaction. Needs no database and no key.
 - `--amount` is in whole units of the input token. `--direction` is `base_to_quote` (default) or
   `quote_to_base`. `--network` defaults to `mainnet`; `config/networks.json` has no testnet entry yet.
+- `At the FX rate` is what the amount is worth at the Reflector price, with each token taken as its fiat.
+  Each venue line says how much less (or more) it pays than that, in percent (rounded up) and in the
+  output token. A gap mixes the venue's spread with how far each stablecoin trades from its peg.
 - The price's age is counted at the close time of the latest ledger. When the price cannot be judged
   (`Reference state: unknown`), each venue still shows what it pays, with no comparison.
 - A wrong call prints the usage on standard error and exits with 1. A venue that fails is one line

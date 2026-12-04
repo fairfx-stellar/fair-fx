@@ -1,2 +1,2 @@
 export { configDir } from './config/index.ts';
-export { parseQuoteCommand, percentFromFx, quoteLines, type QuoteArgs } from './quote/index.ts';
+export { fxDifference, parseQuoteCommand, quoteLines, type QuoteArgs } from './quote/index.ts';

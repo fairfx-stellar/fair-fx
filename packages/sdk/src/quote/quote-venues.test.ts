@@ -29,26 +29,42 @@ describe('quoteVenues', () => {
         { status: 'ok', fiat: 'EUR', price: 109_531_321_156_430n, decimals: 14, oracleTime: 1_795_754_556 },
       ],
       referenceState: 'fresh',
+      fxAmountOut: '91.2980861',
     });
     expect(report.venues).toEqual([
       {
         venue: 'sdex',
         quote: { status: 'ok', amountOut: 918_500_000n, route: { path: [] }, ledger: 65_693_709 },
         amountOut: '91.8500000',
+        comparison: 'measured',
         shortfallBps: -60n,
+        shortfallAmount: '-0.5519139',
       },
-      { venue: 'soroswap', quote: NO_ROUTE, amountOut: null, shortfallBps: null },
-      { venue: 'aquarius', quote: TIMEOUT, amountOut: null, shortfallBps: null },
+      { venue: 'soroswap', quote: NO_ROUTE, amountOut: null, comparison: 'no_quote', shortfallBps: null, shortfallAmount: null },
+      { venue: 'aquarius', quote: TIMEOUT, amountOut: null, comparison: 'no_quote', shortfallBps: null, shortfallAmount: null },
     ]);
   });
 
-  it('gives no shortfall when the latest ledger cannot be read to date the prices', async () => {
+  it('gives no shortfall, saying there is no FX rate, when the latest ledger cannot be read to date the prices', async () => {
     const ports = buildQuotePorts({ ledger: buildLedgerSource({ latestLedger: () => Promise.reject(new Error('fetch failed')) }) });
 
     const report = await quoteVenues(ports, PAIRS, { pair: 'USDC/EURC', direction: Direction.QuoteToBase, amount: '100' });
 
-    expect(report.referenceState).toBe('unknown');
-    expect(report.venues).toEqual([expect.objectContaining({ amountOut: '91.8500000', shortfallBps: null })]);
+    expect(report).toMatchObject({ referenceState: 'unknown', fxAmountOut: null });
+    expect(report.venues).toEqual([
+      expect.objectContaining({ amountOut: '91.8500000', comparison: 'no_reference', shortfallBps: null, shortfallAmount: null }),
+    ]);
+  });
+
+  it('gives no shortfall, saying it is not measurable, for an amount worth less than one smallest unit out', async () => {
+    const ports = buildQuotePorts();
+
+    const report = await quoteVenues(ports, PAIRS, { pair: 'USDC/EURC', direction: Direction.BaseToQuote, amount: '0.0000001' });
+
+    expect(report).toMatchObject({ referenceState: 'fresh', fxAmountOut: null });
+    expect(report.venues).toEqual([
+      expect.objectContaining({ comparison: 'not_measurable', shortfallBps: null, shortfallAmount: null }),
+    ]);
   });
 
   it.each([
