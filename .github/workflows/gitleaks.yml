@@ -16,7 +16,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: scan full history
+      # HEAD only: by default gitleaks scans every fetched branch, so one unmerged branch would fail every run.
+      - name: scan the history of the commit under test
         run: >-
           docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1
-          git /repo --config /repo/.gitleaks.toml --redact --no-banner --exit-code 1
+          git /repo --config /repo/.gitleaks.toml --log-opts=HEAD --redact --verbose --no-banner --exit-code 1

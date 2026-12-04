@@ -21,7 +21,8 @@
     "local:psql": "docker compose exec postgres psql --username postgres --dbname fairfx",
     "local:down": "docker compose down --volumes",
     "deps": "depcruise '{packages,apps}/*/src'",
-    "check:repo": "pnpm audit --audit-level high && pnpm lint && pnpm typecheck && pnpm deps",
+    "audit": "pnpm audit --audit-level high",
+    "check:repo": "pnpm run audit && pnpm lint && pnpm typecheck && pnpm deps",
     "check": "pnpm check:repo && pnpm test"
   },
   "devDependencies": {
