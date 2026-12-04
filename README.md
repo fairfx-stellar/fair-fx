@@ -89,6 +89,7 @@ pnpm test:smoke                                # live read-only calls to mainnet
 pnpm db:migrate                                # apply the migrations to the database at DATABASE_URL
 pnpm build                                     # compile every package to dist/, needed before pnpm collect
 pnpm collect                                   # one collector run on mainnet, stored at DATABASE_URL
+pnpm --silent export:csv --pair USDC/EURC --from 2026-11-26 --to 2026-11-27 > quotes.csv   # stored quotes as CSV
 pnpm local:collect                             # the same run in Docker, with its own Postgres server
 pnpm local:psql                                # psql in that server
 pnpm local:down                                # remove that server and its data
@@ -119,6 +120,22 @@ pnpm collect
 - This machine's clock must be kept in time (NTP): a run whose clock is more than 30 seconds from the
   ledger's is stored as `unknown`.
 
+### Export the stored quotes as CSV
+
+```sh
+export DATABASE_URL=postgres://postgres:local@127.0.0.1:5433/fairfx
+pnpm build
+pnpm --silent export:csv --pair USDC/EURC --from 2026-11-26 --to 2026-11-27 > quotes.csv
+```
+
+- One line per stored quote of the pair in the runs whose slot is in `[--from, --to)`, with the run's
+  columns and the Reflector price of the pair's currency other than USD (empty when the run has none).
+- `--from` and `--to` are a day (midnight UTC) or a time with its offset, like `2026-11-27T08:20:00Z`.
+- `--silent` keeps pnpm's own banner out of the file. The CSV goes to standard output; one `export` line
+  with the row count, or one `export_failed` line and exit code 1, goes to standard error. A failed
+  export leaves an incomplete file.
+- It reads only, and pages through the runs one day at a time, so a long range does not fill memory.
+
 ### The collector image
 
 ```sh
@@ -138,7 +155,7 @@ fair-fx/
 ├── compose.yaml             the collector and a Postgres server on this machine, with Docker only
 ├── config/                  networks, endpoints, contracts and pairs: code reads addresses from here
 ├── apps/
-│   └── collector/           the worker, private: one run per start, `pnpm collect`
+│   └── collector/           the worker, private: one run per start, `pnpm collect`; the CSV export, `pnpm export:csv`
 ├── packages/
 │   ├── core/                shared types and the rate math, no I/O in the main entry
 │   │   ├── src/stellar/     entry that reads the network through the Stellar SDK: the reference and latest ledger readers
@@ -147,7 +164,8 @@ fair-fx/
 │   │   └── src/             sdex/, soroswap/, aquarius/
 │   └── db/                  all Postgres access, private and not published
 │       ├── migrations/      the schema, as SQL files
-│       └── src/writes/      the write of one collector run
+│       ├── src/writes/      the write of one collector run
+│       └── src/reads/       the read of stored quotes for the CSV export
 ├── deploy/
 │   └── collector/           the Dockerfile of the collector image
 ├── contracts/               Soroban contracts, an empty Cargo workspace for now
