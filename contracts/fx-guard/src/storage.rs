@@ -22,6 +22,14 @@ pub fn set_oracle(env: &Env, oracle: &Address) {
     env.storage().instance().set(&DataKey::Oracle, oracle);
 }
 
+/// The feed fixed at deployment. The constructor always sets it.
+pub fn get_oracle(env: &Env) -> Address {
+    env.storage()
+        .instance()
+        .get(&DataKey::Oracle)
+        .expect("the constructor sets the oracle")
+}
+
 /// Keeps the contract instance and its code live. Without an admin, only calls keep it alive.
 pub fn extend_instance(env: &Env) {
     let max_ttl = env.storage().max_ttl();

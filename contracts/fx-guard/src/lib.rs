@@ -10,16 +10,12 @@
 mod asset_rules;
 mod constants;
 mod error;
+mod evaluation;
+mod market_hours;
 mod oracle;
 mod policy_rules;
-#[cfg_attr(
-    not(test),
-    expect(
-        dead_code,
-        reason = "floor and check, the next change, are the first callers"
-    )
-)]
 mod rate_math;
+mod reference;
 mod storage;
 mod types;
 
@@ -33,6 +29,7 @@ use soroban_sdk::{Address, Env, contract, contractimpl};
 
 use asset_rules::check_assets;
 use constants::ORACLE_DECIMALS;
+use evaluation::evaluate;
 use oracle::OracleClient;
 use policy_rules::check_policy_values;
 
@@ -95,5 +92,38 @@ impl FxGuard {
         asset_out: Address,
     ) -> Option<Policy> {
         storage::get_policy(&env, &owner, &asset_in, &asset_out)
+    }
+
+    /// The reference output and the least `owner` accepts now for paying `amount_in` of
+    /// `asset_in` for `asset_out`. Mode B sets the floor as the path payment minimum.
+    pub fn floor(
+        env: Env,
+        owner: Address,
+        asset_in: Address,
+        asset_out: Address,
+        amount_in: i128,
+    ) -> Result<Evaluation, Error> {
+        let policy =
+            storage::get_policy(&env, &owner, &asset_in, &asset_out).ok_or(Error::NoPolicy)?;
+
+        evaluate(&env, &policy, amount_in)
+    }
+
+    /// Like `floor`, and refuses with `BelowFloor` when `amount_out` is under the floor, so a
+    /// client reads the reason from simulation.
+    pub fn check(
+        env: Env,
+        owner: Address,
+        asset_in: Address,
+        asset_out: Address,
+        amount_in: i128,
+        amount_out: i128,
+    ) -> Result<Evaluation, Error> {
+        let evaluation = Self::floor(env, owner, asset_in, asset_out, amount_in)?;
+        if amount_out < evaluation.floor {
+            return Err(Error::BelowFloor);
+        }
+
+        Ok(evaluation)
     }
 }
