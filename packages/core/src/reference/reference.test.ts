@@ -1,14 +1,16 @@
 import { baseReference, Fiat, referenceAgeSeconds, ReferenceStatus, toReferenceReading } from '@fair-fx/core';
-import { EUR_FEED_PRICE } from '@fair-fx/core/testing';
+import { EUR_FEED_EXPIRES, EUR_FEED_PRICE } from '@fair-fx/core/testing';
 
 // Unix seconds. PRICE_SET_AT is the timestamp in EUR_FEED_PRICE: 2026-11-26 08:55:00 UTC.
 const PRICE_SET_AT = 1_795_683_300;
 const ONE_DAY_LATER = 1_795_769_700;
 const ONE_SECOND_EARLIER = 1_795_683_299;
+// EUR_FEED_EXPIRES: 2027-01-27 03:40:16 UTC.
+const FEED_EXPIRES_AT = 1_801_021_216;
 
 describe('toReferenceReading', () => {
-  it('returns the price, its decimals and the oracle time in seconds', () => {
-    const reading = toReferenceReading(Fiat.Eur, 14, EUR_FEED_PRICE);
+  it('returns the price, its decimals, the oracle time and the expiry date in seconds', () => {
+    const reading = toReferenceReading(Fiat.Eur, 14, EUR_FEED_PRICE, EUR_FEED_EXPIRES);
 
     expect(reading).toEqual({
       status: ReferenceStatus.Ok,
@@ -16,11 +18,12 @@ describe('toReferenceReading', () => {
       price: 109_531_321_156_430n, // 1.0953 USD
       decimals: 14,
       oracleTime: PRICE_SET_AT,
+      expiresAt: FEED_EXPIRES_AT,
     });
   });
 
-  it('returns missing when the feed has no price', () => {
-    const reading = toReferenceReading(Fiat.Eur, 14, null);
+  it('returns missing when the feed has no price, whatever its expiry date', () => {
+    const reading = toReferenceReading(Fiat.Eur, 14, null, null);
 
     expect(reading).toEqual({ status: ReferenceStatus.Missing, fiat: Fiat.Eur });
   });
@@ -32,15 +35,18 @@ describe('toReferenceReading', () => {
     { what: 'a negative price', decimals: 14, lastPrice: { ...EUR_FEED_PRICE, price: -1n }, reason: /^feed price: / },
     { what: 'a price without a timestamp', decimals: 14, lastPrice: { price: 1n }, reason: /^feed price: / },
     { what: 'an answer that is not a price', decimals: 14, lastPrice: 'EUR', reason: /^feed price: / },
-  ])('reports $what as invalid', ({ decimals, lastPrice, reason }) => {
-    const reading = toReferenceReading(Fiat.Eur, decimals, lastPrice);
+    { what: 'a price without an expiry date', decimals: 14, lastPrice: EUR_FEED_PRICE, expires: null, reason: /^feed expires: / },
+    { what: 'an expiry date before 1970', decimals: 14, lastPrice: EUR_FEED_PRICE, expires: -1n, reason: /^feed expires: / },
+    { what: 'an expiry date as a number', decimals: 14, lastPrice: EUR_FEED_PRICE, expires: 1_801_021_216, reason: /^feed expires: / },
+  ])('reports $what as invalid', ({ decimals, lastPrice, expires = EUR_FEED_EXPIRES, reason }) => {
+    const reading = toReferenceReading(Fiat.Eur, decimals, lastPrice, expires);
 
     expect(reading).toEqual({ status: ReferenceStatus.Invalid, fiat: Fiat.Eur, reason: expect.stringMatching(reason) });
   });
 });
 
 describe('baseReference', () => {
-  it('prices USD at 10^14 with no oracle time', () => {
+  it('prices USD at 10^14 with no oracle time and no expiry date', () => {
     const reference = baseReference();
 
     expect(reference).toEqual({
@@ -49,6 +55,7 @@ describe('baseReference', () => {
       price: 100_000_000_000_000n, // 1 USD
       decimals: 14,
       oracleTime: null,
+      expiresAt: null,
     });
   });
 });

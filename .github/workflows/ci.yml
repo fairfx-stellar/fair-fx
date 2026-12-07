@@ -10,16 +10,21 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   secrets:
     uses: ./.github/workflows/gitleaks.yml
 
   repo:
+    name: ${{ matrix.check }}
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [audit, lint, typecheck, deps]
     uses: ./.github/workflows/pnpm.yml
     with:
-      run: pnpm check:repo
+      run: pnpm run ${{ matrix.check }}
 
   test:
     name: ${{ matrix.package }}
@@ -30,6 +35,26 @@ jobs:
     uses: ./.github/workflows/pnpm.yml
     with:
       run: pnpm --filter @fair-fx/${{ matrix.package }} test
+
+  contracts:
+    name: ${{ matrix.check }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - check: fmt
+            run: cargo fmt --all --check
+          - check: clippy
+            run: cargo clippy --all-targets -- -D warnings
+          - check: test
+            run: cargo test
+          - check: build
+            run: stellar contract build
+            stellar-cli: true
+    uses: ./.github/workflows/cargo.yml
+    with:
+      run: ${{ matrix.run }}
+      stellar-cli: ${{ matrix.stellar-cli || false }}
 
   image:
     name: collector image
@@ -51,7 +76,7 @@ jobs:
 
   ci:
     if: always()
-    needs: [secrets, repo, test, image]
+    needs: [secrets, repo, test, contracts, image]
     uses: ./.github/workflows/gate.yml
     with:
       results: ${{ toJSON(needs) }}

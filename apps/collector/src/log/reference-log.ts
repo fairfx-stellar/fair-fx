@@ -11,6 +11,7 @@ export function referenceLog(reading: ReferenceReading, closeTime: number | null
         status,
         oracleTime: reading.oracleTime,
         ageSeconds: closeTime === null ? null : referenceAgeSeconds(reading, closeTime),
+        expiresAt: reading.expiresAt,
       };
     case ReferenceStatus.Missing:
       return { fiat, status };

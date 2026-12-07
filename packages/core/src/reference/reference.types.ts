@@ -41,6 +41,11 @@ export interface ReferencePrice {
    * never ages.
    */
   readonly oracleTime: number | null;
+  /**
+   * When the feed stops keeping a price for the currency unless someone extends it, in Unix seconds.
+   * `null` for the feed's base currency, which the feed holds no entry for.
+   */
+  readonly expiresAt: number | null;
 }
 
 export interface ReferenceMissing {
@@ -64,9 +69,12 @@ export interface FeedPrice {
   readonly timestamp: bigint;
 }
 
-/** The two SEP-40 calls a reference read makes. Each resolves to what the feed returned, unchecked. */
+/** The calls a reference read makes. Each resolves to what the feed returned, unchecked. */
 export interface ReferenceFeed {
+  /** SEP-40. */
   decimals(): Promise<unknown>;
-  /** Resolves to `null` when the feed has no price for `fiat`. */
+  /** SEP-40. Resolves to `null` when the feed has no price for `fiat`. */
   lastPrice(fiat: Fiat): Promise<unknown>;
+  /** Reflector's own call, not SEP-40. Resolves to Unix seconds, or `null` when the feed has no date. */
+  expires(fiat: Fiat): Promise<unknown>;
 }

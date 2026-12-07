@@ -3,7 +3,7 @@ import { buildReferenceSet, buildTakenQuote } from '@fair-fx/collector/testing';
 import { Direction, Fiat, ReferenceStatus } from '@fair-fx/core';
 import { buildPair, buildReferencePrice, EURC } from '@fair-fx/core/testing';
 
-const USD_READING = buildReferencePrice({ fiat: Fiat.Usd, price: 100_000_000_000_000n, oracleTime: null });
+const USD_READING = buildReferencePrice({ fiat: Fiat.Usd, price: 100_000_000_000_000n, oracleTime: null, expiresAt: null });
 /** EUR at exactly 1 USD, so the reference output equals the amount in. */
 const AT_PARITY = buildReferenceSet({
   readings: [USD_READING, buildReferencePrice({ fiat: Fiat.Eur, price: 100_000_000_000_000n })],

@@ -1,6 +1,8 @@
 export { failureLogLine } from './failure-log-line.ts';
 export {
   LogEvent,
+  type ExportLogLine,
+  type FailureEvent,
   type FailureLogLine,
   type LogLine,
   type QuoteTally,

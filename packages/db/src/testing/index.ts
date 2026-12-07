@@ -6,6 +6,8 @@ export {
   buildReferenceSample,
   SLOT,
 } from '../writes/run.factory.ts';
+export { buildExportRow } from '../reads/export.factory.ts';
+export { allPages } from './all-pages.ts';
 export { discardLog } from './discard-log.ts';
 export { commitHeldSlot, holdSlot, untilASessionWaits } from './held-slot.ts';
 export { openSilentServer, type SilentServer } from './silent-server.ts';
