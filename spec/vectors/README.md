@@ -1,7 +1,9 @@
 # Test vectors
 
 `rate-math.json` holds the cases the rate math must satisfy. The TypeScript tests in `packages/core`
-read it, and the Rust tests of the contract will read the same file, so both stay on one definition.
+and the Rust tests of `contracts/fx-guard` both read it, so both stay on one definition. The contract
+runs the `ref_out` and `floor` cases; `shortfall_bps` is TypeScript only, since the contract compares
+an output with the floor and never computes a shortfall.
 
 - Integers are decimal strings, because they do not fit a JSON number. Decimals stay numbers.
 - Amounts are in the token's smallest unit. Prices are USD with 14 decimals.

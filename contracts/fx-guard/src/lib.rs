@@ -12,6 +12,14 @@ mod constants;
 mod error;
 mod oracle;
 mod policy_rules;
+#[cfg_attr(
+    not(test),
+    expect(
+        dead_code,
+        reason = "floor and check, the next change, are the first callers"
+    )
+)]
+mod rate_math;
 mod storage;
 mod types;
 
