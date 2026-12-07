@@ -27,4 +27,6 @@ pub enum Error {
     MathOverflow = 10,
     /// The policy breaks a rule checked when it is set.
     InvalidPolicy = 11,
+    /// An asset is not a token contract, or both assets are the same.
+    InvalidAsset = 12,
 }

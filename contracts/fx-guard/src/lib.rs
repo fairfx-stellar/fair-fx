@@ -7,9 +7,11 @@
 //! - The contract never holds a token.
 #![no_std]
 
+mod asset_rules;
 mod constants;
 mod error;
 mod oracle;
+mod policy_rules;
 mod storage;
 mod types;
 
@@ -21,8 +23,10 @@ pub use types::{ClosedHours, Evaluation, Policy, WeeklyWindow};
 
 use soroban_sdk::{Address, Env, contract, contractimpl};
 
+use asset_rules::check_assets;
 use constants::ORACLE_DECIMALS;
 use oracle::OracleClient;
+use policy_rules::check_policy_values;
 
 #[contract]
 pub struct FxGuard;
@@ -38,5 +42,33 @@ impl FxGuard {
         storage::set_oracle(&env, &oracle);
 
         Ok(())
+    }
+
+    /// Sets what `owner` accepts when paying `asset_in` for `asset_out`. Replaces the policy of
+    /// that direction, and leaves the opposite direction alone.
+    pub fn set_policy(
+        env: Env,
+        owner: Address,
+        asset_in: Address,
+        asset_out: Address,
+        policy: Policy,
+    ) -> Result<(), Error> {
+        owner.require_auth();
+        check_policy_values(&policy)?;
+        check_assets(&env, &asset_in, &asset_out, &policy)?;
+        storage::set_policy(&env, &owner, &asset_in, &asset_out, &policy);
+        storage::extend_instance(&env);
+
+        Ok(())
+    }
+
+    /// The policy of `owner` for paying `asset_in` for `asset_out`, if one is set.
+    pub fn get_policy(
+        env: Env,
+        owner: Address,
+        asset_in: Address,
+        asset_out: Address,
+    ) -> Option<Policy> {
+        storage::get_policy(&env, &owner, &asset_in, &asset_out)
     }
 }
