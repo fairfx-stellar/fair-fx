@@ -26,7 +26,7 @@ Early. The collector can run once by hand; nothing starts it on a schedule yet.
 | Rate math | Reference output, shortfall and the lowest output a limit allows, in integers | Built |
 | Storage | Postgres schema and the write of one collector run | Built |
 | Collector | Takes the quotes and the reference of one 5 minute slot and stores them as a run | Built, runs once by hand; no schedule yet |
-| Guard | The `fx_guard` Soroban contract, which makes a swap fail past a limit | Started: the oracle is fixed at deployment; no policies yet |
+| Guard | The `fx_guard` Soroban contract, which makes a swap fail past a limit | Started: the oracle is fixed at deployment, and an owner sets one policy per direction; no floor, check or swap yet |
 | API, dashboard, SDK, CLI | How an app or a person reads the measurements | Not built |
 
 ## Try it with Docker only
