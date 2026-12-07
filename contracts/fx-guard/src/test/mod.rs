@@ -4,6 +4,7 @@ mod closed_window_rules;
 mod constructor;
 mod fixture;
 mod policy_rules;
+mod remove_policy;
 mod set_policy;
 mod test_oracle;
 mod test_token;

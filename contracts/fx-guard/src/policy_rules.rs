@@ -5,7 +5,7 @@ use crate::error::Error;
 use crate::types::{ClosedHours, Policy, WeeklyWindow};
 
 /// Refuses a policy value that breaks a rule checked when it is set. A `max_amount_in` of 0 is
-/// allowed: it pauses the direction, since a policy cannot be removed yet.
+/// allowed: it pauses the direction and keeps the rest of the policy.
 pub fn check_policy_values(policy: &Policy) -> Result<(), Error> {
     check_limit(policy.max_shortfall_bps)?;
     check_closed_hours(&policy.closed_hours)?;
