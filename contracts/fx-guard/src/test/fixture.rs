@@ -2,13 +2,14 @@ use soroban_sdk::{Address, Env, Vec, symbol_short, testutils::Address as _};
 
 use crate::{ClosedHours, FxGuard, FxGuardClient, Policy, WeeklyWindow};
 
-use super::test_oracle::TestOracle;
+use super::test_oracle::{TestOracle, TestOracleClient};
 use super::test_token::TestToken;
 
 /// A guard with a 14 decimal oracle, an owner, and two assets of different decimals, so a
 /// mix-up of the two directions shows. Every authorization is mocked and recorded.
 pub struct Fixture<'a> {
     pub guard: FxGuardClient<'a>,
+    pub oracle: TestOracleClient<'a>,
     pub owner: Address,
     pub asset_in: Address,
     pub asset_out: Address,
@@ -20,6 +21,7 @@ pub fn fixture(env: &Env) -> Fixture<'_> {
 
     Fixture {
         guard: FxGuardClient::new(env, &env.register(FxGuard, (&oracle,))),
+        oracle: TestOracleClient::new(env, &oracle),
         owner: Address::generate(env),
         asset_in: env.register(TestToken, (7_u32,)),
         asset_out: env.register(TestToken, (6_u32,)),
@@ -27,7 +29,7 @@ pub fn fixture(env: &Env) -> Fixture<'_> {
 }
 
 /// A policy the fixture accepts: its decimals match the fixture's assets, and its closed window
-/// runs from Friday 22:00 over the weekend boundary to Monday 01:00.
+/// runs from Sunday 22:00 over the week boundary to Monday 01:00.
 pub fn valid_policy(env: &Env) -> Policy {
     Policy {
         fiat_in: symbol_short!("USD"),

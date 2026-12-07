@@ -1,9 +1,15 @@
 mod asset_rules;
 mod broken_token;
+mod check;
+mod closed_market;
 mod closed_window_rules;
 mod constructor;
 mod fixture;
+mod floor;
+mod market_hours;
+mod oracle_read;
 mod policy_rules;
+mod priced;
 mod rate_vectors;
 mod remove_policy;
 mod set_policy;

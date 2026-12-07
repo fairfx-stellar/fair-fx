@@ -48,6 +48,8 @@ pub struct Evaluation {
     pub ref_out: i128,
     /// The least the policy accepts for `amount_in`.
     pub floor: i128,
+    /// When the older of the two prices was set. A USD side counts as set now.
     pub oracle_time: u64,
+    /// Whether the time falls in the policy's closed window, so its closed limit applied.
     pub market_closed: bool,
 }
