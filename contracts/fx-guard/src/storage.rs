@@ -44,6 +44,17 @@ pub fn set_policy(
     storage.extend_ttl(&key, max_ttl.saturating_sub(TTL_MARGIN), max_ttl);
 }
 
+/// Removes the policy of one direction. Returns whether there was one.
+pub fn remove_policy(env: &Env, owner: &Address, asset_in: &Address, asset_out: &Address) -> bool {
+    let key = policy_key(owner, asset_in, asset_out);
+    let storage = env.storage().persistent();
+    if !storage.has(&key) {
+        return false;
+    }
+    storage.remove(&key);
+    true
+}
+
 pub fn get_policy(
     env: &Env,
     owner: &Address,

@@ -62,6 +62,23 @@ impl FxGuard {
         Ok(())
     }
 
+    /// Removes what `owner` set for paying `asset_in` for `asset_out`, and leaves the opposite
+    /// direction alone.
+    pub fn remove_policy(
+        env: Env,
+        owner: Address,
+        asset_in: Address,
+        asset_out: Address,
+    ) -> Result<(), Error> {
+        owner.require_auth();
+        if !storage::remove_policy(&env, &owner, &asset_in, &asset_out) {
+            return Err(Error::NoPolicy);
+        }
+        storage::extend_instance(&env);
+
+        Ok(())
+    }
+
     /// The policy of `owner` for paying `asset_in` for `asset_out`, if one is set.
     pub fn get_policy(
         env: Env,
