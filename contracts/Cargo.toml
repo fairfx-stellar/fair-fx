@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["fx-guard"]
+members = ["fx-guard", "test-venue"]
 
 [workspace.package]
 edition = "2024"

@@ -180,7 +180,8 @@ fair-fx/
 ├── deploy/
 │   └── collector/           the Dockerfile of the collector image
 ├── contracts/               Soroban contracts, a Cargo workspace of their own
-│   └── fx-guard/            the `fx_guard` contract
+│   ├── fx-guard/            the `fx_guard` contract
+│   └── test-venue/          a venue that takes, pays and reports what a test tells it to, for tests only
 ├── spec/
 │   └── vectors/             rate math cases with expected results, for TypeScript and later Rust
 ├── tests/

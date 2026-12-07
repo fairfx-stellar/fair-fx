@@ -1965,6 +1965,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "test-venue"
+version = "0.0.1"
+dependencies = [
+ "soroban-sdk",
+]
+
+[[package]]
 name = "thiserror"
 version = "1.0.69"
 source = "registry+https://github.com/rust-lang/crates.io-index"
