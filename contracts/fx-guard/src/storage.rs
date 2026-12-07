@@ -45,11 +45,21 @@ pub fn set_policy(
     asset_out: &Address,
     policy: &Policy,
 ) {
-    let key = policy_key(owner, asset_in, asset_out);
-    let storage = env.storage().persistent();
-    storage.set(&key, policy);
+    env.storage()
+        .persistent()
+        .set(&policy_key(owner, asset_in, asset_out), policy);
+    extend_policy(env, owner, asset_in, asset_out);
+}
+
+/// Keeps one policy live, like `extend_instance`. A swap calls it, so a policy in use never
+/// expires.
+pub fn extend_policy(env: &Env, owner: &Address, asset_in: &Address, asset_out: &Address) {
     let max_ttl = env.storage().max_ttl();
-    storage.extend_ttl(&key, max_ttl.saturating_sub(TTL_MARGIN), max_ttl);
+    env.storage().persistent().extend_ttl(
+        &policy_key(owner, asset_in, asset_out),
+        max_ttl.saturating_sub(TTL_MARGIN),
+        max_ttl,
+    );
 }
 
 /// Removes the policy of one direction. Returns whether there was one.

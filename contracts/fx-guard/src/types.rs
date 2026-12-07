@@ -53,3 +53,21 @@ pub struct Evaluation {
     /// Whether the time falls in the policy's closed window, so its closed limit applied.
     pub market_closed: bool,
 }
+
+/// What one `guarded_swap` moved, read from token balances, and the floor it was checked against.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct SwapResult {
+    /// How much of the asset paid left the user.
+    pub spent: i128,
+    /// How much of the asset received reached the recipient.
+    pub received: i128,
+    /// What `spent` is worth in the asset received, at the FX rate.
+    pub ref_out: i128,
+    /// The least the policy accepts for `spent`.
+    pub floor: i128,
+    /// When the older of the two prices was set. A USD side counts as set now.
+    pub oracle_time: u64,
+    /// Whether the time falls in the policy's closed window, so its closed limit applied.
+    pub market_closed: bool,
+}
