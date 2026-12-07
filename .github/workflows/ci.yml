@@ -36,6 +36,26 @@ jobs:
     with:
       run: pnpm --filter @fair-fx/${{ matrix.package }} test
 
+  contracts:
+    name: ${{ matrix.check }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - check: fmt
+            run: cargo fmt --all --check
+          - check: clippy
+            run: cargo clippy --all-targets -- -D warnings
+          - check: test
+            run: cargo test
+          - check: build
+            run: stellar contract build
+            stellar-cli: true
+    uses: ./.github/workflows/cargo.yml
+    with:
+      run: ${{ matrix.run }}
+      stellar-cli: ${{ matrix.stellar-cli || false }}
+
   image:
     name: collector image
     runs-on: ubuntu-latest
@@ -56,7 +76,7 @@ jobs:
 
   ci:
     if: always()
-    needs: [secrets, repo, test, image]
+    needs: [secrets, repo, test, contracts, image]
     uses: ./.github/workflows/gate.yml
     with:
       results: ${{ toJSON(needs) }}

@@ -26,7 +26,7 @@ Early. The collector can run once by hand; nothing starts it on a schedule yet.
 | Rate math | Reference output, shortfall and the lowest output a limit allows, in integers | Built |
 | Storage | Postgres schema and the write of one collector run | Built |
 | Collector | Takes the quotes and the reference of one 5 minute slot and stores them as a run | Built, runs once by hand; no schedule yet |
-| Guard | The `fx_guard` Soroban contract, which makes a swap fail past a limit | Not built |
+| Guard | The `fx_guard` Soroban contract, which makes a swap fail past a limit | Started: the oracle is fixed at deployment; no policies yet |
 | API, dashboard, SDK, CLI | How an app or a person reads the measurements | Not built |
 
 ## Try it with Docker only
@@ -60,7 +60,8 @@ docker compose down --volumes
 
 ## Setup
 
-To work on the code: Node 26 and pnpm 12 (Rust 1.99 later, for contracts).
+To work on the code: Node 26 and pnpm 12. For the contracts: rustup, which installs the Rust version in
+`rust-toolchain.toml`, and stellar-cli 30 to build them to wasm.
 
 ```sh
 pnpm install
@@ -68,9 +69,10 @@ pnpm check
 ```
 
 `pnpm check` runs audit, lint, typecheck, the dependency rules and the tests. CI runs the same on every
-pull request, split into one job for the checks of the whole repo and one test job per package, next to
-a scan for secrets and a build of the collector image. The tests of `packages/db` and `apps/collector`
-start a Postgres server in a container, so Docker has to be running.
+pull request, split into one job per repo check and one test job per package, next to the contract
+checks (format, clippy, tests, wasm build), a scan for secrets and a build of the collector image. The
+tests of `packages/db` and `apps/collector` start a Postgres server in a container, so Docker has to be
+running.
 
 ## Commands
 
@@ -93,6 +95,15 @@ pnpm --silent export:csv --pair USDC/EURC --from 2026-11-26 --to 2026-11-27 > qu
 pnpm local:collect                             # the same run in Docker, with its own Postgres server
 pnpm local:psql                                # psql in that server
 pnpm local:down                                # remove that server and its data
+```
+
+The contracts are a Cargo workspace of their own. Run from `contracts/`:
+
+```sh
+cargo test                                     # the unit tests of every contract
+cargo clippy --all-targets -- -D warnings      # lints, warnings fail
+cargo fmt --all                                # format; add --check to only report
+stellar contract build                         # wasm in target/wasm32v1-none/release/
 ```
 
 Add `--reporter=verbose` to a test command to see each test by name. The smoke tests call public
@@ -168,13 +179,14 @@ fair-fx/
 │       └── src/reads/       the read of stored quotes for the CSV export
 ├── deploy/
 │   └── collector/           the Dockerfile of the collector image
-├── contracts/               Soroban contracts, an empty Cargo workspace for now
+├── contracts/               Soroban contracts, a Cargo workspace of their own
+│   └── fx-guard/            the `fx_guard` contract
 ├── spec/
 │   └── vectors/             rate math cases with expected results, for TypeScript and later Rust
 ├── tests/
 │   └── fixtures/            answers recorded from the real venues, replayed by the unit tests
 └── .github/
-    └── workflows/           CI: repo checks, one test job per package, the collector image and a scan for secrets; a nightly smoke run
+    └── workflows/           CI: repo checks, one test job per package, the contract checks, the collector image and a scan for secrets; a nightly smoke run
 ```
 
 Packages may only import in the allowed direction: `venues` and `db` use `core`, and `core` uses
