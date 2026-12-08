@@ -1,5 +1,5 @@
 import type { WeeklyWindow } from '../market/index.ts';
-import type { SentTransaction } from '../transaction/index.ts';
+import type { SentCall, SentTransaction } from '../transaction/index.ts';
 
 /** Why `fx_guard` refused a call, named as in the contract's errors. */
 export enum GuardRefusal {
@@ -60,6 +60,32 @@ export interface GuardEvaluation {
   readonly marketClosed: boolean;
 }
 
+/** What `guarded_swap` measured from balances, with the evaluation it checked them against. */
+export interface SwapResult extends GuardEvaluation {
+  /** How much of the input token left the user. */
+  readonly spent: bigint;
+  /** How much of the output token reached the user. */
+  readonly received: bigint;
+}
+
+/** A swap the network applied through `guarded_swap`. */
+export interface SwapReceipt {
+  readonly result: SwapResult;
+  readonly transaction: SentTransaction;
+}
+
+/**
+ * One swap through `guarded_swap` under the policy of `key`: the user pays `amountIn` of `key.assetIn`
+ * and receives `key.assetOut`. The routers pay out to the account that paid in, so the user is also the
+ * recipient.
+ */
+export interface GuardSwap {
+  readonly key: GuardKey;
+  /** The account that signs and pays, as a StrKey (G...). */
+  readonly user: string;
+  readonly amountIn: bigint;
+}
+
 /** Whose policy, for which direction. Every address as a StrKey. */
 export interface GuardKey {
   readonly owner: string;
@@ -89,4 +115,13 @@ export interface GuardContract {
 export interface GuardWriter {
   /** Sets the owner's policy for the direction of `key`, replacing any. Rejects with a GuardRefusalError when the guard refuses. */
   setPolicy(key: GuardKey, policy: GuardPolicy): Promise<SentTransaction>;
+}
+
+/** `guarded_swap` of one deployed `fx_guard` over one venue, signed by the user and sent. */
+export interface GuardSwapper {
+  /**
+   * Resolves to the applied transaction and the swap result, unchecked. Rejects with a GuardRefusalError
+   * when the guard refuses, in simulation or in the applied transaction.
+   */
+  swap(swap: GuardSwap): Promise<SentCall>;
 }

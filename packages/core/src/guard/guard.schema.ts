@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { ClosedHoursKind, type ClosedHours, type GuardEvaluation, type GuardPolicy } from './guard.types.ts';
+import {
+  ClosedHoursKind,
+  type ClosedHours,
+  type GuardEvaluation,
+  type GuardPolicy,
+  type SwapResult,
+} from './guard.types.ts';
 
 // The shapes are what `scValToNative` makes of the contract's types: struct fields keep their
 // snake_case names, an enum is an array of its variant name and its values, i128 and u64 are bigints.
@@ -51,4 +57,23 @@ export const evaluationResponseSchema: z.ZodType<GuardEvaluation> = z
     floor: evaluation.floor,
     oracleTime: evaluation.oracle_time,
     marketClosed: evaluation.market_closed,
+  }));
+
+/** `guarded_swap`. */
+export const swapResultResponseSchema: z.ZodType<SwapResult> = z
+  .strictObject({
+    spent: z.bigint(),
+    received: z.bigint(),
+    ref_out: z.bigint(),
+    floor: z.bigint(),
+    oracle_time: z.bigint(),
+    market_closed: z.boolean(),
+  })
+  .transform((result) => ({
+    spent: result.spent,
+    received: result.received,
+    refOut: result.ref_out,
+    floor: result.floor,
+    oracleTime: result.oracle_time,
+    marketClosed: result.market_closed,
   }));

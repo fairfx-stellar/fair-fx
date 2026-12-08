@@ -17,6 +17,7 @@ export {
   readGuardCheck,
   readGuardFloor,
   readGuardPolicy,
+  swapThroughGuard,
   writeGuardPolicy,
   type ClosedHours,
   type GuardContract,
@@ -25,7 +26,11 @@ export {
   type GuardOutcome,
   type GuardPolicy,
   type GuardRefusalOptions,
+  type GuardSwap,
+  type GuardSwapper,
   type GuardWriter,
+  type SwapReceipt,
+  type SwapResult,
 } from './guard/index.ts';
 export { DEFAULT_MARKET_HOURS, isMarketClosed, type MarketHours, type WeeklyWindow } from './market/index.ts';
 export { Network, parseNetworkConfig, type NetworkConfig } from './network/index.ts';
@@ -73,8 +78,9 @@ export {
   isEnumValue,
   parseDecimalAmount,
   parseEnumValue,
+  unixSecondsOf,
 } from './shared/index.ts';
-export type { SentTransaction, Signer } from './transaction/index.ts';
+export type { SentCall, SentTransaction, Signer } from './transaction/index.ts';
 export {
   GuardMode,
   NoRouteCause,

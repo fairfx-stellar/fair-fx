@@ -1,4 +1,4 @@
-import type { ClosedHoursKind, Direction, GuardPorts, GuardWritePorts, Network } from '@fair-fx/sdk';
+import type { ClosedHoursKind, Direction, GuardPorts, GuardWritePorts, Network, SwapPorts, VenueId } from '@fair-fx/sdk';
 
 /** The `fx_guard` commands of the CLI, as typed after `fairfx`. */
 export enum GuardCommand {
@@ -6,6 +6,7 @@ export enum GuardCommand {
   PolicySet = 'policy set',
   Floor = 'floor',
   Check = 'check',
+  Swap = 'swap',
 }
 
 /** What every guard command is asked: whose policy, for which direction, on which network. */
@@ -50,18 +51,27 @@ export interface PolicySetArgs extends Omit<GuardArgs, 'owner'> {
   readonly venues: readonly string[];
 }
 
-export type GuardCommandArgs = PolicyShowArgs | PolicySetArgs | FloorArgs | CheckArgs;
+/** `swap`: the user is the account of the key, `owner` names whose policy applies. */
+export interface SwapArgs extends GuardArgs {
+  readonly command: GuardCommand.Swap;
+  /** In whole units of the input token, as typed. */
+  readonly amount: string;
+  readonly venue: VenueId;
+}
 
-/** A signer built from the key in the environment, and the account it signs for. */
-export interface CliSigner {
+export type GuardCommandArgs = PolicyShowArgs | PolicySetArgs | FloorArgs | CheckArgs | SwapArgs;
+
+/** Ports that sign with the key in the environment, and the account the key signs for. */
+export interface CliSigner<Ports> {
   readonly account: string;
-  readonly ports: GuardWritePorts;
+  readonly ports: Ports;
 }
 
 /** The guard of the network, built only when a command needs it, so a read never asks for a key. */
 export interface GuardCommandPorts {
   readonly read: () => GuardPorts;
-  readonly write: () => CliSigner;
+  readonly write: () => CliSigner<GuardWritePorts>;
+  readonly swap: () => CliSigner<SwapPorts>;
 }
 
 /** What a guard command prints, and whether the guard refused: the CLI then exits with 1. */

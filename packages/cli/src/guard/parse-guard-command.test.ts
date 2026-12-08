@@ -42,6 +42,22 @@ describe('parseGuardCommand', () => {
     });
   });
 
+  it('reads swap with the venue to swap through', () => {
+    const argv = ['swap', '--owner', OWNER, '--pair', 'USDC/EURC', '--amount', '100', '--venue', 'soroswap', '--network', 'testnet'];
+
+    const args = parseGuardCommand(argv);
+
+    expect(args).toEqual({
+      command: 'swap',
+      owner: OWNER,
+      pair: 'USDC/EURC',
+      direction: 'base_to_quote',
+      network: 'testnet',
+      amount: '100',
+      venue: 'soroswap',
+    });
+  });
+
   it('reads policy set, refusing in closed hours and with no venue by default', () => {
     const args = parseGuardCommand(['policy', 'set', '--pair', 'USDC/EURC', '--max-shortfall-bps', '50', '--max-amount', '1000']);
 

@@ -1,6 +1,14 @@
-import { ClosedHoursKind, Direction, Network } from '@fair-fx/sdk';
+import { ClosedHoursKind, Direction, Network, VenueId } from '@fair-fx/sdk';
 import { z } from 'zod';
-import { GuardCommand, type CheckArgs, type FloorArgs, type GuardCommandArgs, type PolicySetArgs, type PolicyShowArgs } from './guard.types.ts';
+import {
+  GuardCommand,
+  type CheckArgs,
+  type FloorArgs,
+  type GuardCommandArgs,
+  type PolicySetArgs,
+  type PolicyShowArgs,
+  type SwapArgs,
+} from './guard.types.ts';
 
 const guardFields = {
   owner: z.string().min(1),
@@ -57,10 +65,15 @@ export const checkArgsSchema: z.ZodType<CheckArgs> = z
   .strictObject({ ...guardFields, amount: z.string().min(1), out: z.string().min(1) })
   .transform(({ out, ...args }) => ({ command: GuardCommand.Check as const, ...args, amountOut: out }));
 
+export const swapArgsSchema: z.ZodType<SwapArgs> = z
+  .strictObject({ ...guardFields, amount: z.string().min(1), venue: z.enum(VenueId) })
+  .transform((args) => ({ command: GuardCommand.Swap as const, ...args }));
+
 /** The arguments each guard command takes. */
 export const guardArgsSchemas: Readonly<Record<GuardCommand, z.ZodType<GuardCommandArgs>>> = {
   [GuardCommand.PolicyShow]: policyShowArgsSchema,
   [GuardCommand.PolicySet]: policySetArgsSchema,
   [GuardCommand.Floor]: floorArgsSchema,
   [GuardCommand.Check]: checkArgsSchema,
+  [GuardCommand.Swap]: swapArgsSchema,
 };

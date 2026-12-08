@@ -5,9 +5,10 @@ import { floorLines } from './floor-lines.ts';
 import { GuardCommand, type GuardCommandArgs, type GuardCommandPorts, type GuardCommandResult, type PolicySetArgs } from './guard.types.ts';
 import { policyLines } from './policy-lines.ts';
 import { policySetLines } from './policy-set-lines.ts';
+import { runSwap } from './run-swap.ts';
 import { signingOwner } from './signing-owner.ts';
 
-/** Asks the guard what `args` asks, and gives the lines to print. Only `policy set` signs and sends. */
+/** Asks the guard what `args` asks, and gives the lines to print. Only `policy set` and `swap` sign and send. */
 export async function runGuardCommand(
   ports: GuardCommandPorts,
   pairs: readonly Pair[],
@@ -29,6 +30,9 @@ export async function runGuardCommand(
 
       return { lines: checkLines(report), refused: report.refusal !== null };
     }
+
+    case GuardCommand.Swap:
+      return runSwap(ports, pairs, args);
   }
 }
 

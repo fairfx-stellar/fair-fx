@@ -17,7 +17,7 @@ export function sorobanGuardWriter(network: GuardWriterNetwork, guardId: string,
       withGuardRefusals(guardId, async () => {
         const call = guard.call('set_policy', ...guardKeyArgs(key), policyToScVal(policy));
 
-        return sendContractCall(server, network.passphrase, key.owner, call, signer);
+        return (await sendContractCall(server, network.passphrase, key.owner, call, signer)).transaction;
       }),
   };
 }

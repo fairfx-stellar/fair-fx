@@ -1,4 +1,4 @@
-import { Account, BASE_FEE, Operation, rpc, TransactionBuilder } from '@stellar/stellar-sdk';
+import { Account, BASE_FEE, nativeToScVal, Operation, rpc, TransactionBuilder } from '@stellar/stellar-sdk';
 import { submitAndWait } from '@fair-fx/core/stellar';
 import { diagnosticEvents, GUARD_ERROR_8_EVENT } from '@fair-fx/core/testing';
 
@@ -18,12 +18,16 @@ describe('submitAndWait', () => {
   const sent = (status: rpc.Api.SendTransactionStatus) => () =>
     Promise.resolve({ status, hash: HASH, latestLedger: 100, latestLedgerCloseTime: 1_796_715_000 });
 
-  it('gives the hash and the ledger of an applied transaction', async () => {
-    const server = { sendTransaction: sent('PENDING'), pollTransaction: got({ ...LEDGERS, status: 'SUCCESS', ledger: 99 }) };
+  it('gives the hash and the ledger of an applied transaction, and what its call returned', async () => {
+    const returnValue = nativeToScVal(7n, { type: 'i128' });
+    const server = {
+      sendTransaction: sent('PENDING'),
+      pollTransaction: got({ ...LEDGERS, status: 'SUCCESS', ledger: 99, returnValue }),
+    };
 
     const result = await submitAndWait(server, transaction);
 
-    expect(result).toEqual({ hash: HASH, ledger: 99 });
+    expect(result).toEqual({ transaction: { hash: HASH, ledger: 99 }, returned: 7n });
   });
 
   it('names the contract error and keeps the transaction when it fails on chain', async () => {

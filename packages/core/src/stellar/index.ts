@@ -1,10 +1,14 @@
 export {
+  guardedSwapArgs,
   guardRefusalOf,
   policyToScVal,
   sorobanGuardContract,
+  sorobanGuardSwapper,
   sorobanGuardWriter,
   type GuardContractNetwork,
   type GuardWriterNetwork,
+  type VenueCall,
+  type VenueCallOf,
 } from './guard/index.ts';
 export { readLatestLedger, sorobanLedgerSource, type LedgerSourceNetwork } from './ledger/index.ts';
 export { readReference, sorobanReferenceFeed, type ReferenceFeedNetwork } from './reference/index.ts';

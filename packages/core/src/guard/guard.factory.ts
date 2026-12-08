@@ -1,4 +1,4 @@
-import { ClosedHoursKind, type GuardContract, type GuardPolicy } from './guard.types.ts';
+import { ClosedHoursKind, type GuardContract, type GuardPolicy, type GuardSwapper } from './guard.types.ts';
 
 /**
  * `get_policy` as `scValToNative` gives it: 50 bps, prices up to 15 minutes old, 300 bps over the
@@ -50,5 +50,27 @@ export function buildGuardPolicy(overrides: Partial<GuardPolicy> = {}): GuardPol
     maxAmountIn: 10_000_000_000n,
     venues: ['CCJUD55AG6W5HAI5LRVNKAE5WDP5XGZBUDS5WNTIVDU7O264UZZE7BRD'],
     ...overrides,
+  };
+}
+
+/**
+ * `guarded_swap` of 100 USDC to EURC as the testnet guard simulated it over the Soroswap router on
+ * 2026-12-08: 91.6784138 EURC received against a floor of 91.5785065.
+ */
+export const GUARD_SWAP_ANSWER = {
+  spent: 1_000_000_000n,
+  received: 916_784_138n,
+  ref_out: 920_387_000n,
+  floor: 915_785_065n,
+  oracle_time: 1_796_716_800n,
+  market_closed: false,
+};
+
+/** A swapper whose swaps are applied in ledger 1,234,567 and return `GUARD_SWAP_ANSWER`, unless `swap` replaces it. */
+export function buildGuardSwapper(swap?: GuardSwapper['swap']): GuardSwapper {
+  return {
+    swap:
+      swap ??
+      (() => Promise.resolve({ transaction: { hash: 'a'.repeat(64), ledger: 1_234_567 }, returned: GUARD_SWAP_ANSWER })),
   };
 }

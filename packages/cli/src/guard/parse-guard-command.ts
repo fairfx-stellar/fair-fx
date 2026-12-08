@@ -6,8 +6,8 @@ import { guardArgsSchemas } from './guard.schema.ts';
 import { GuardCommand, type GuardCommandArgs } from './guard.types.ts';
 
 /**
- * The guard command asked for by `argv`, the arguments after `fairfx`: `policy show`, `floor` or
- * `check`, then its options. `--direction` defaults to `base_to_quote` and `--network` to `mainnet`.
+ * The guard command asked for by `argv`, the arguments after `fairfx`: `policy show`, `policy set`,
+ * `floor`, `check` or `swap`, then its options. `--direction` defaults to `base_to_quote` and `--network` to `mainnet`.
  * Throws a ConfigError, with the usage, for another command, an option the command does not take or
  * a value that does not parse.
  */

@@ -1,5 +1,5 @@
 import { BASE_FEE, rpc, TransactionBuilder, type xdr } from '@stellar/stellar-sdk';
-import type { SentTransaction, Signer } from '../../index.ts';
+import type { SentCall, Signer } from '../../index.ts';
 import { simulationErrorOf } from '../simulation/index.ts';
 import { signedCopy } from './signed-copy.ts';
 import { submitAndWait } from './submit-and-wait.ts';
@@ -16,7 +16,7 @@ export async function sendContractCall(
   source: string,
   call: xdr.Operation,
   signer: Signer,
-): Promise<SentTransaction> {
+): Promise<SentCall> {
   const account = await server.getAccount(source);
   const built = new TransactionBuilder(account, { fee: BASE_FEE, networkPassphrase: passphrase })
     .addOperation(call)

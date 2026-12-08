@@ -1,6 +1,6 @@
 import type { SentTransaction } from '../transaction/index.ts';
 import { refusalOutcome } from './refusal-outcome.ts';
-import { evaluationResponseSchema, policyResponseSchema } from './guard.schema.ts';
+import { evaluationResponseSchema, policyResponseSchema, swapResultResponseSchema } from './guard.schema.ts';
 import {
   ClosedHoursKind,
   type GuardContract,
@@ -8,7 +8,10 @@ import {
   type GuardKey,
   type GuardOutcome,
   type GuardPolicy,
+  type GuardSwap,
+  type GuardSwapper,
   type GuardWriter,
+  type SwapReceipt,
 } from './guard.types.ts';
 import { parseGuardResponse } from './parse-guard-response.ts';
 
@@ -50,6 +53,18 @@ export function writeGuardPolicy(
   policy: GuardPolicy,
 ): Promise<GuardOutcome<SentTransaction>> {
   return refusalOutcome(() => writer.setPolicy(key, policy));
+}
+
+/** Swaps through `guarded_swap` and gives what it measured, or the guard's refusal. Other failures are thrown. */
+export async function swapThroughGuard(swapper: GuardSwapper, swap: GuardSwap): Promise<GuardOutcome<SwapReceipt>> {
+  const outcome = await refusalOutcome(() => swapper.swap(swap));
+  if ('refusal' in outcome) {
+    return outcome;
+  }
+
+  const { transaction, returned } = outcome.value;
+
+  return { value: { result: parseGuardResponse(swapResultResponseSchema, returned), transaction } };
 }
 
 /** The limit in force: the closed hours' own limit while the market is closed, else the normal one. */

@@ -1,1 +1,1 @@
-export type { SentTransaction, Signer } from './transaction.types.ts';
+export type { SentCall, SentTransaction, Signer } from './transaction.types.ts';

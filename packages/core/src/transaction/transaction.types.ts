@@ -10,3 +10,9 @@ export interface SentTransaction {
   /** The ledger it was applied in. */
   readonly ledger: number;
 }
+
+/** A contract call the network applied, and what the call returned, unchecked. */
+export interface SentCall {
+  readonly transaction: SentTransaction;
+  readonly returned: unknown;
+}

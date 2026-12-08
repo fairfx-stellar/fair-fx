@@ -12,8 +12,10 @@ export {
   type GuardCommandResult,
   type PolicySetArgs,
   type PolicyShowArgs,
+  type SwapArgs,
 } from './guard.types.ts';
 export { parseGuardCommand } from './parse-guard-command.ts';
 export { policyLines } from './policy-lines.ts';
 export { policySetLines } from './policy-set-lines.ts';
 export { runGuardCommand } from './run-guard-command.ts';
+export { swapLines } from './swap-lines.ts';

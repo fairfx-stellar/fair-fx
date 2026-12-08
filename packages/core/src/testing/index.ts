@@ -1,5 +1,12 @@
 export { EURC, EURCV_IMPERSONATOR, USDC } from '../asset/asset.factory.ts';
-export { buildGuardContract, buildGuardPolicy, GUARD_FLOOR_ANSWER, GUARD_POLICY_ANSWER } from '../guard/guard.factory.ts';
+export {
+  buildGuardContract,
+  buildGuardPolicy,
+  buildGuardSwapper,
+  GUARD_FLOOR_ANSWER,
+  GUARD_POLICY_ANSWER,
+  GUARD_SWAP_ANSWER,
+} from '../guard/guard.factory.ts';
 export { buildLedgerSource, LATEST_LEDGER_ANSWER } from '../ledger/ledger.factory.ts';
 export { WEEKEND_WINDOW } from '../market/market.factory.ts';
 export { buildNetworkConfig, buildNetworksFile } from '../network/network.factory.ts';

@@ -13,6 +13,9 @@ describe('runGuardCommand', () => {
     write: () => {
       throw new Error('a read asked for the key');
     },
+    swap: () => {
+      throw new Error('a read asked for the key');
+    },
   });
 
   it('prints each setting of the policy', async () => {
@@ -96,6 +99,9 @@ describe('runGuardCommand', () => {
     const portsSigning = (setPolicy = () => Promise.resolve({ hash: 'a'.repeat(64), ledger: 1_234_567 })) => ({
       read: () => buildGuardPorts(),
       write: () => ({ account: OWNER, ports: buildGuardWritePorts({ setPolicy }) }),
+      swap: () => {
+        throw new Error('policy set asked for the swap ports');
+      },
     });
 
     it('sets the policy for the account of the key, in the default closed window, and prints it', async () => {

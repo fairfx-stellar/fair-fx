@@ -62,3 +62,12 @@ export {
   type VenueQuote,
 } from './quote/index.ts';
 export { RequestError } from './request/index.ts';
+export {
+  guardedSwap,
+  liveSwapPorts,
+  type SwapDone,
+  type SwapOutcome,
+  type SwapPorts,
+  type SwapReport,
+  type SwapRequest,
+} from './swap/index.ts';

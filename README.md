@@ -26,8 +26,8 @@ Early. The collector can run once by hand; nothing starts it on a schedule yet.
 | Rate math | Reference output, shortfall and the lowest output a limit allows, in integers | Built |
 | Storage | Postgres schema and the write of one collector run | Built |
 | Collector | Takes the quotes and the reference of one 5 minute slot and stores them as a run | Built, runs once by hand; no schedule yet |
-| Guard | The `fx_guard` Soroban contract, which makes a swap fail past a limit | Started: the oracle is fixed at deployment, an owner sets and removes one policy per direction, `floor` and `check` read the FX rate against it, and `guarded_swap` undoes a swap that paid under the floor; tested against a test venue only; deployed on testnet by `pnpm deploy:testnet`, no swap run there yet |
-| SDK, CLI | `fairfx quote`: what each venue would pay for one swap now, compared with the FX rate. `fairfx policy set`, `policy show`, `floor`, `check`: set an `fx_guard` policy and see what it allows | `quote`; the guard reads run against testnet by simulation, and `policy set` signs with `FAIRFX_SECRET_KEY` and sends on testnet only; `swap` is not built |
+| Guard | The `fx_guard` Soroban contract, which makes a swap fail past a limit | Started: the oracle is fixed at deployment, an owner sets and removes one policy per direction, `floor` and `check` read the FX rate against it, and `guarded_swap` undoes a swap that paid under the floor; deployed on testnet by `pnpm deploy:testnet`, where `fairfx swap` ran over the Soroswap router |
+| SDK, CLI | `fairfx quote`: what each venue would pay for one swap now, compared with the FX rate. `fairfx policy set`, `policy show`, `floor`, `check`: set an `fx_guard` policy and see what it allows. `fairfx swap`: swap through `guarded_swap` | `quote`; the guard reads run against testnet by simulation; `policy set` and `swap` sign with `FAIRFX_SECRET_KEY` and send on testnet only; `swap` goes through Soroswap only (Mode A), not yet through Aquarius or SDEX (Mode B) |
 | API, dashboard | How an app or a person reads the stored measurements | Not built |
 
 ## Try it with Docker only
@@ -95,6 +95,7 @@ pnpm collect                                   # one collector run on mainnet, s
 pnpm --silent export:csv --pair USDC/EURC --from 2026-11-26 --to 2026-11-27 > quotes.csv   # stored quotes as CSV
 pnpm fairfx quote --pair USDC/EURC --amount 10000   # what each venue pays now, against the FX rate
 pnpm fairfx check --owner G... --pair USDC/EURC --amount 100 --out 91.8 --network testnet   # would the guard accept it
+FAIRFX_SECRET_KEY=S... pnpm fairfx swap --owner G... --pair USDC/EURC --amount 100 --venue soroswap --network testnet   # swap through the guard
 pnpm local:collect                             # the same run in Docker, with its own Postgres server
 pnpm local:psql                                # psql in that server
 pnpm local:down                                # remove that server and its data
@@ -204,8 +205,8 @@ fair-fx/
 │   │   └── src/node/        Node-only entry: the config loader
 │   ├── venues/              one quote adapter per venue: ok, no_route or error, with the cause
 │   │   └── src/             sdex/, soroswap/, aquarius/
-│   ├── sdk/                 what each venue pays for one swap, against the FX rate; /node loads config/
-│   ├── cli/                 the `fairfx` command, uses the SDK only: `quote`
+│   ├── sdk/                 venue quotes against the FX rate, fx_guard reads, policy and guarded swap
+│   ├── cli/                 the `fairfx` command, uses the SDK only: `quote`, `policy`, `floor`, `check`, `swap`
 │   └── db/                  all Postgres access, private and not published
 │       ├── migrations/      the schema, as SQL files
 │       ├── src/writes/      the write of one collector run
