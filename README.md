@@ -27,7 +27,7 @@ Early. The collector can run once by hand; nothing starts it on a schedule yet.
 | Storage | Postgres schema and the write of one collector run | Built |
 | Collector | Takes the quotes and the reference of one 5 minute slot and stores them as a run | Built, runs once by hand; no schedule yet |
 | Guard | The `fx_guard` Soroban contract, which makes a swap fail past a limit | Started: the oracle is fixed at deployment, an owner sets and removes one policy per direction, `floor` and `check` read the FX rate against it, and `guarded_swap` undoes a swap that paid under the floor; tested against a test venue only; deployed on testnet by `pnpm deploy:testnet`, no swap run there yet |
-| SDK, CLI | `fairfx quote`: what each venue would pay for one swap now, compared with the FX rate | `quote` only; the policy and swap commands are not built |
+| SDK, CLI | `fairfx quote`: what each venue would pay for one swap now, compared with the FX rate. `fairfx policy show`, `floor`, `check`: what an `fx_guard` policy allows | `quote`, and the three guard reads, run against testnet by simulation; `policy set` and `swap` are not built |
 | API, dashboard | How an app or a person reads the stored measurements | Not built |
 
 ## Try it with Docker only
@@ -94,6 +94,7 @@ pnpm build                                     # compile every package to dist/,
 pnpm collect                                   # one collector run on mainnet, stored at DATABASE_URL
 pnpm --silent export:csv --pair USDC/EURC --from 2026-11-26 --to 2026-11-27 > quotes.csv   # stored quotes as CSV
 pnpm fairfx quote --pair USDC/EURC --amount 10000   # what each venue pays now, against the FX rate
+pnpm fairfx check --owner G... --pair USDC/EURC --amount 100 --out 91.8 --network testnet   # would the guard accept it
 pnpm local:collect                             # the same run in Docker, with its own Postgres server
 pnpm local:psql                                # psql in that server
 pnpm local:down                                # remove that server and its data

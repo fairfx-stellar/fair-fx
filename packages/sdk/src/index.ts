@@ -1,10 +1,12 @@
 export {
   baseReference,
+  ClosedHoursKind,
   ConfigError,
   Direction,
   errorMessageWithCause,
   Fiat,
   formatDecimalAmount,
+  GuardRefusal,
   LedgerStatus,
   Network,
   NoRouteCause,
@@ -14,6 +16,8 @@ export {
   ReferenceState,
   ReferenceStatus,
   VenueId,
+  type ClosedHours,
+  type GuardPolicy,
   type LedgerReading,
   type Pair,
   type PinnedAsset,
@@ -21,12 +25,28 @@ export {
   type ReferenceReading,
 } from '@fair-fx/core';
 export {
+  guardCheck,
+  guardFloor,
+  liveGuardPorts,
+  showPolicy,
+  type CheckReport,
+  type FloorOutcome,
+  type FloorReport,
+  type GuardAmountRequest,
+  type GuardCheckRequest,
+  type GuardFloor,
+  type GuardPorts,
+  type GuardRequest,
+  type GuardSubject,
+  type PolicyReport,
+} from './guard/index.ts';
+export {
   FxComparison,
   liveQuotePorts,
-  QuoteRequestError,
   quoteVenues,
   type QuotePorts,
   type QuoteReport,
   type QuoteRequest,
   type VenueQuote,
 } from './quote/index.ts';
+export { RequestError } from './request/index.ts';

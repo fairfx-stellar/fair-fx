@@ -1,3 +1,4 @@
+export { sorobanGuardContract, type GuardContractNetwork } from './guard/index.ts';
 export { readLatestLedger, sorobanLedgerSource, type LedgerSourceNetwork } from './ledger/index.ts';
 export { readReference, sorobanReferenceFeed, type ReferenceFeedNetwork } from './reference/index.ts';
 export { requirePinnedSacs } from './sac/index.ts';

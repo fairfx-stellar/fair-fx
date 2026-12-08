@@ -7,6 +7,21 @@ export {
   type LedgerReading,
   type LedgerSource,
 } from './ledger/index.ts';
+export {
+  activeLimitBps,
+  ClosedHoursKind,
+  GuardRefusal,
+  GuardResponseError,
+  readGuardCheck,
+  readGuardFloor,
+  readGuardPolicy,
+  type ClosedHours,
+  type GuardContract,
+  type GuardEvaluation,
+  type GuardKey,
+  type GuardOutcome,
+  type GuardPolicy,
+} from './guard/index.ts';
 export { DEFAULT_MARKET_HOURS, isMarketClosed, type MarketHours, type WeeklyWindow } from './market/index.ts';
 export { Network, parseNetworkConfig, type NetworkConfig } from './network/index.ts';
 export {
@@ -44,6 +59,7 @@ export {
   type ReferenceReading,
 } from './reference/index.ts';
 export {
+  accountId,
   ConfigError,
   DEFAULT_TIMEOUT_MS,
   errorMessageWithCause,
