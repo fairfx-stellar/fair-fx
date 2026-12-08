@@ -1,12 +1,16 @@
 import type {
   Direction,
+  ClosedHours,
   GuardContract,
   GuardEvaluation,
   GuardKey,
   GuardPolicy,
+  GuardOutcome,
   GuardRefusal,
+  GuardWriter,
   Pair,
   PinnedAsset,
+  SentTransaction,
 } from '@fair-fx/core';
 
 /** What the guard commands read: one deployed `fx_guard`. */
@@ -97,4 +101,29 @@ export interface CheckReport extends GuardSubject {
    * as the guard rounds. Positive means less. `null` when the guard gave no floor.
    */
   readonly shortfallBps: bigint | null;
+}
+
+/** What `setPolicy` changes: one deployed `fx_guard`, through transactions the owner signs. */
+export interface GuardWritePorts {
+  readonly writer: GuardWriter;
+}
+
+/** The policy to set for one direction. The fiat and decimals of each token come from the pair. */
+export interface SetPolicyRequest extends GuardRequest {
+  readonly maxShortfallBps: number;
+  /** In whole units of the input token, as a decimal string. `"0"` pauses the direction. */
+  readonly maxAmount: string;
+  /** Seconds. 900 when not given. */
+  readonly maxOracleAge?: number | undefined;
+  /** Every swap refused in the default closed window when not given. */
+  readonly closedHours?: ClosedHours | undefined;
+  /** Contract IDs of the venues `guarded_swap` may call. None when not given: Mode B only. */
+  readonly venues?: readonly string[] | undefined;
+}
+
+export interface SetPolicyReport extends GuardSubject {
+  /** The policy as it was sent. */
+  readonly policy: GuardPolicy;
+  /** The applied transaction, or why the guard refused the policy before anything was signed. */
+  readonly outcome: GuardOutcome<SentTransaction>;
 }

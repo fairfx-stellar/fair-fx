@@ -8,12 +8,20 @@ export const GUARD_OPTIONS = {
   network: { type: 'string' },
   amount: { type: 'string' },
   out: { type: 'string' },
+  'max-shortfall-bps': { type: 'string' },
+  'max-amount': { type: 'string' },
+  'max-oracle-age': { type: 'string' },
+  closed: { type: 'string' },
+  'closed-limit-bps': { type: 'string' },
+  venues: { type: 'string' },
 } as const;
 
 /** How the CLI is called, shown when the call is wrong. */
 export const GUARD_USAGE = [
   QUOTE_USAGE,
   'usage: fairfx policy show --owner G... --pair USDC/EURC [--direction ...] [--network ...]',
+  'usage: FAIRFX_SECRET_KEY=S... fairfx policy set --pair USDC/EURC --max-shortfall-bps 50 --max-amount 1000 --network testnet',
+  '         [--venues C...,C...] [--closed refuse|limit|none] [--closed-limit-bps 300] [--max-oracle-age 900] [--owner G...] [--direction ...]',
   'usage: fairfx floor --owner G... --pair USDC/EURC --amount 100 [--direction ...] [--network ...]',
   'usage: fairfx check --owner G... --pair USDC/EURC --amount 100 --out 91.8 [--direction ...] [--network ...]',
 ].join('\n');
@@ -24,3 +32,6 @@ export const WEEKDAYS: readonly string[] = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', '
 export const SECONDS_PER_DAY = 86_400;
 export const SECONDS_PER_HOUR = 3600;
 export const SECONDS_PER_MINUTE = 60;
+
+/** The variable that holds the secret key `policy set` signs with. Read by the CLI only, never printed. */
+export const SECRET_KEY_VARIABLE = 'FAIRFX_SECRET_KEY';

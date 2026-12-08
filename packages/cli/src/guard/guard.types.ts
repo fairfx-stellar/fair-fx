@@ -1,8 +1,9 @@
-import type { Direction, Network } from '@fair-fx/sdk';
+import type { ClosedHoursKind, Direction, GuardPorts, GuardWritePorts, Network } from '@fair-fx/sdk';
 
 /** The `fx_guard` commands of the CLI, as typed after `fairfx`. */
 export enum GuardCommand {
   PolicyShow = 'policy show',
+  PolicySet = 'policy set',
   Floor = 'floor',
   Check = 'check',
 }
@@ -35,7 +36,33 @@ export interface CheckArgs extends GuardArgs {
   readonly amountOut: string;
 }
 
-export type GuardCommandArgs = PolicyShowArgs | FloorArgs | CheckArgs;
+/** `policy set`: the owner is the account of the key, `owner` only confirms it. */
+export interface PolicySetArgs extends Omit<GuardArgs, 'owner'> {
+  readonly command: GuardCommand.PolicySet;
+  readonly owner?: string | undefined;
+  readonly maxShortfallBps: number;
+  /** In whole units of the input token, as typed. */
+  readonly maxAmount: string;
+  readonly maxOracleAge?: number | undefined;
+  readonly closed: ClosedHoursKind;
+  /** Set only with `closed` at `limit`. */
+  readonly closedLimitBps?: number | undefined;
+  readonly venues: readonly string[];
+}
+
+export type GuardCommandArgs = PolicyShowArgs | PolicySetArgs | FloorArgs | CheckArgs;
+
+/** A signer built from the key in the environment, and the account it signs for. */
+export interface CliSigner {
+  readonly account: string;
+  readonly ports: GuardWritePorts;
+}
+
+/** The guard of the network, built only when a command needs it, so a read never asks for a key. */
+export interface GuardCommandPorts {
+  readonly read: () => GuardPorts;
+  readonly write: () => CliSigner;
+}
 
 /** What a guard command prints, and whether the guard refused: the CLI then exits with 1. */
 export interface GuardCommandResult {

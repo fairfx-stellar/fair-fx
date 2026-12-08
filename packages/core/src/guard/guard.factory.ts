@@ -1,4 +1,4 @@
-import type { GuardContract } from './guard.types.ts';
+import { ClosedHoursKind, type GuardContract, type GuardPolicy } from './guard.types.ts';
 
 /**
  * `get_policy` as `scValToNative` gives it: 50 bps, prices up to 15 minutes old, 300 bps over the
@@ -33,6 +33,22 @@ export function buildGuardContract(overrides: Partial<GuardContract> = {}): Guar
     getPolicy: () => Promise.resolve(GUARD_POLICY_ANSWER),
     floor: () => Promise.resolve(GUARD_FLOOR_ANSWER),
     check: () => Promise.resolve(GUARD_FLOOR_ANSWER),
+    ...overrides,
+  };
+}
+
+/** `GUARD_POLICY_ANSWER` as a `GuardPolicy`, with `overrides` on top. */
+export function buildGuardPolicy(overrides: Partial<GuardPolicy> = {}): GuardPolicy {
+  return {
+    fiatIn: 'USD',
+    fiatOut: 'EUR',
+    decimalsIn: 7,
+    decimalsOut: 7,
+    maxShortfallBps: 50,
+    maxOracleAge: 900n,
+    closedHours: { kind: ClosedHoursKind.Limit, window: { start: 424_800, end: 597_600 }, maxShortfallBps: 300 },
+    maxAmountIn: 10_000_000_000n,
+    venues: ['CCJUD55AG6W5HAI5LRVNKAE5WDP5XGZBUDS5WNTIVDU7O264UZZE7BRD'],
     ...overrides,
   };
 }

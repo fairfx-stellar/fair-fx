@@ -15,12 +15,14 @@ export {
   readGuardCheck,
   readGuardFloor,
   readGuardPolicy,
+  writeGuardPolicy,
   type ClosedHours,
   type GuardContract,
   type GuardEvaluation,
   type GuardKey,
   type GuardOutcome,
   type GuardPolicy,
+  type GuardWriter,
 } from './guard/index.ts';
 export { DEFAULT_MARKET_HOURS, isMarketClosed, type MarketHours, type WeeklyWindow } from './market/index.ts';
 export { Network, parseNetworkConfig, type NetworkConfig } from './network/index.ts';
@@ -61,6 +63,7 @@ export {
 export {
   accountId,
   ConfigError,
+  contractId,
   DEFAULT_TIMEOUT_MS,
   errorMessageWithCause,
   formatDecimalAmount,
@@ -68,6 +71,7 @@ export {
   parseDecimalAmount,
   parseEnumValue,
 } from './shared/index.ts';
+export type { SentTransaction, Signer } from './transaction/index.ts';
 export {
   GuardMode,
   NoRouteCause,

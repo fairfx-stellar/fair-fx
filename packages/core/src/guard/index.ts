@@ -1,5 +1,5 @@
 export { GuardResponseError } from './guard.error.ts';
-export { activeLimitBps, readGuardCheck, readGuardFloor, readGuardPolicy } from './guard.ts';
+export { activeLimitBps, readGuardCheck, readGuardFloor, readGuardPolicy, writeGuardPolicy } from './guard.ts';
 export {
   ClosedHoursKind,
   GuardRefusal,
@@ -9,4 +9,5 @@ export {
   type GuardKey,
   type GuardOutcome,
   type GuardPolicy,
+  type GuardWriter,
 } from './guard.types.ts';

@@ -1,6 +1,6 @@
-import { Direction, Network } from '@fair-fx/sdk';
+import { ClosedHoursKind, Direction, Network } from '@fair-fx/sdk';
 import { z } from 'zod';
-import { GuardCommand, type CheckArgs, type FloorArgs, type GuardCommandArgs, type PolicyShowArgs } from './guard.types.ts';
+import { GuardCommand, type CheckArgs, type FloorArgs, type GuardCommandArgs, type PolicySetArgs, type PolicyShowArgs } from './guard.types.ts';
 
 const guardFields = {
   owner: z.string().min(1),
@@ -13,6 +13,42 @@ export const policyShowArgsSchema: z.ZodType<PolicyShowArgs> = z
   .strictObject(guardFields)
   .transform((args) => ({ command: GuardCommand.PolicyShow as const, ...args }));
 
+const wholeNumber = z
+  .string()
+  .regex(/^\d+$/, 'expected a whole number of zero or more')
+  .transform(Number);
+
+export const policySetArgsSchema: z.ZodType<PolicySetArgs> = z
+  .strictObject({
+    owner: z.string().min(1).optional(),
+    pair: guardFields.pair,
+    direction: guardFields.direction,
+    network: guardFields.network,
+    'max-shortfall-bps': wholeNumber,
+    'max-amount': z.string().min(1),
+    'max-oracle-age': wholeNumber.optional(),
+    closed: z.enum(ClosedHoursKind).default(ClosedHoursKind.Refuse),
+    'closed-limit-bps': wholeNumber.optional(),
+    venues: z.string().optional(),
+  })
+  .refine((args) => (args.closed === ClosedHoursKind.Limit) === (args['closed-limit-bps'] !== undefined), {
+    message: '--closed-limit-bps goes with --closed limit, and only with it',
+    path: ['closed-limit-bps'],
+  })
+  .transform((args) => ({
+    command: GuardCommand.PolicySet as const,
+    owner: args.owner,
+    pair: args.pair,
+    direction: args.direction,
+    network: args.network,
+    maxShortfallBps: args['max-shortfall-bps'],
+    maxAmount: args['max-amount'],
+    maxOracleAge: args['max-oracle-age'],
+    closed: args.closed,
+    closedLimitBps: args['closed-limit-bps'],
+    venues: args.venues === undefined ? [] : args.venues.split(',').map((venue) => venue.trim()),
+  }));
+
 export const floorArgsSchema: z.ZodType<FloorArgs> = z
   .strictObject({ ...guardFields, amount: z.string().min(1) })
   .transform((args) => ({ command: GuardCommand.Floor as const, ...args }));
@@ -24,6 +60,7 @@ export const checkArgsSchema: z.ZodType<CheckArgs> = z
 /** The arguments each guard command takes. */
 export const guardArgsSchemas: Readonly<Record<GuardCommand, z.ZodType<GuardCommandArgs>>> = {
   [GuardCommand.PolicyShow]: policyShowArgsSchema,
+  [GuardCommand.PolicySet]: policySetArgsSchema,
   [GuardCommand.Floor]: floorArgsSchema,
   [GuardCommand.Check]: checkArgsSchema,
 };

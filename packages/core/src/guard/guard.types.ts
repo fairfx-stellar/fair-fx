@@ -1,4 +1,5 @@
 import type { WeeklyWindow } from '../market/index.ts';
+import type { SentTransaction } from '../transaction/index.ts';
 
 /** Why `fx_guard` refused a call, named as in the contract's errors. */
 export enum GuardRefusal {
@@ -74,4 +75,10 @@ export interface GuardContract {
   getPolicy(key: GuardKey): Promise<unknown>;
   floor(key: GuardKey, amountIn: bigint): Promise<unknown>;
   check(key: GuardKey, amountIn: bigint, amountOut: bigint): Promise<unknown>;
+}
+
+/** The calls of one deployed `fx_guard` that change it, each signed by the owner and sent. */
+export interface GuardWriter {
+  /** Sets the owner's policy for the direction of `key`, replacing any. Rejects with the contract error when it refuses. */
+  setPolicy(key: GuardKey, policy: GuardPolicy): Promise<SentTransaction>;
 }

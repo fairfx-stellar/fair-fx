@@ -7,8 +7,8 @@ import { sorobanGuardContract } from '@fair-fx/core/stellar';
 const SMOKE = readEnv('FAIRFX_SMOKE') === '1';
 const CONFIG_DIR = fileURLToPath(new URL('../../../../../config', import.meta.url));
 
-// The `fairfx-user` identity of `pnpm deploy:testnet-pair`, with the policy for USDC to EURC that TDD
-// fx-guard-contract.md §11 sets by hand, and none for EURC to USDC. A new `pnpm deploy:testnet` makes a
+// The `fairfx-user` identity of `pnpm deploy:testnet-pair`, with the policy for USDC to EURC that the
+// `fairfx policy set` command in TDD fx-guard-contract.md §11 sets, and none for EURC to USDC. A new `pnpm deploy:testnet` makes a
 // guard with no policy: set it again before this runs. The floor case also needs a feed price under
 // 900 s old, the policy's max oracle age.
 const OWNER = 'GCRAVFXJ3REDZQ2SIS2NEWUODARQ3VYUNVBMR34JA5UGZH3EYVIOQ73Y';

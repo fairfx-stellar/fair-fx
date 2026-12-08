@@ -1,4 +1,11 @@
-import { ClosedHoursKind, formatDecimalAmount, type ClosedHours, type PolicyReport } from '@fair-fx/sdk';
+import {
+  ClosedHoursKind,
+  formatDecimalAmount,
+  type ClosedHours,
+  type GuardPolicy,
+  type PinnedAsset,
+  type PolicyReport,
+} from '@fair-fx/sdk';
 import { subjectLine } from './subject-line.ts';
 import { weeklyTime } from './weekly-time.ts';
 
@@ -9,10 +16,14 @@ export function policyLines(report: PolicyReport): string[] {
     return [subjectLine(report), 'No policy: the guard refuses every swap in this direction (NoPolicy).'];
   }
 
+  return [subjectLine(report), ...policySettingLines(policy, input)];
+}
+
+/** One line per setting of `policy`, amounts in whole units of `input`. */
+export function policySettingLines(policy: GuardPolicy, input: PinnedAsset): string[] {
   const maxIn = formatDecimalAmount(policy.maxAmountIn, input.decimals);
 
   return [
-    subjectLine(report),
     `Priced as: ${policy.fiatIn} to ${policy.fiatOut}`,
     `Max shortfall: ${policy.maxShortfallBps} bps`,
     `Closed hours: ${closedHoursText(policy.closedHours)}`,

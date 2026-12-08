@@ -1,4 +1,5 @@
-import { guardRefusalOf } from './guard-refusal.ts';
+import type { SentTransaction } from '../transaction/index.ts';
+import { refusalOutcome } from './refusal-outcome.ts';
 import { evaluationResponseSchema, policyResponseSchema } from './guard.schema.ts';
 import {
   ClosedHoursKind,
@@ -7,6 +8,7 @@ import {
   type GuardKey,
   type GuardOutcome,
   type GuardPolicy,
+  type GuardWriter,
 } from './guard.types.ts';
 import { parseGuardResponse } from './parse-guard-response.ts';
 
@@ -36,19 +38,18 @@ export function readGuardCheck(
 
 /** The evaluation `call` resolves to, or the guard's refusal when it fails with one. */
 export async function evaluationOutcome(call: () => Promise<unknown>): Promise<GuardOutcome<GuardEvaluation>> {
-  let value: unknown;
-  try {
-    value = await call();
-  } catch (error) {
-    const refusal = guardRefusalOf(error);
-    if (refusal === null) {
-      throw error;
-    }
+  const outcome = await refusalOutcome(call);
 
-    return { refusal };
-  }
+  return 'refusal' in outcome ? outcome : { value: parseGuardResponse(evaluationResponseSchema, outcome.value) };
+}
 
-  return { value: parseGuardResponse(evaluationResponseSchema, value) };
+/** Sets the owner's policy for the direction of `key`, or the refusal, `InvalidPolicy` for values the guard does not accept. Other failures are thrown. */
+export function writeGuardPolicy(
+  writer: GuardWriter,
+  key: GuardKey,
+  policy: GuardPolicy,
+): Promise<GuardOutcome<SentTransaction>> {
+  return refusalOutcome(() => writer.setPolicy(key, policy));
 }
 
 /** The limit in force: the closed hours' own limit while the market is closed, else the normal one. */

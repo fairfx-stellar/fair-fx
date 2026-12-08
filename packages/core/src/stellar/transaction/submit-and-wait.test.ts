@@ -1,0 +1,49 @@
+import { Account, BASE_FEE, Operation, rpc, TransactionBuilder } from '@stellar/stellar-sdk';
+import { submitAndWait, TransactionError } from '@fair-fx/core/stellar';
+
+const HASH = 'a'.repeat(64);
+const LEDGERS = { latestLedger: 100, latestLedgerCloseTime: 1_796_715_000, oldestLedger: 1, oldestLedgerCloseTime: 1_796_000_000 };
+
+describe('submitAndWait', () => {
+  const transaction = new TransactionBuilder(new Account('GCRAVFXJ3REDZQ2SIS2NEWUODARQ3VYUNVBMR34JA5UGZH3EYVIOQ73Y', '1'), {
+    fee: BASE_FEE,
+    networkPassphrase: 'Test SDF Network ; September 2015',
+  })
+    .addOperation(Operation.bumpSequence({ bumpTo: '2' }))
+    .setTimeout(30)
+    .build();
+  // A got transaction carries XDR the code never reads, so the fixtures leave it out.
+  const got = (answer: object) => () => Promise.resolve(answer as rpc.Api.GetTransactionResponse);
+  const sent = (status: rpc.Api.SendTransactionStatus) => () =>
+    Promise.resolve({ status, hash: HASH, latestLedger: 100, latestLedgerCloseTime: 1_796_715_000 });
+
+  it('gives the hash and the ledger of an applied transaction', async () => {
+    const server = { sendTransaction: sent('PENDING'), pollTransaction: got({ ...LEDGERS, status: 'SUCCESS', ledger: 99 }) };
+
+    const result = await submitAndWait(server, transaction);
+
+    expect(result).toEqual({ hash: HASH, ledger: 99 });
+  });
+
+  it.each([
+    {
+      what: 'the network does not accept it',
+      server: { sendTransaction: sent('ERROR'), pollTransaction: got({}) },
+      says: `the network did not accept transaction ${HASH}: ERROR`,
+    },
+    {
+      what: 'it fails on chain',
+      server: { sendTransaction: sent('PENDING'), pollTransaction: got({ ...LEDGERS, status: 'FAILED', ledger: 99 }) },
+      says: `transaction ${HASH} failed in ledger 99`,
+    },
+    {
+      what: 'it is not seen in time',
+      server: { sendTransaction: sent('PENDING'), pollTransaction: got({ ...LEDGERS, status: 'NOT_FOUND', txHash: HASH }) },
+      says: `transaction ${HASH} was not seen within 30 s; look it up before sending again`,
+    },
+  ])('throws a TransactionError with the hash when $what', async ({ server, says }) => {
+    const submitting = submitAndWait(server, transaction);
+
+    await expect(submitting).rejects.toThrow(new TransactionError(says));
+  });
+});
