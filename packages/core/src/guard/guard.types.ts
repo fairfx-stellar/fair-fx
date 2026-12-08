@@ -67,10 +67,18 @@ export interface GuardKey {
   readonly assetOut: string;
 }
 
-/** What a call returned, or why the guard refused it. */
-export type GuardOutcome<T> = { readonly value: T } | { readonly refusal: GuardRefusal };
+/**
+ * What a call returned, or why the guard refused it. A refusal carries `sent` when the network applied the
+ * transaction and the guard made it fail there: the fee was paid and nothing else moved.
+ */
+export type GuardOutcome<T> =
+  | { readonly value: T }
+  | { readonly refusal: GuardRefusal; readonly sent?: SentTransaction | undefined };
 
-/** Read-only calls of one deployed `fx_guard`. Each resolves to the contract's value, unchecked. */
+/**
+ * Read-only calls of one deployed `fx_guard`. Each resolves to the contract's value, unchecked, and rejects
+ * with a GuardRefusalError when the guard refuses.
+ */
 export interface GuardContract {
   getPolicy(key: GuardKey): Promise<unknown>;
   floor(key: GuardKey, amountIn: bigint): Promise<unknown>;
@@ -79,6 +87,6 @@ export interface GuardContract {
 
 /** The calls of one deployed `fx_guard` that change it, each signed by the owner and sent. */
 export interface GuardWriter {
-  /** Sets the owner's policy for the direction of `key`, replacing any. Rejects with the contract error when it refuses. */
+  /** Sets the owner's policy for the direction of `key`, replacing any. Rejects with a GuardRefusalError when the guard refuses. */
   setPolicy(key: GuardKey, policy: GuardPolicy): Promise<SentTransaction>;
 }

@@ -3,6 +3,7 @@ import { DEFAULT_TIMEOUT_MS, type GuardWriter, type NetworkConfig, type Signer }
 import { sendContractCall } from '../transaction/index.ts';
 import { guardKeyArgs } from './guard-key-args.ts';
 import { policyToScVal } from './policy-sc-val.ts';
+import { withGuardRefusals } from './with-guard-refusals.ts';
 
 export type GuardWriterNetwork = Pick<NetworkConfig, 'rpcUrl' | 'passphrase'>;
 
@@ -13,6 +14,10 @@ export function sorobanGuardWriter(network: GuardWriterNetwork, guardId: string,
 
   return {
     setPolicy: (key, policy) =>
-      sendContractCall(server, network.passphrase, key.owner, guard.call('set_policy', ...guardKeyArgs(key), policyToScVal(policy)), signer),
+      withGuardRefusals(guardId, async () => {
+        const call = guard.call('set_policy', ...guardKeyArgs(key), policyToScVal(policy));
+
+        return sendContractCall(server, network.passphrase, key.owner, call, signer);
+      }),
   };
 }

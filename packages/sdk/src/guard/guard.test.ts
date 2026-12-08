@@ -1,4 +1,4 @@
-import { Direction, GuardRefusal } from '@fair-fx/core';
+import { Direction, GuardRefusal, GuardRefusalError } from '@fair-fx/core';
 import { buildGuardContract, buildPair, GUARD_FLOOR_ANSWER } from '@fair-fx/core/testing';
 import { guardCheck, guardFloor, RequestError, showPolicy } from '@fair-fx/sdk';
 import { buildGuardPorts } from '@fair-fx/sdk/testing';
@@ -7,8 +7,8 @@ const PAIRS = [buildPair()];
 const OWNER = 'GCRAVFXJ3REDZQ2SIS2NEWUODARQ3VYUNVBMR34JA5UGZH3EYVIOQ73Y';
 const USDC = 'CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75';
 const EURC = 'CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV';
-const BELOW_FLOOR = new Error('HostError: Error(Contract, #8)');
-const NO_POLICY = new Error('HostError: Error(Contract, #1)');
+const BELOW_FLOOR = new GuardRefusalError(GuardRefusal.BelowFloor);
+const NO_POLICY = new GuardRefusalError(GuardRefusal.NoPolicy);
 
 describe('showPolicy', () => {
   it('asks for the policy of the direction requested, input token first', async () => {

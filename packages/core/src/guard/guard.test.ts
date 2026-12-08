@@ -2,6 +2,7 @@ import {
   activeLimitBps,
   ClosedHoursKind,
   GuardRefusal,
+  GuardRefusalError,
   GuardResponseError,
   readGuardCheck,
   readGuardFloor,
@@ -77,8 +78,8 @@ describe('readGuardFloor and readGuardCheck', () => {
     });
   });
 
-  it('returns the refusal the contract error carries', async () => {
-    const check = () => Promise.reject(new Error('HostError: Error(Contract, #8)\nEvent log (newest first): ...'));
+  it('returns the refusal the guard rejected with', async () => {
+    const check = () => Promise.reject(new GuardRefusalError(GuardRefusal.BelowFloor));
     const contract = buildGuardContract({ check });
 
     const outcome = await readGuardCheck(contract, KEY, 1_000_000_000n, 900_000_000n);
@@ -86,15 +87,12 @@ describe('readGuardFloor and readGuardCheck', () => {
     expect(outcome).toEqual({ refusal: GuardRefusal.BelowFloor });
   });
 
-  it.each([
-    { reason: 'a failure that is not a contract error', message: 'fetch failed' },
-    { reason: 'a contract error code fx_guard does not have', message: 'HostError: Error(Contract, #99)' },
-  ])('throws $reason', async ({ message }) => {
-    const contract = buildGuardContract({ floor: () => Promise.reject(new Error(message)) });
+  it('throws a failure that is not a refusal of the guard', async () => {
+    const contract = buildGuardContract({ floor: () => Promise.reject(new Error('fetch failed')) });
 
     const outcome = readGuardFloor(contract, KEY, 1_000_000_000n);
 
-    await expect(outcome).rejects.toThrow(message);
+    await expect(outcome).rejects.toThrow('fetch failed');
   });
 });
 

@@ -16,5 +16,3 @@ export const GUARD_REFUSAL_BY_CODE: Readonly<Record<number, GuardRefusal>> = {
   12: GuardRefusal.InvalidAsset,
 };
 
-/** How the Soroban host names a contract error in a failed simulation: `Error(Contract, #8)`. */
-export const CONTRACT_ERROR_PATTERN = /Error\(Contract, #(\d+)\)/;

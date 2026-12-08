@@ -1,5 +1,5 @@
 import { GuardCommand, runGuardCommand } from '@fair-fx/cli';
-import { ClosedHoursKind, Direction, Network } from '@fair-fx/sdk';
+import { ClosedHoursKind, Direction, GuardRefusal, GuardRefusalError, Network } from '@fair-fx/sdk';
 import { buildGuardContract, buildGuardPorts, buildGuardWritePorts, buildPair } from '@fair-fx/sdk/testing';
 
 const PAIRS = [buildPair()];
@@ -58,7 +58,7 @@ describe('runGuardCommand', () => {
   });
 
   it('prints REFUSED with the reason and the shortfall for an output below the floor', async () => {
-    const guard = buildGuardContract({ check: () => Promise.reject(new Error('HostError: Error(Contract, #8)')) });
+    const guard = buildGuardContract({ check: () => Promise.reject(new GuardRefusalError(GuardRefusal.BelowFloor)) });
     const args = { ...ARGS, command: GuardCommand.Check, amount: '100', amountOut: '90' } as const;
 
     const result = await runGuardCommand(portsReading(guard), PAIRS, args);
@@ -117,7 +117,7 @@ describe('runGuardCommand', () => {
     });
 
     it('prints REFUSED when the guard does not accept the policy', async () => {
-      const ports = portsSigning(() => Promise.reject(new Error('HostError: Error(Contract, #11)')));
+      const ports = portsSigning(() => Promise.reject(new GuardRefusalError(GuardRefusal.InvalidPolicy)));
 
       const result = await runGuardCommand(ports, PAIRS, args);
 

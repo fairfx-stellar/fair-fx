@@ -1,4 +1,6 @@
+export { GUARD_REFUSAL_BY_CODE } from './guard.constants.ts';
 export { GuardResponseError } from './guard.error.ts';
+export { GuardRefusalError, type GuardRefusalOptions } from './guard-refusal.error.ts';
 export { activeLimitBps, readGuardCheck, readGuardFloor, readGuardPolicy, writeGuardPolicy } from './guard.ts';
 export {
   ClosedHoursKind,

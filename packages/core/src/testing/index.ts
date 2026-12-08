@@ -15,3 +15,11 @@ export { rateMathError } from './matchers.ts';
 export { hoursOpenInNewYorkWeekend } from './new-york-weekend.ts';
 export { legsOf, parseRateVectors } from './rate-vectors.ts';
 export { buildVenueAdapter } from '../venue/venue.factory.ts';
+export {
+  buildSimulationFailure,
+  diagnosticEvents,
+  GUARD_ERROR_8_EVENT,
+  GUARD_PASSES_ON_503_EVENT,
+  GUARDED_SWAP_CALL_EVENT,
+  ROUTER_ERROR_503_EVENT,
+} from '../stellar/simulation/simulation.factory.ts';

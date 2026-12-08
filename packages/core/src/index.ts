@@ -10,7 +10,9 @@ export {
 export {
   activeLimitBps,
   ClosedHoursKind,
+  GUARD_REFUSAL_BY_CODE,
   GuardRefusal,
+  GuardRefusalError,
   GuardResponseError,
   readGuardCheck,
   readGuardFloor,
@@ -22,6 +24,7 @@ export {
   type GuardKey,
   type GuardOutcome,
   type GuardPolicy,
+  type GuardRefusalOptions,
   type GuardWriter,
 } from './guard/index.ts';
 export { DEFAULT_MARKET_HOURS, isMarketClosed, type MarketHours, type WeeklyWindow } from './market/index.ts';

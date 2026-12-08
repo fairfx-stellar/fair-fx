@@ -124,6 +124,9 @@ export interface SetPolicyRequest extends GuardRequest {
 export interface SetPolicyReport extends GuardSubject {
   /** The policy as it was sent. */
   readonly policy: GuardPolicy;
-  /** The applied transaction, or why the guard refused the policy before anything was signed. */
+  /**
+   * The applied transaction, or why the guard refused the policy: before anything was signed, or with `sent`
+   * in a transaction the network applied and failed.
+   */
   readonly outcome: GuardOutcome<SentTransaction>;
 }

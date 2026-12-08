@@ -1,5 +1,6 @@
 import { Account, BASE_FEE, Operation, rpc, TransactionBuilder } from '@stellar/stellar-sdk';
-import { submitAndWait, TransactionError } from '@fair-fx/core/stellar';
+import { submitAndWait } from '@fair-fx/core/stellar';
+import { diagnosticEvents, GUARD_ERROR_8_EVENT } from '@fair-fx/core/testing';
 
 const HASH = 'a'.repeat(64);
 const LEDGERS = { latestLedger: 100, latestLedgerCloseTime: 1_796_715_000, oldestLedger: 1, oldestLedgerCloseTime: 1_796_000_000 };
@@ -25,6 +26,19 @@ describe('submitAndWait', () => {
     expect(result).toEqual({ hash: HASH, ledger: 99 });
   });
 
+  it('names the contract error and keeps the transaction when it fails on chain', async () => {
+    const failed = { ...LEDGERS, status: 'FAILED', ledger: 99, diagnosticEventsXdr: diagnosticEvents(GUARD_ERROR_8_EVENT) };
+    const server = { sendTransaction: sent('PENDING'), pollTransaction: got(failed) };
+
+    const submitting = submitAndWait(server, transaction);
+
+    await expect(submitting).rejects.toMatchObject({
+      message: `transaction ${HASH} failed in ledger 99: contract CB77FT5ZIQMEVY7OHB7OUXIJK5TSQI7JMOF3SYEQTURCUBM2OVQ4FH2K raised error 8`,
+      failure: { contract: 'CB77FT5ZIQMEVY7OHB7OUXIJK5TSQI7JMOF3SYEQTURCUBM2OVQ4FH2K', code: 8 },
+      sent: { hash: HASH, ledger: 99 },
+    });
+  });
+
   it.each([
     {
       what: 'the network does not accept it',
@@ -33,8 +47,11 @@ describe('submitAndWait', () => {
     },
     {
       what: 'it fails on chain',
-      server: { sendTransaction: sent('PENDING'), pollTransaction: got({ ...LEDGERS, status: 'FAILED', ledger: 99 }) },
-      says: `transaction ${HASH} failed in ledger 99`,
+      server: {
+        sendTransaction: sent('PENDING'),
+        pollTransaction: got({ ...LEDGERS, status: 'FAILED', ledger: 99 }),
+      },
+      says: `transaction ${HASH} failed in ledger 99: the RPC node gave no contract error`,
     },
     {
       what: 'it is not seen in time',
@@ -44,6 +61,6 @@ describe('submitAndWait', () => {
   ])('throws a TransactionError with the hash when $what', async ({ server, says }) => {
     const submitting = submitAndWait(server, transaction);
 
-    await expect(submitting).rejects.toThrow(new TransactionError(says));
+    await expect(submitting).rejects.toMatchObject({ name: 'TransactionError', message: says });
   });
 });

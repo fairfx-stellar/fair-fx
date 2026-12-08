@@ -1,4 +1,4 @@
-import { ClosedHoursKind, Direction, GuardRefusal } from '@fair-fx/core';
+import { ClosedHoursKind, Direction, GuardRefusal, GuardRefusalError } from '@fair-fx/core';
 import { buildPair } from '@fair-fx/core/testing';
 import { RequestError, setPolicy } from '@fair-fx/sdk';
 import { buildGuardWritePorts } from '@fair-fx/sdk/testing';
@@ -49,7 +49,7 @@ describe('setPolicy', () => {
   });
 
   it('gives the refusal when the guard does not accept the policy', async () => {
-    const ports = buildGuardWritePorts({ setPolicy: () => Promise.reject(new Error('HostError: Error(Contract, #11)')) });
+    const ports = buildGuardWritePorts({ setPolicy: () => Promise.reject(new GuardRefusalError(GuardRefusal.InvalidPolicy)) });
 
     const report = await setPolicy(ports, PAIRS, { ...request, maxShortfallBps: 10_001 });
 

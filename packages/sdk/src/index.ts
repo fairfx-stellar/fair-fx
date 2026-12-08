@@ -8,6 +8,7 @@ export {
   Fiat,
   formatDecimalAmount,
   GuardRefusal,
+  GuardRefusalError,
   LedgerStatus,
   Network,
   NoRouteCause,
