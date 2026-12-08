@@ -22,6 +22,7 @@
     "local:psql": "docker compose exec postgres psql --username postgres --dbname fairfx",
     "local:down": "docker compose down --volumes",
     "deploy:testnet": "deploy/contracts/testnet.sh",
+    "deploy:testnet-pair": "deploy/contracts/testnet-pair.sh",
     "deps": "depcruise '{packages,apps}/*/src'",
     "audit": "pnpm audit --audit-level high",
     "check:repo": "pnpm run audit && pnpm lint && pnpm typecheck && pnpm deps",

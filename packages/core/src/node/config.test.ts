@@ -1,15 +1,14 @@
-import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { Asset, Networks, StrKey } from '@stellar/stellar-sdk';
-import { ConfigError, Network, parseNetworkConfig } from '@fair-fx/core';
+import { ConfigError, Network } from '@fair-fx/core';
 import { loadConfig } from '@fair-fx/core/node';
 import { buildNetworksFile, buildPairsFile, EURCV_IMPERSONATOR, writeConfigDir } from '@fair-fx/core/testing';
 
 const CONFIG_DIR = fileURLToPath(new URL('../../../../config', import.meta.url));
 const config = await loadConfig(CONFIG_DIR, Network.Mainnet);
 const assets = config.pairs.flatMap((pair) => [pair.base, pair.quote]);
-const networksJson: unknown = JSON.parse(await readFile(`${CONFIG_DIR}/networks.json`, 'utf8'));
-const testnet = parseNetworkConfig(networksJson, Network.Testnet);
+const testnet = await loadConfig(CONFIG_DIR, Network.Testnet);
+const testnetAssets = testnet.pairs.flatMap((pair) => [pair.base, pair.quote]);
 
 describe('config files in the repo', () => {
   it('use the public network passphrase on mainnet', () => {
@@ -32,13 +31,23 @@ describe('config files in the repo', () => {
   });
 });
 
-describe('testnet entry of networks.json in the repo', () => {
+describe('testnet config in the repo', () => {
   it('uses the testnet passphrase', () => {
-    expect(testnet.passphrase).toBe(Networks.TESTNET);
+    expect(testnet.endpoints.passphrase).toBe(Networks.TESTNET);
+  });
+
+  it('has the USDC/EURC test pair', () => {
+    expect(testnet.pairs.map((pair) => pair.id)).toEqual(['USDC/EURC']);
+  });
+
+  it.each(testnetAssets)('pins test $code to the testnet SAC of its code and issuer', (asset) => {
+    const sac = new Asset(asset.code, asset.issuer).contractId(Networks.TESTNET);
+
+    expect(sac).toBe(asset.contract);
   });
 
   it('names the deployed fx_guard and test-venue, with every address checksum valid', () => {
-    const { simulationSource, soroswapRouter, reflectorFiatFeed, fxGuard, testVenue } = testnet;
+    const { simulationSource, soroswapRouter, reflectorFiatFeed, fxGuard, testVenue } = testnet.endpoints;
     const contracts = [soroswapRouter, reflectorFiatFeed, fxGuard, testVenue];
 
     expect(StrKey.isValidEd25519PublicKey(simulationSource)).toBe(true);
