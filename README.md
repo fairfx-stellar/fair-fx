@@ -26,7 +26,7 @@ Early. The collector can run once by hand; nothing starts it on a schedule yet.
 | Rate math | Reference output, shortfall and the lowest output a limit allows, in integers | Built |
 | Storage | Postgres schema and the write of one collector run | Built |
 | Collector | Takes the quotes and the reference of one 5 minute slot and stores them as a run | Built, runs once by hand; no schedule yet |
-| Guard | The `fx_guard` Soroban contract, which makes a swap fail past a limit | Started: the oracle is fixed at deployment, an owner sets and removes one policy per direction, `floor` and `check` read the FX rate against it, and `guarded_swap` undoes a swap that paid under the floor; tested against a test venue only, not deployed |
+| Guard | The `fx_guard` Soroban contract, which makes a swap fail past a limit | Started: the oracle is fixed at deployment, an owner sets and removes one policy per direction, `floor` and `check` read the FX rate against it, and `guarded_swap` undoes a swap that paid under the floor; tested against a test venue only; deployed on testnet by `pnpm deploy:testnet`, no swap run there yet |
 | SDK, CLI | `fairfx quote`: what each venue would pay for one swap now, compared with the FX rate | `quote` only; the policy and swap commands are not built |
 | API, dashboard | How an app or a person reads the stored measurements | Not built |
 
