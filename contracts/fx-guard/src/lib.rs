@@ -4,26 +4,34 @@
 //! - No admin and no upgrade. The oracle is fixed at deployment; a new version is a new address.
 //! - An owner's policies change only with that owner's authorization.
 //! - Read functions are open to anyone.
-//! - The contract never holds a token.
+//! - Anyone may call `guarded_swap` under any owner's policy, and it moves nothing unless the
+//!   user authorized that exact call, venue call included. A policy can only refuse a swap the
+//!   user signed, never take more from the user.
+//! - The contract never holds a token: the venue moves the tokens between the user, its own
+//!   reserves and the recipient.
 #![no_std]
 
 mod asset_rules;
+mod balances;
 mod constants;
 mod error;
 mod evaluation;
+mod events;
 mod market_hours;
 mod oracle;
 mod policy_rules;
 mod rate_math;
 mod reference;
 mod storage;
+mod swap;
 mod types;
 
 #[cfg(test)]
 mod test;
 
 pub use error::Error;
-pub use types::{ClosedHours, Evaluation, Policy, WeeklyWindow};
+pub use events::SwapChecked;
+pub use types::{ClosedHours, Evaluation, Policy, SwapResult, WeeklyWindow};
 
 use soroban_sdk::{Address, Env, contract, contractimpl};
 
