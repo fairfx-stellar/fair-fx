@@ -16,4 +16,8 @@ export interface NetworkConfig {
   readonly reflectorFiatFeed: string;
   /** Source account for read-only simulations. Nothing is signed with it. */
   readonly simulationSource: string;
+  /** Contract ID of the `fx_guard` deployed on this network, absent where none is. */
+  readonly fxGuard?: string | undefined;
+  /** Contract ID of the `test-venue` deployed on this network, absent where none is. */
+  readonly testVenue?: string | undefined;
 }

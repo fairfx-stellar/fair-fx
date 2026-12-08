@@ -20,6 +20,7 @@
     "local:collect": "docker compose run --rm --build --quiet-build collector",
     "local:psql": "docker compose exec postgres psql --username postgres --dbname fairfx",
     "local:down": "docker compose down --volumes",
+    "deploy:testnet": "deploy/contracts/testnet.sh",
     "deps": "depcruise '{packages,apps}/*/src'",
     "audit": "pnpm audit --audit-level high",
     "check:repo": "pnpm run audit && pnpm lint && pnpm typecheck && pnpm deps",
