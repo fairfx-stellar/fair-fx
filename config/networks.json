@@ -7,5 +7,16 @@
     "soroswapRouter": "CAG5LRYQ5JVEUI5TEID72EYOVX44TTUJT5BQR2J6J77FH65PCCFAJDDH",
     "reflectorFiatFeed": "CBKGPWGKSKZF52CFHMTRR23TBWTPMRDIYZ4O2P5VS65BMHYH4DXMCJZC",
     "simulationSource": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN"
+  },
+  "testnet": {
+    "passphrase": "Test SDF Network ; September 2015",
+    "horizonUrl": "https://horizon-testnet.stellar.org",
+    "rpcUrl": "https://soroban-testnet.stellar.org",
+    "aquariusFindPathUrl": "https://amm-api-testnet.aqua.network/api/external/v2/find-path/",
+    "soroswapRouter": "CCJUD55AG6W5HAI5LRVNKAE5WDP5XGZBUDS5WNTIVDU7O264UZZE7BRD",
+    "reflectorFiatFeed": "CCSSOHTBL3LEWUCBBEB5NJFC2OKFRC74OWEIJIZLRJBGAAU4VMU5NV4W",
+    "simulationSource": "GC7LH3SDK7YEBQH2JWAQZ4KA4RWC4OMC3T3X2MRUVIVCWXLZJ7QVZMQP",
+    "fxGuard": "CB77FT5ZIQMEVY7OHB7OUXIJK5TSQI7JMOF3SYEQTURCUBM2OVQ4FH2K",
+    "testVenue": "CBR2YHG3V3PLFPE5AKRZB3N3ITYRJVQ4KWXWFM3HKYBVUD3YBEBRD2PD"
   }
 }

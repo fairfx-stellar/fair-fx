@@ -21,6 +21,12 @@ describe('parseNetworkConfig', () => {
       at: 'mainnet.soroswapRouter',
       message: 'expected a contract ID (C...)',
     },
+    {
+      what: 'an account named as the deployed guard',
+      json: buildNetworksFile({ fxGuard: USDC.issuer }),
+      at: 'mainnet.fxGuard',
+      message: 'expected a contract ID (C...)',
+    },
   ])('refuses $what at $at', ({ json, at, message }) => {
     const parse = (): unknown => parseNetworkConfig(json, Network.Mainnet);
 

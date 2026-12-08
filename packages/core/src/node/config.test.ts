@@ -1,12 +1,15 @@
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { Asset, Networks, StrKey } from '@stellar/stellar-sdk';
-import { ConfigError, Network } from '@fair-fx/core';
+import { ConfigError, Network, parseNetworkConfig } from '@fair-fx/core';
 import { loadConfig } from '@fair-fx/core/node';
 import { buildNetworksFile, buildPairsFile, EURCV_IMPERSONATOR, writeConfigDir } from '@fair-fx/core/testing';
 
 const CONFIG_DIR = fileURLToPath(new URL('../../../../config', import.meta.url));
 const config = await loadConfig(CONFIG_DIR, Network.Mainnet);
 const assets = config.pairs.flatMap((pair) => [pair.base, pair.quote]);
+const networksJson: unknown = JSON.parse(await readFile(`${CONFIG_DIR}/networks.json`, 'utf8'));
+const testnet = parseNetworkConfig(networksJson, Network.Testnet);
 
 describe('config files in the repo', () => {
   it('use the public network passphrase on mainnet', () => {
@@ -26,6 +29,20 @@ describe('config files in the repo', () => {
 
     expect(accounts.filter((id) => !StrKey.isValidEd25519PublicKey(id))).toEqual([]);
     expect(contracts.filter((id) => !StrKey.isValidContract(id))).toEqual([]);
+  });
+});
+
+describe('testnet entry of networks.json in the repo', () => {
+  it('uses the testnet passphrase', () => {
+    expect(testnet.passphrase).toBe(Networks.TESTNET);
+  });
+
+  it('names the deployed fx_guard and test-venue, with every address checksum valid', () => {
+    const { simulationSource, soroswapRouter, reflectorFiatFeed, fxGuard, testVenue } = testnet;
+    const contracts = [soroswapRouter, reflectorFiatFeed, fxGuard, testVenue];
+
+    expect(StrKey.isValidEd25519PublicKey(simulationSource)).toBe(true);
+    expect(contracts.filter((id) => id === undefined || !StrKey.isValidContract(id))).toEqual([]);
   });
 });
 
