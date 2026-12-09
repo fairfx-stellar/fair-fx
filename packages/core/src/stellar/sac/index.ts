@@ -1,1 +1,1 @@
-export { requirePinnedSacs } from './pinned-sac.ts';
+export { requirePinnedSac, requirePinnedSacs } from './pinned-sac.ts';
