@@ -26,8 +26,9 @@ Early. The collector can run once by hand; nothing starts it on a schedule yet.
 | Rate math | Reference output, shortfall and the lowest output a limit allows, in integers | Built |
 | Storage | Postgres schema and the write of one collector run | Built |
 | Collector | Takes the quotes and the reference of one 5 minute slot and stores them as a run | Built, runs once by hand; no schedule yet |
-| Guard | The `fx_guard` Soroban contract, which makes a swap fail past a limit | Started: the oracle is fixed at deployment, an owner sets and removes one policy per direction, `floor` and `check` read the FX rate against it, and `guarded_swap` undoes a swap that paid under the floor; tested against a test venue only, not deployed |
-| API, dashboard, SDK, CLI | How an app or a person reads the measurements | Not built |
+| Guard | The `fx_guard` Soroban contract, which makes a swap fail past a limit | Started: the oracle is fixed at deployment, an owner sets and removes one policy per direction, `floor` and `check` read the FX rate against it, and `guarded_swap` undoes a swap that paid under the floor; tested against a test venue only; deployed on testnet by `pnpm deploy:testnet`, no swap run there yet |
+| SDK, CLI | `fairfx quote`: what each venue would pay for one swap now, compared with the FX rate | `quote` only; the policy and swap commands are not built |
+| API, dashboard | How an app or a person reads the stored measurements | Not built |
 
 ## Try it with Docker only
 
@@ -92,6 +93,7 @@ pnpm db:migrate                                # apply the migrations to the dat
 pnpm build                                     # compile every package to dist/, needed before pnpm collect
 pnpm collect                                   # one collector run on mainnet, stored at DATABASE_URL
 pnpm --silent export:csv --pair USDC/EURC --from 2026-11-26 --to 2026-11-27 > quotes.csv   # stored quotes as CSV
+pnpm fairfx quote --pair USDC/EURC --amount 10000   # what each venue pays now, against the FX rate
 pnpm local:collect                             # the same run in Docker, with its own Postgres server
 pnpm local:psql                                # psql in that server
 pnpm local:down                                # remove that server and its data
@@ -146,6 +148,34 @@ pnpm --silent export:csv --pair USDC/EURC --from 2026-11-26 --to 2026-11-27 > qu
   with the row count, or one `export_failed` line and exit code 1, goes to standard error. A failed
   export leaves an incomplete file.
 - It reads only, and pages through the runs one day at a time, so a long range does not fill memory.
+### Quote a swap now
+
+```sh
+pnpm build
+pnpm --silent fairfx quote --pair USDC/EURC --amount 10000
+```
+
+```text
+USDC/EURC base_to_quote, 10000.0000000 USDC to EURC
+Reference EUR 1.08237240119603 USD, set 2026-12-04T02:50:00.000Z, 47 s old at ledger 65813304
+Reference state: fresh
+At the FX rate: 9238.9643240 EURC
+sdex      9224.6295181 EURC  0.16% less (-14.3348059 EURC)
+soroswap  8912.4630417 EURC  3.54% less (-326.5012823 EURC)
+aquarius  9178.5067587 EURC  0.66% less (-60.4575653 EURC)
+Quotes, not executed trades. Assumes 1 USDC = 1 USD and 1 EURC = 1 EUR.
+```
+
+- Reads mainnet only and sends no transaction. Needs no database and no key.
+- `--amount` is in whole units of the input token. `--direction` is `base_to_quote` (default) or
+  `quote_to_base`. `--network` defaults to `mainnet`; `config/networks.json` has no testnet entry yet.
+- `At the FX rate` is what the amount is worth at the Reflector price, with each token taken as its fiat.
+  Each venue line says how much less (or more) it pays than that, in percent (rounded up) and in the
+  output token. A gap mixes the venue's spread with how far each stablecoin trades from its peg.
+- The price's age is counted at the close time of the latest ledger. When the price cannot be judged
+  (`Reference state: unknown`), each venue still shows what it pays, with no comparison.
+- A wrong call prints the usage on standard error and exits with 1. A venue that fails is one line
+  with its cause; the others still print.
 
 ### The collector image
 
@@ -173,6 +203,8 @@ fair-fx/
 │   │   └── src/node/        Node-only entry: the config loader
 │   ├── venues/              one quote adapter per venue: ok, no_route or error, with the cause
 │   │   └── src/             sdex/, soroswap/, aquarius/
+│   ├── sdk/                 what each venue pays for one swap, against the FX rate; /node loads config/
+│   ├── cli/                 the `fairfx` command, uses the SDK only: `quote`
 │   └── db/                  all Postgres access, private and not published
 │       ├── migrations/      the schema, as SQL files
 │       ├── src/writes/      the write of one collector run
@@ -191,7 +223,8 @@ fair-fx/
 ```
 
 Packages may only import in the allowed direction: `venues` and `db` use `core`, and `core` uses
-neither. The collector may use all three, and no package may use the collector. The rules are in
+neither. `sdk` uses `core` and `venues`, and `cli` uses `sdk` only. The collector may use `core`,
+`venues` and `db`, and no package may use the collector. The rules are in
 `.dependency-cruiser.ts` (`pnpm deps`).
 
 ## License

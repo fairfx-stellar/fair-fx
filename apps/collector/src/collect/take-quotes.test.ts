@@ -1,7 +1,7 @@
 import { takeQuotes } from '@fair-fx/collector';
-import { buildVenueAdapter, openRequestCounter, tickingClock } from '@fair-fx/collector/testing';
+import { openRequestCounter, tickingClock } from '@fair-fx/collector/testing';
 import { QuoteErrorCause, QuoteStatus, VenueId } from '@fair-fx/core';
-import { buildPair, EURC, USDC } from '@fair-fx/core/testing';
+import { buildPair, buildVenueAdapter, EURC, USDC } from '@fair-fx/core/testing';
 
 const pair = buildPair({ base: { ...USDC, decimals: 7 }, quote: { ...EURC, decimals: 2 } });
 

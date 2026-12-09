@@ -1,0 +1,25 @@
+{
+  "name": "@fair-fx/cli",
+  "version": "0.0.1",
+  "description": "The fairfx command: what each venue would pay for a swap, compared with the FX rate.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "fairfx": "./dist/main.js"
+  },
+  "exports": {
+    ".": {
+      "@fair-fx/source": "./src/index.ts"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.spec.json --noEmit",
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fair-fx/sdk": "workspace:*",
+    "zod": "4.6.7"
+  }
+}

@@ -1,4 +1,6 @@
-import { RateMathError, refOut, shortfallBps, type RateLeg } from '@fair-fx/core';
+import { refOut, shortfallBps } from './rate.ts';
+import { RateMathError } from './rate.error.ts';
+import type { RateLeg } from './rate.types.ts';
 
 /**
  * How far `amountOut` falls short of what `amountIn` is worth at the reference prices, in basis

@@ -1,5 +1,5 @@
 import type { VenueAdapter, VenueId } from '@fair-fx/core';
-import { buildVenueAdapter } from '../collect/collect.factory.ts';
+import { buildVenueAdapter } from '@fair-fx/core/testing';
 
 /** The most quote requests that were open at the same moment: in one ladder, and in all of them. */
 export interface OpenRequestPeaks {

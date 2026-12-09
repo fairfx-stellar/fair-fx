@@ -1,7 +1,8 @@
 import { NoRouteCause, QuoteErrorCause, QuoteStatus, VenueId } from '@fair-fx/core';
+import { buildVenueAdapter } from '@fair-fx/core/testing';
 import type { Database } from '@fair-fx/db';
 import { writeRun } from '@fair-fx/db/writes';
-import { buildCollectorPorts, buildVenueAdapter } from '../collect/collect.factory.ts';
+import { buildCollectorPorts } from '../collect/collect.factory.ts';
 import type { CollectorPorts } from '../collect/index.ts';
 
 /**

@@ -17,6 +17,7 @@
     "db:migrate": "pnpm --filter @fair-fx/db run migrate",
     "collect": "node --env-file-if-exists=.env apps/collector/dist/main.js",
     "export:csv": "node --env-file-if-exists=.env apps/collector/dist/export-main.js",
+    "fairfx": "node packages/cli/dist/main.js",
     "local:collect": "docker compose run --rm --build --quiet-build collector",
     "local:psql": "docker compose exec postgres psql --username postgres --dbname fairfx",
     "local:down": "docker compose down --volumes",
