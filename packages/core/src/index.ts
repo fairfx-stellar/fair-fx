@@ -1,4 +1,4 @@
-export { Fiat, type AssetRef, type PinnedAsset } from './asset/index.ts';
+export { Fiat, type AssetRef, type PathAsset, type PinnedAsset } from './asset/index.ts';
 export {
   LedgerStatus,
   toLedgerReading,
@@ -81,6 +81,7 @@ export {
   parseEnumValue,
   unixSecondsOf,
 } from './shared/index.ts';
+export { UnderDestMinError, type PaidPath, type PathPayer, type PathPayment } from './payment/index.ts';
 export type { SentCall, SentTransaction, Signer } from './transaction/index.ts';
 export {
   GuardMode,

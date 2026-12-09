@@ -18,3 +18,6 @@ export interface PinnedAsset {
 
 /** How a caller names an asset. A code alone is not one: anyone can issue an asset with any code. */
 export type AssetRef = { readonly contract: string } | { readonly code: string; readonly issuer: string };
+
+/** An asset a path payment passes through or pays in: XLM, or a classic asset by code and issuer. */
+export type PathAsset = 'native' | { readonly code: string; readonly issuer: string };
