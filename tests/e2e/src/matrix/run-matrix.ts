@@ -1,6 +1,5 @@
-import type { E2eRun } from '../run/index.ts';
 import { errorCaseResult } from './case-result.ts';
-import type { CaseResult, RuleCase } from './matrix.types.ts';
+import type { CasePorts, CaseResult, MatrixSubject, RuleCase } from './matrix.types.ts';
 import { swapCase } from './swap-case.ts';
 
 /**
@@ -8,10 +7,10 @@ import { swapCase } from './swap-case.ts';
  * sequence number. A case that fails for another reason than the guard is recorded as an error, and
  * the run goes on.
  */
-export async function runMatrix(run: E2eRun, cases: readonly RuleCase[]): Promise<CaseResult[]> {
+export async function runMatrix(ports: CasePorts, subject: MatrixSubject, cases: readonly RuleCase[]): Promise<CaseResult[]> {
   const results: CaseResult[] = [];
   for (const ruleCase of cases) {
-    results.push(await swapCase(run, ruleCase).catch((error: unknown) => errorCaseResult(ruleCase, error)));
+    results.push(await swapCase(ports, subject, ruleCase).catch((error: unknown) => errorCaseResult(ruleCase, error)));
   }
 
   return results;

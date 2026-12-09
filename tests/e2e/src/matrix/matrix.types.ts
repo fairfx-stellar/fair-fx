@@ -1,4 +1,5 @@
-import type { GuardRefusal } from '@fair-fx/core';
+import type { GuardContract, GuardKey, GuardRefusal, GuardSwapper } from '@fair-fx/core';
+import type { VenueCallOf } from '@fair-fx/core/stellar';
 import type { VenueAmounts } from '../venue/index.ts';
 
 /** How one case came out. */
@@ -41,4 +42,17 @@ export interface CaseResult {
   readonly verdict: Verdict;
   /** The hash of the transaction the network applied, when it applied one. */
   readonly transaction: string | undefined;
+}
+
+/** The guard the cases run against: its reads, and a swapper over the venue call a case builds. */
+export interface CasePorts {
+  readonly guard: GuardContract;
+  swapperFor(venueCall: VenueCallOf): GuardSwapper;
+}
+
+/** Who swaps, under which policy, over which venue. Addresses as StrKeys. */
+export interface MatrixSubject {
+  readonly key: GuardKey;
+  readonly user: string;
+  readonly venueId: string;
 }

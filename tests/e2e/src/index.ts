@@ -1,2 +1,2 @@
-export { caseResult, caseVerdict, errorCaseResult, Expect, matrixTable, Verdict } from './matrix/index.ts';
-export type { CaseResult, Expectation, RuleCase } from './matrix/index.ts';
+export { caseResult, caseVerdict, errorCaseResult, Expect, matrixTable, runMatrix, Verdict } from './matrix/index.ts';
+export type { CasePorts, CaseResult, Expectation, MatrixSubject, RuleCase } from './matrix/index.ts';
