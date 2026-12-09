@@ -67,6 +67,8 @@ describe('runMatrix with policy writes', () => {
     ledgerTime: vi.fn<CasePorts['ledgerTime']>(),
     placeOffer: vi.fn<CasePorts['placeOffer']>(),
     floorSwap: vi.fn<CasePorts['floorSwap']>(),
+    setOraclePrice: vi.fn<CasePorts['setOraclePrice']>(),
+    transactionTime: vi.fn<CasePorts['transactionTime']>(),
     ...overrides,
   });
 

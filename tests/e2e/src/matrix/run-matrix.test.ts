@@ -49,6 +49,8 @@ describe('runMatrix', () => {
     ledgerTime: vi.fn<CasePorts['ledgerTime']>(),
     placeOffer: vi.fn<CasePorts['placeOffer']>(),
     floorSwap: vi.fn<CasePorts['floorSwap']>(),
+    setOraclePrice: vi.fn<CasePorts['setOraclePrice']>(),
+    transactionTime: vi.fn<CasePorts['transactionTime']>(),
   });
   const refuse = (refusal: GuardRefusal) => (): Promise<never> => Promise.reject(new GuardRefusalError(refusal));
 

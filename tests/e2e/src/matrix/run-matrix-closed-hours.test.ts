@@ -55,6 +55,8 @@ describe('runMatrix with closed hours', () => {
     ledgerTime: vi.fn<CasePorts['ledgerTime']>().mockResolvedValue(LEDGER_TIME),
     placeOffer: vi.fn<CasePorts['placeOffer']>(),
     floorSwap: vi.fn<CasePorts['floorSwap']>(),
+    setOraclePrice: vi.fn<CasePorts['setOraclePrice']>(),
+    transactionTime: vi.fn<CasePorts['transactionTime']>(),
     ...overrides,
   });
   const swapAtClosedFloor = (): ReturnType<GuardSwapper['swap']> =>

@@ -43,6 +43,8 @@ describe('runMatrix with a Mode B swap', () => {
     ledgerTime: vi.fn<CasePorts['ledgerTime']>(),
     placeOffer: vi.fn<CasePorts['placeOffer']>().mockResolvedValue(undefined),
     floorSwap: vi.fn<CasePorts['floorSwap']>().mockResolvedValue(outcome),
+    setOraclePrice: vi.fn<CasePorts['setOraclePrice']>(),
+    transactionTime: vi.fn<CasePorts['transactionTime']>(),
     ...overrides,
   });
 

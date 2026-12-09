@@ -1,12 +1,14 @@
 import type { GuardEvaluation, GuardPolicy, GuardRefusal, SentTransaction } from '@fair-fx/core';
 import type { VenueAmounts } from '../venue/index.ts';
 import type { CasePolicy } from './closed-hours.types.ts';
+import type { OracleSetup } from './oracle-setup.types.ts';
 import type { Expectation, MatrixSubject, PolicyWriter } from './matrix.types.ts';
 
 export enum CaseKind {
   Swap = 'swap',
   PolicyWrite = 'policy write',
   PathPayment = 'path payment',
+  Oracle = 'oracle',
 }
 
 /** Which direction a case swaps: the one the run's policy covers, or the opposite one, which has none. */
@@ -117,4 +119,10 @@ export interface PathPaymentCase {
   readonly movedOffset: bigint | undefined;
 }
 
-export type MatrixCase = SwapCase | PolicyCase | PathPaymentCase;
+/** The usual swap, through a copy of the guard bound to the run's oracle copy, after the case sets the oracle. */
+export interface OracleCase extends Omit<SwapCase, 'kind'> {
+  readonly kind: CaseKind.Oracle;
+  readonly oracle: OracleSetup;
+}
+
+export type MatrixCase = SwapCase | PolicyCase | PathPaymentCase | OracleCase;
