@@ -20,4 +20,6 @@ export interface NetworkConfig {
   readonly fxGuard?: string | undefined;
   /** Contract ID of the `test-venue` deployed on this network, absent where none is. */
   readonly testVenue?: string | undefined;
+  /** Contract ID of a `test-oracle` deployed on this network, whose code a test run copies; absent where none is. */
+  readonly testOracle?: string | undefined;
 }

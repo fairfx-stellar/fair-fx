@@ -21,6 +21,5 @@ mod swap_effects;
 mod swap_floor;
 mod swap_refusals;
 mod swap_venue;
-mod test_oracle;
 mod test_token;
 mod venue_rules;

@@ -12,6 +12,7 @@ const networkSchema: z.ZodType<NetworkConfig> = z.strictObject({
   simulationSource: accountId,
   fxGuard: contractId.optional(),
   testVenue: contractId.optional(),
+  testOracle: contractId.optional(),
 });
 
 export const networksFileSchema = z.partialRecord(z.enum(Network), networkSchema);

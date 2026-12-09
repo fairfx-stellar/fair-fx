@@ -1,8 +1,8 @@
 use soroban_sdk::{Address, Env, Vec, symbol_short, testutils::Address as _};
+use test_oracle::{TestOracle, TestOracleClient};
 
 use crate::{ClosedHours, FxGuard, FxGuardClient, Policy, WeeklyWindow};
 
-use super::test_oracle::{TestOracle, TestOracleClient};
 use super::test_token::TestToken;
 
 /// A guard with a 14 decimal oracle, an owner, and two assets of different decimals, so a
