@@ -1,7 +1,7 @@
-import type { NetworkConfig } from '@fair-fx/core';
+import type { NetworkConfig, PathAsset } from '@fair-fx/core';
 
 /** An asset a path payment passes through: XLM, or a classic asset by code and issuer. */
-export type SdexHop = 'native' | { readonly code: string; readonly issuer: string };
+export type SdexHop = PathAsset;
 
 /** What a path payment needs besides its two tokens. `path` is empty for a direct trade. */
 export interface SdexRoute {

@@ -1,4 +1,4 @@
-import { formatDecimalAmount, policyOutcome, swapThroughGuard, type Pair } from '@fair-fx/core';
+import { formatDecimalAmount, GuardMode, policyOutcome, swapThroughGuard, type Pair } from '@fair-fx/core';
 import { resolveGuardRequest } from '../guard/index.ts';
 import { requestAccount, requestAmount } from '../request/index.ts';
 import { swapDone } from './swap-done.ts';
@@ -15,7 +15,13 @@ export async function guardedSwap(ports: SwapPorts, pairs: readonly Pair[], requ
   const user = requestAccount(request.user, 'user');
   const amountIn = requestAmount(request.amount, subject.input);
   const swapper = ports.swapperFor(request.venue);
-  const report = { ...subject, user, venue: request.venue, amountIn: formatDecimalAmount(amountIn, subject.input.decimals) };
+  const report = {
+    ...subject,
+    user,
+    venue: request.venue,
+    mode: GuardMode.A,
+    amountIn: formatDecimalAmount(amountIn, subject.input.decimals),
+  };
 
   const policy = await policyOutcome(ports.guard, key);
   if ('refusal' in policy) {

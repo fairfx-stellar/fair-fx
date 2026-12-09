@@ -1,10 +1,12 @@
-import type { SwapReport } from '@fair-fx/sdk';
+import { GuardMode, type SwapReport } from '@fair-fx/sdk';
+import { DEST_MIN_LINE } from './guard.constants.ts';
 import { refusalLine } from './refusal-line.ts';
 import { subjectLine } from './subject-line.ts';
 
 /**
  * What `fairfx swap` prints: the swap asked for, then `ALLOWED` with what arrived against the floor and
- * the transaction, or `REFUSED` with the reason and whether a transaction was applied and failed.
+ * the transaction, or `REFUSED` with the reason and whether a transaction was applied and failed. A Mode B
+ * payment the network failed says that `destMin` failed it, not the guard.
  */
 export function swapLines(report: SwapReport): string[] {
   const { outcome, input, output } = report;
@@ -27,5 +29,7 @@ export function swapLines(report: SwapReport): string[] {
     ];
   }
 
-  return [subjectLine(report), asked, refusalLine(outcome.refusal, outcome.sent)];
+  const refused = [subjectLine(report), asked, refusalLine(outcome.refusal, outcome.sent)];
+
+  return report.mode === GuardMode.B && outcome.sent !== undefined ? [...refused, DEST_MIN_LINE] : refused;
 }
