@@ -72,59 +72,41 @@ describe('soroswapAdapter, when the quote cannot be read', () => {
     });
   });
 
-  it('returns an error with the message of a JSON-RPC error', async () => {
-    const refused = { jsonrpc: '2.0', id: 1, error: { code: -32602, message: 'invalid parameters' } };
-    vi.stubGlobal('fetch', sorobanRpcSaying(refused));
+  it.each([
+    {
+      what: 'with the message of a JSON-RPC error',
+      fetch: sorobanRpcSaying({ jsonrpc: '2.0', id: 1, error: { code: -32602, message: 'invalid parameters' } }),
+      expected: { status: QuoteStatus.Error, cause: QuoteErrorCause.Rejected, reason: 'invalid parameters' },
+    },
+    {
+      what: 'for an HTML error page',
+      fetch: vi.fn<Fetch>().mockResolvedValue(new Response('<html>Bad Gateway</html>', { status: 502 })),
+      expected: { status: QuoteStatus.Error, cause: QuoteErrorCause.Unavailable, reason: 'Request failed with status code 502' },
+    },
+    {
+      what: 'as rejected when the RPC node answers 401, as a node that wants a key does',
+      fetch: vi.fn<Fetch>().mockResolvedValue(new Response('Unauthorized', { status: 401 })),
+      expected: { status: QuoteStatus.Error, cause: QuoteErrorCause.Rejected, reason: 'Request failed with status code 401' },
+    },
+    {
+      what: 'as a network failure, without the detail the SDK drops, when the RPC node cannot be reached',
+      fetch: vi
+        .fn<Fetch>()
+        .mockRejectedValue(new TypeError('fetch failed', { cause: new Error('getaddrinfo ENOTFOUND rpc.invalid') })),
+      expected: { status: QuoteStatus.Error, cause: QuoteErrorCause.Network, reason: 'fetch failed' },
+    },
+    {
+      what: 'of an unknown kind for a 200 that is not JSON-RPC, which the SDK fails to read',
+      fetch: vi.fn<Fetch>().mockResolvedValue(new Response('<html>hello</html>', { status: 200 })),
+      expected: { status: QuoteStatus.Error, cause: QuoteErrorCause.Unknown, reason: expect.any(String) },
+    },
+  ])('returns an error $what', async ({ fetch, expected }) => {
+    vi.stubGlobal('fetch', fetch);
     const soroswap = soroswapAdapter(NETWORK);
 
     const quote = await soroswap.quote(PAIR, Direction.BaseToQuote, HUNDRED_USDC);
 
-    expect(quote).toEqual({ status: QuoteStatus.Error, cause: QuoteErrorCause.Rejected, reason: 'invalid parameters' });
-  });
-
-  it('returns an error for an HTML error page', async () => {
-    vi.stubGlobal('fetch', vi.fn<Fetch>().mockResolvedValue(new Response('<html>Bad Gateway</html>', { status: 502 })));
-    const soroswap = soroswapAdapter(NETWORK);
-
-    const quote = await soroswap.quote(PAIR, Direction.BaseToQuote, HUNDRED_USDC);
-
-    expect(quote).toEqual({
-      status: QuoteStatus.Error,
-      cause: QuoteErrorCause.Unavailable,
-      reason: 'Request failed with status code 502',
-    });
-  });
-
-  it('returns an error as rejected when the RPC node answers 401, as a node that wants a key does', async () => {
-    vi.stubGlobal('fetch', vi.fn<Fetch>().mockResolvedValue(new Response('Unauthorized', { status: 401 })));
-    const soroswap = soroswapAdapter(NETWORK);
-
-    const quote = await soroswap.quote(PAIR, Direction.BaseToQuote, HUNDRED_USDC);
-
-    expect(quote).toEqual({
-      status: QuoteStatus.Error,
-      cause: QuoteErrorCause.Rejected,
-      reason: 'Request failed with status code 401',
-    });
-  });
-
-  it('returns an error as a network failure, without the detail the SDK drops, when the RPC node cannot be reached', async () => {
-    const fetchFailed = new TypeError('fetch failed', { cause: new Error('getaddrinfo ENOTFOUND rpc.invalid') });
-    vi.stubGlobal('fetch', vi.fn<Fetch>().mockRejectedValue(fetchFailed));
-    const soroswap = soroswapAdapter(NETWORK);
-
-    const quote = await soroswap.quote(PAIR, Direction.BaseToQuote, HUNDRED_USDC);
-
-    expect(quote).toEqual({ status: QuoteStatus.Error, cause: QuoteErrorCause.Network, reason: 'fetch failed' });
-  });
-
-  it('returns an error of an unknown kind for a 200 that is not JSON-RPC, which the SDK fails to read', async () => {
-    vi.stubGlobal('fetch', vi.fn<Fetch>().mockResolvedValue(new Response('<html>hello</html>', { status: 200 })));
-    const soroswap = soroswapAdapter(NETWORK);
-
-    const quote = await soroswap.quote(PAIR, Direction.BaseToQuote, HUNDRED_USDC);
-
-    expect(quote).toEqual({ status: QuoteStatus.Error, cause: QuoteErrorCause.Unknown, reason: expect.any(String) });
+    expect(quote).toEqual(expected);
   });
 
   it('refuses an amount of zero without calling the RPC node', async () => {
