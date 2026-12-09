@@ -20,6 +20,7 @@ export { liveVenueAdapters } from './live/index.ts';
 export {
   getAmountsOutCall,
   soroswapAdapter,
+  soroswapSwapCall,
   toSoroswapQuote,
   type SoroswapNetwork,
   type SoroswapOptions,
