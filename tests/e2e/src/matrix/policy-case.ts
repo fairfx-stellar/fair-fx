@@ -22,5 +22,5 @@ export async function policyCase(ports: CasePorts, subject: MatrixSubject, write
   const sent = await sendPolicy(ports, write.writer, subject.key, set);
   const after = await readGuardPolicy(ports.guard, subject.key);
 
-  return policyCaseResult(write, { write: sent.write, readBack: policyReadBack(after, before, set) }, sent.transaction.hash);
+  return policyCaseResult(write, { write: sent.write, readBack: policyReadBack(after, before, set) }, sent.transaction?.hash);
 }

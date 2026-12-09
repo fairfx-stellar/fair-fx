@@ -1,5 +1,13 @@
-import type { GuardKey, GuardPolicy, SentTransaction } from '@fair-fx/core';
-import { guardKeyArgs, policyToScVal, sendContractCall, sorobanServer, TransactionError, type KeypairSigner } from '@fair-fx/core/stellar';
+import { GuardRefusalError, type GuardKey, type GuardPolicy, type SentTransaction } from '@fair-fx/core';
+import {
+  guardKeyArgs,
+  guardRefusalOf,
+  policyToScVal,
+  sendContractCall,
+  sorobanServer,
+  TransactionError,
+  type KeypairSigner,
+} from '@fair-fx/core/stellar';
 import { Contract, type xdr } from '@stellar/stellar-sdk';
 import type { E2eRun } from '../run/index.ts';
 import { hasAuthError } from './has-auth-error.ts';
@@ -34,4 +42,11 @@ export async function authRejection(run: E2eRun, error: unknown): Promise<SentTr
   const events = applied.status === 'NOT_FOUND' ? [] : (applied.diagnosticEventsXdr ?? []);
 
   return hasAuthError(events) ? error.sent : undefined;
+}
+
+/** `error` as the refusal of the run's guard when the guard raised it, else `undefined`. */
+export function guardRefusal(run: E2eRun, error: unknown): GuardRefusalError | undefined {
+  const mapped = guardRefusalOf(error, run.guardId);
+
+  return mapped instanceof GuardRefusalError ? mapped : undefined;
 }

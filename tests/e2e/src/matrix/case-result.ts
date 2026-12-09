@@ -16,18 +16,33 @@ export function caseResult(swap: SwapCase, outcome: GuardOutcome<SwapReceipt>, f
   };
 }
 
-/** `write` judged by what the network did with it and the policy read back after it, `observed`. */
-export function policyCaseResult(write: PolicyCase, observed: PolicyExpectation, transaction: string): CaseResult {
-  const { expected } = write;
-  const asExpected = observed.write === expected.write && observed.readBack === expected.readBack;
+/**
+ * `write` judged by what became of it and the policy read back after it, `observed`. The two match when
+ * their text does, which names the outcome, the guard's refusal if any, and the read back.
+ */
+export function policyCaseResult(write: PolicyCase, observed: PolicyExpectation, transaction: string | undefined): CaseResult {
+  const expected = policyText(write.expected);
+  const actual = policyText(observed);
 
   return {
     rules: write.rules.join(', '),
     name: write.name,
-    expected: policyText(expected),
-    observed: policyText(observed),
-    verdict: asExpected ? Verdict.Pass : Verdict.Fail,
+    expected,
+    observed: actual,
+    verdict: actual === expected ? Verdict.Pass : Verdict.Fail,
     transaction,
+  };
+}
+
+/** `swap` failed before it swapped, since the guard priced it with another limit than the case set, `mispriced`. */
+export function mispricedCaseResult(swap: SwapCase, mispriced: string): CaseResult {
+  return {
+    rules: swap.rules.join(', '),
+    name: swap.name,
+    expected: expectedText(swap.expected),
+    observed: mispriced,
+    verdict: Verdict.Fail,
+    transaction: undefined,
   };
 }
 

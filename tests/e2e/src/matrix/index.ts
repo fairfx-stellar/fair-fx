@@ -6,7 +6,6 @@ export {
   CaseDirection,
   CaseKind,
   CasePayee,
-  CasePolicy,
   CaseVenue,
   PolicyReadBack,
   PolicyWrite,
@@ -14,10 +13,14 @@ export {
   type MatrixCase,
   type PolicyCase,
   type PolicyExpectation,
+  type PolicyWriteOutcome,
   type SwapCase,
 } from './matrix-case.types.ts';
 export { Expect, PolicyWriter, Verdict, type CasePorts, type CaseResult, type Expectation, type MatrixSubject } from './matrix.types.ts';
 export { hasAuthError } from './has-auth-error.ts';
+export { CasePolicyKind, WindowPlacement, type CasePolicy, type ClosedHoursPolicy, type ExpectedLimit } from './closed-hours.types.ts';
+export { looserLimitIn, refuseIn, withSameLimitIn } from './closed-hours-of.ts';
+export { placeWindow } from './place-window.ts';
 export { RULE_CASES } from './rule-cases.constants.ts';
 export { caseSwap } from './case-swap.ts';
 export { runMatrix } from './run-matrix.ts';

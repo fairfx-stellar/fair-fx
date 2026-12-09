@@ -4,7 +4,7 @@ import {
   CaseDirection,
   CaseKind,
   CasePayee,
-  CasePolicy,
+  CasePolicyKind,
   CaseVenue,
   Expect,
   PolicyReadBack,
@@ -30,14 +30,14 @@ const OTHER_LISTS_VENUE: PolicyCase = {
   kind: CaseKind.PolicyWrite,
   rules: ['R14'],
   name: 'another account lists the unlisted venue',
-  expected: { write: PolicyWrite.AuthRejected, readBack: PolicyReadBack.Unchanged },
+  expected: { write: { kind: PolicyWrite.AuthRejected }, readBack: PolicyReadBack.Unchanged },
   writer: PolicyWriter.Other,
   change: (current, subject) => ({ ...current, venues: [...current.venues, subject.unlistedVenueId] }),
 };
 const OWNER_TIGHTENS: PolicyCase = {
   ...OTHER_LISTS_VENUE,
   name: 'the owner tightens max_shortfall_bps',
-  expected: { write: PolicyWrite.Applied, readBack: PolicyReadBack.AsSet },
+  expected: { write: { kind: PolicyWrite.Applied }, readBack: PolicyReadBack.AsSet },
   writer: PolicyWriter.Owner,
   change: (current) => ({ ...current, maxShortfallBps: 40 }),
 };
@@ -46,7 +46,7 @@ const WITHOUT_POLICY: SwapCase = {
   rules: ['R3'],
   name: 'swapped after the owner removed the policy',
   expected: { kind: Expect.Refuse, refusal: GuardRefusal.NoPolicy },
-  policy: CasePolicy.Removed,
+  policy: { kind: CasePolicyKind.Removed },
   direction: CaseDirection.Policy,
   venue: CaseVenue.Listed,
   payee: CasePayee.User,
@@ -63,6 +63,8 @@ describe('runMatrix with policy writes', () => {
     setPolicy: vi.fn<CasePorts['setPolicy']>().mockResolvedValue(SENT),
     removePolicy: vi.fn<CasePorts['removePolicy']>().mockResolvedValue(SENT),
     authRejection: vi.fn<CasePorts['authRejection']>().mockResolvedValue(undefined),
+    guardRefusal: vi.fn<CasePorts['guardRefusal']>().mockReturnValue(undefined),
+    ledgerTime: vi.fn<CasePorts['ledgerTime']>(),
     ...overrides,
   });
 

@@ -1,4 +1,4 @@
-import type { GuardContract, GuardKey, GuardPolicy, GuardRefusal, GuardSwapper, SentTransaction } from '@fair-fx/core';
+import type { GuardContract, GuardKey, GuardPolicy, GuardRefusal, GuardRefusalError, GuardSwapper, SentTransaction } from '@fair-fx/core';
 import type { VenueCallOf } from '@fair-fx/core/stellar';
 
 /** How one case came out. */
@@ -49,6 +49,10 @@ export interface CasePorts {
   removePolicy(key: GuardKey): Promise<SentTransaction>;
   /** The transaction `error` reports when the network applied it and failed it for authorization, else `undefined`. */
   authRejection(error: unknown): Promise<SentTransaction | undefined>;
+  /** `error` as the guard's refusal when the guard raised it, else `undefined`. */
+  guardRefusal(error: unknown): GuardRefusalError | undefined;
+  /** When the latest ledger closed, in Unix seconds: the clock the guard reads. */
+  ledgerTime(): Promise<number>;
 }
 
 /** Who swaps, under which policy, and the accounts and venues the cases pick from. Addresses as StrKeys. */

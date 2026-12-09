@@ -1,5 +1,6 @@
-import type { GuardEvaluation, GuardPolicy, SentTransaction } from '@fair-fx/core';
+import type { GuardEvaluation, GuardPolicy, GuardRefusal, SentTransaction } from '@fair-fx/core';
 import type { VenueAmounts } from '../venue/index.ts';
+import type { CasePolicy } from './closed-hours.types.ts';
 import type { Expectation, MatrixSubject, PolicyWriter } from './matrix.types.ts';
 
 export enum CaseKind {
@@ -25,12 +26,6 @@ export enum CasePayee {
   ThirdParty = 'third party',
 }
 
-/** Whether the run's policy is in force for the swap, or the owner removes it first. */
-export enum CasePolicy {
-  Set = 'set',
-  Removed = 'removed',
-}
-
 /**
  * What the venue moves: set from the guard's evaluation of the amount in, read just before the swap,
  * or fixed, for a case the guard refuses before it prices anything.
@@ -54,11 +49,16 @@ export interface SwapCase {
   readonly amounts: CaseAmounts;
 }
 
-/** What the network did with a policy write. */
+/** What became of a policy write: the network applied it, failed it for authorization, or the guard refused it. */
 export enum PolicyWrite {
   Applied = 'applied',
   AuthRejected = 'auth error',
+  Refused = 'refused',
 }
+
+export type PolicyWriteOutcome =
+  | { readonly kind: PolicyWrite.Applied | PolicyWrite.AuthRejected }
+  | { readonly kind: PolicyWrite.Refused; readonly refusal: GuardRefusal };
 
 /** The policy read back after a write, against the one in force before it and the one the write set. */
 export enum PolicyReadBack {
@@ -69,14 +69,14 @@ export enum PolicyReadBack {
 
 /** What a policy write case expects: what the network does with the write, and the policy read back after it. */
 export interface PolicyExpectation {
-  readonly write: PolicyWrite;
+  readonly write: PolicyWriteOutcome;
   readonly readBack: PolicyReadBack;
 }
 
-/** A policy write the network applied, or failed for authorization, with its transaction. */
+/** What became of a policy write, with the transaction the network applied, if it applied one. */
 export interface SentPolicy {
-  readonly write: PolicyWrite;
-  readonly transaction: SentTransaction;
+  readonly write: PolicyWriteOutcome;
+  readonly transaction: SentTransaction | undefined;
 }
 
 /** One `set_policy` call on the run's policy, and what the rules it checks expect of it. */

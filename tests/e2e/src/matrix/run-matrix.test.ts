@@ -1,7 +1,7 @@
 import { GuardRefusal, GuardRefusalError, type GuardContract, type GuardSwapper } from '@fair-fx/core';
 import { scValToNative } from '@stellar/stellar-sdk';
 import { buildGuardContract, buildGuardSwapper, EURC, GUARD_FLOOR_ANSWER, GUARD_SWAP_ANSWER, USDC } from '@fair-fx/core/testing';
-import { CaseDirection, CaseKind, CasePayee, CasePolicy, CaseVenue, Expect, runMatrix, Verdict, type CasePorts, type SwapCase } from '@fair-fx/e2e';
+import { CaseDirection, CaseKind, CasePayee, CasePolicyKind, CaseVenue, Expect, runMatrix, Verdict, type CasePorts, type SwapCase } from '@fair-fx/e2e';
 
 const SUBJECT = {
   key: { owner: 'GCRAVFXJ3REDZQ2SIS2NEWUODARQ3VYUNVBMR34JA5UGZH3EYVIOQ73Y', assetIn: USDC.contract, assetOut: EURC.contract },
@@ -12,7 +12,7 @@ const SUBJECT = {
 };
 const AT_FLOOR: SwapCase = {
   kind: CaseKind.Swap,
-  policy: CasePolicy.Set,
+  policy: { kind: CasePolicyKind.Set },
   rules: ['R1'],
   name: 'received at the floor',
   expected: { kind: Expect.Accept },
@@ -45,6 +45,8 @@ describe('runMatrix', () => {
     setPolicy: vi.fn<CasePorts['setPolicy']>(),
     removePolicy: vi.fn<CasePorts['removePolicy']>(),
     authRejection: vi.fn<CasePorts['authRejection']>(),
+    guardRefusal: vi.fn<CasePorts['guardRefusal']>(),
+    ledgerTime: vi.fn<CasePorts['ledgerTime']>(),
   });
   const refuse = (refusal: GuardRefusal) => (): Promise<never> => Promise.reject(new GuardRefusalError(refusal));
 
