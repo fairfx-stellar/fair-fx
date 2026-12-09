@@ -1,0 +1,25 @@
+import type { GuardKey, NetworkConfig } from '@fair-fx/core';
+import type { KeypairSigner } from '@fair-fx/core/stellar';
+
+/** The testnet deployment a run uses: its endpoints, the guard under test and the test venue. */
+export interface RunNetwork {
+  readonly endpoints: NetworkConfig;
+  readonly guardId: string;
+  readonly venueId: string;
+}
+
+/** The SAC contract IDs of the two tokens a run issues. */
+export interface RunTokens {
+  readonly tokenIn: string;
+  readonly tokenOut: string;
+}
+
+/** One run's own accounts, tokens and policy, set up fresh so that no run sees the state of another. */
+export interface E2eRun extends RunNetwork {
+  /** Issues both tokens. */
+  readonly issuer: KeypairSigner;
+  /** Owns the policy and swaps under it, as payer and recipient. */
+  readonly user: KeypairSigner;
+  /** The user's policy, from the run's input token to its output token. */
+  readonly key: GuardKey;
+}

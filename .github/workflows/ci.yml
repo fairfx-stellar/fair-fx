@@ -31,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [core, venues, db, sdk, cli, collector]
+        package: [core, venues, db, sdk, cli, collector, e2e]
     uses: ./.github/workflows/pnpm.yml
     with:
       run: pnpm --filter @fair-fx/${{ matrix.package }} test

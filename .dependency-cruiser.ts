@@ -12,12 +12,13 @@ const allowed: Record<string, string[]> = {
   'apps/collector': ['packages/core', 'packages/venues', 'packages/db'],
   'apps/api': ['packages/db', 'packages/api-schema'],
   'apps/dashboard': ['packages/api-schema', 'packages/core', 'packages/ui'],
+  'tests/e2e': ['packages/core'],
 };
 
 // Packages with "private": true. A published package may not import them.
-const privatePackages = ['packages/db', 'packages/ui', 'apps/collector', 'apps/api', 'apps/dashboard'];
+const privatePackages = ['packages/db', 'packages/ui', 'apps/collector', 'apps/api', 'apps/dashboard', 'tests/e2e'];
 
-const anyPackage = '^(packages|apps)/';
+const anyPackage = '^(packages|apps|tests)/';
 const oneOf = (paths: string[]): string => `^(${paths.join('|')})/`;
 
 const directionRules: IForbiddenRuleType[] = Object.entries(allowed).map(([from, targets]) => ({
@@ -35,14 +36,14 @@ const config: IConfiguration = {
       name: 'unlisted-package',
       comment: 'Add the package to `allowed` in .dependency-cruiser.ts before it imports another package',
       severity: 'error',
-      from: { path: '^((packages|apps)/[^/]+)/', pathNot: oneOf(Object.keys(allowed)) },
+      from: { path: '^((packages|apps|tests)/[^/]+)/', pathNot: oneOf(Object.keys(allowed)) },
       to: { path: anyPackage, pathNot: '^$1/' },
     },
     {
       name: 'barrel-only',
       comment: 'Import another package through its barrel (for example @fair-fx/core), not a file inside it',
       severity: 'error',
-      from: { path: '^((packages|apps)/[^/]+)/' },
+      from: { path: '^((packages|apps|tests)/[^/]+)/' },
       to: { path: anyPackage, pathNot: ['^$1/', '/index\\.ts$'] },
     },
     {
@@ -94,8 +95,8 @@ const config: IConfiguration = {
       name: 'factories-only-in-tests',
       comment: 'Test factories (*.factory.ts, src/testing) are for test files and other factories only',
       severity: 'error',
-      from: { path: '^(packages|apps)/', pathNot: ['\\.test\\.ts$', '\\.factory\\.ts$', '/src/testing/'] },
-      to: { path: '(\\.factory\\.ts$|^(packages|apps)/[^/]+/src/testing/)' },
+      from: { path: '^(packages|apps|tests)/', pathNot: ['\\.test\\.ts$', '\\.factory\\.ts$', '/src/testing/'] },
+      to: { path: '(\\.factory\\.ts$|^(packages|apps|tests)/[^/]+/src/testing/)' },
     },
     {
       name: 'types-no-schema',

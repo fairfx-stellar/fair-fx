@@ -8,7 +8,7 @@ export default defineConfig(
   js.configs.recommended,
   tseslint.configs.recommended,
   {
-    files: ['{packages,apps}/*/src/**/*.ts'],
+    files: ['{packages,apps,tests}/*/src/**/*.ts'],
     plugins: { '@stylistic': stylistic },
     rules: {
       '@stylistic/padding-line-between-statements': [
@@ -30,7 +30,7 @@ export default defineConfig(
     },
   },
   {
-    files: ['{packages,apps}/*/src/**/*.test.ts'],
+    files: ['{packages,apps,tests}/*/src/**/*.test.ts'],
     rules: {
       'no-restricted-imports': [
         'error',

@@ -1,6 +1,7 @@
 packages:
   - packages/*
   - apps/*
+  - tests/e2e
 
 # One version of each dependency that several packages use. A package names it as `catalog:`.
 catalog:

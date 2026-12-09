@@ -97,6 +97,7 @@ pnpm fairfx quote --pair USDC/EURC --amount 10000   # what each venue pays now, 
 pnpm fairfx check --owner G... --pair USDC/EURC --amount 100 --out 91.8 --network testnet   # would the guard accept it
 FAIRFX_SECRET_KEY=S... pnpm fairfx swap --owner G... --pair USDC/EURC --amount 100 --venue soroswap --network testnet   # swap through the guard
 FAIRFX_SECRET_KEY=S... pnpm fairfx swap --owner G... --pair USDC/EURC --amount 100 --venue sdex --network testnet       # path payment, destMin = floor
+pnpm build && pnpm e2e:testnet                 # the fx_guard rule matrix on testnet, with fresh accounts and tokens
 pnpm local:collect                             # the same run in Docker, with its own Postgres server
 pnpm local:psql                                # psql in that server
 pnpm local:down                                # remove that server and its data
