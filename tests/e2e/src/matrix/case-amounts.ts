@@ -1,15 +1,15 @@
 import type { GuardContract, GuardEvaluation, GuardKey } from '@fair-fx/core';
 import type { VenueAmounts } from '../venue/index.ts';
-import type { RuleCase } from './matrix.types.ts';
+import type { SwapCase } from './matrix-case.types.ts';
 import { requireEvaluation } from './require-evaluation.ts';
 
-/** What the venue moves in `ruleCase`, with the evaluation it was set from, or none for fixed amounts. */
+/** What the venue moves in `swap`, with the evaluation it was set from, or none for fixed amounts. */
 export async function caseAmounts(
   guard: GuardContract,
   key: GuardKey,
-  ruleCase: RuleCase,
+  swap: SwapCase,
 ): Promise<{ readonly evaluation: GuardEvaluation | undefined; readonly venueAmounts: VenueAmounts }> {
-  const { amountIn, amounts } = ruleCase;
+  const { amountIn, amounts } = swap;
   if ('fixed' in amounts) {
     return { evaluation: undefined, venueAmounts: amounts.fixed };
   }

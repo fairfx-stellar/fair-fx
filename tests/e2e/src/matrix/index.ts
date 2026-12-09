@@ -4,17 +4,20 @@ export { liveCasePorts, runSubject } from './live-case-ports.ts';
 export { matrixTable } from './matrix-table.ts';
 export {
   CaseDirection,
+  CaseKind,
   CasePayee,
+  CasePolicy,
   CaseVenue,
-  Expect,
-  Verdict,
+  PolicyReadBack,
+  PolicyWrite,
   type CaseAmounts,
-  type CasePorts,
-  type CaseResult,
-  type Expectation,
-  type MatrixSubject,
-  type RuleCase,
-} from './matrix.types.ts';
+  type MatrixCase,
+  type PolicyCase,
+  type PolicyExpectation,
+  type SwapCase,
+} from './matrix-case.types.ts';
+export { Expect, PolicyWriter, Verdict, type CasePorts, type CaseResult, type Expectation, type MatrixSubject } from './matrix.types.ts';
+export { hasAuthError } from './has-auth-error.ts';
 export { RULE_CASES } from './rule-cases.constants.ts';
 export { caseSwap } from './case-swap.ts';
 export { runMatrix } from './run-matrix.ts';

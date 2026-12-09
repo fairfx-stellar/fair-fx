@@ -1,12 +1,19 @@
-import { sorobanGuardContract, sorobanGuardSwapper } from '@fair-fx/core/stellar';
+import { guardKeyArgs, sorobanGuardContract, sorobanGuardSwapper } from '@fair-fx/core/stellar';
 import type { E2eRun } from '../run/index.ts';
-import type { CasePorts, MatrixSubject } from './matrix.types.ts';
+import { authRejection, callGuardAs, setPolicyAs } from './live-guard-calls.ts';
+import { PolicyWriter, type CasePorts, type MatrixSubject } from './matrix.types.ts';
 
-/** The run's guard on testnet, read by simulation, with swaps the run's user signs. */
+/**
+ * The run's guard on testnet, read by simulation, with swaps and policy writes the run's user signs. The
+ * other writer is the issuer, which owns no policy.
+ */
 export function liveCasePorts(run: E2eRun): CasePorts {
   return {
     guard: sorobanGuardContract(run.endpoints, run.guardId),
     swapperFor: (venueCall) => sorobanGuardSwapper(run.endpoints, run.guardId, run.user.signer, venueCall),
+    setPolicy: (writer, key, policy) => setPolicyAs(run, writer === PolicyWriter.Owner ? run.user : run.issuer, key, policy),
+    removePolicy: (key) => callGuardAs(run, run.user, 'remove_policy', guardKeyArgs(key)),
+    authRejection: (error) => authRejection(run, error),
   };
 }
 
