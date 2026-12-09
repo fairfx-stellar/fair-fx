@@ -8,6 +8,7 @@ export {
   Fiat,
   formatDecimalAmount,
   GuardRefusal,
+  GuardMode,
   GuardRefusalError,
   LedgerStatus,
   Network,
@@ -17,6 +18,7 @@ export {
   referenceAgeSeconds,
   ReferenceState,
   ReferenceStatus,
+  UnderDestMinError,
   VenueId,
   type ClosedHours,
   type GuardOutcome,
@@ -25,7 +27,10 @@ export {
   type Signer,
   type LedgerReading,
   type NetworkConfig,
+  type PaidPath,
   type Pair,
+  type PathPayer,
+  type PathPayment,
   type PinnedAsset,
   type Quote,
   type ReferenceReading,
@@ -63,8 +68,11 @@ export {
 } from './quote/index.ts';
 export { RequestError } from './request/index.ts';
 export {
+  floorSwap,
   guardedSwap,
   liveSwapPorts,
+  NoQuoteError,
+  swap,
   type SwapDone,
   type SwapOutcome,
   type SwapPorts,
