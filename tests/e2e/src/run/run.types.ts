@@ -25,3 +25,11 @@ export interface E2eRun extends RunNetwork {
   /** A copy of the test venue that the policy does not list. */
   readonly unlistedVenueId: string;
 }
+
+/**
+ * A run's own copy of the test oracle, and a copy of the guard bound to it in place of the real feed,
+ * with the user's policy set on it. Anyone can set the copy's prices, so no other run shares it.
+ */
+export interface OracleRun extends E2eRun {
+  readonly oracleId: string;
+}

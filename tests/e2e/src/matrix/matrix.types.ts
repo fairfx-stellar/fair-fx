@@ -61,6 +61,13 @@ export interface CasePorts {
   placeOffer(amountIn: bigint, amountOut: bigint): Promise<void>;
   /** The SDK's Mode B swap of `amountIn` by the user, with `beforePay` run after the guard's check and before the payment. */
   floorSwap(amountIn: bigint, beforePay: () => Promise<void>): Promise<SwapOutcome>;
+  /**
+   * Sets the USD price of the policy's output fiat, at the oracle's decimals, on the oracle the guard
+   * reads, as set for Unix second `timestamp`. Only a guard bound to the run's oracle copy has one.
+   */
+  setOraclePrice(price: bigint, timestamp: bigint): Promise<void>;
+  /** When the ledger that applied transaction `hash` closed, in Unix seconds. */
+  transactionTime(hash: string): Promise<number>;
 }
 
 /** Who swaps, under which policy, and the accounts and venues the cases pick from. Addresses as StrKeys. */

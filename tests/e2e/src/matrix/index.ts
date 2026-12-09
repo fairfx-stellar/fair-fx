@@ -12,6 +12,7 @@ export {
   PolicyWrite,
   type CaseAmounts,
   type MatrixCase,
+  type OracleCase,
   type PathPaymentCase,
   type PolicyCase,
   type PolicyExpectation,
@@ -24,6 +25,8 @@ export { CasePolicyKind, WindowPlacement, type CasePolicy, type ClosedHoursPolic
 export { looserLimitIn, refuseIn, withSameLimitIn } from './closed-hours-of.ts';
 export { placeWindow } from './place-window.ts';
 export { RULE_CASES } from './rule-cases.constants.ts';
+export { ORACLE_CASES } from './oracle-cases.constants.ts';
+export { OracleState, type OracleSetup } from './oracle-setup.types.ts';
 export { caseSwap } from './case-swap.ts';
 export { runMatrix } from './run-matrix.ts';
 export { aboveReference, atFloor, reportsHighPaysLow, takesMore, underFloor } from './venue-amounts.ts';

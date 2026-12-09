@@ -33,6 +33,8 @@ describe('runMatrix with a policy write the guard refuses', () => {
       ledgerTime: vi.fn<CasePorts['ledgerTime']>(),
       placeOffer: vi.fn<CasePorts['placeOffer']>(),
       floorSwap: vi.fn<CasePorts['floorSwap']>(),
+      setOraclePrice: vi.fn<CasePorts['setOraclePrice']>(),
+      transactionTime: vi.fn<CasePorts['transactionTime']>(),
     };
 
     const results = await runMatrix(ports, SUBJECT, [EMPTY_WINDOW]);

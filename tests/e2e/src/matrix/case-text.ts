@@ -53,6 +53,7 @@ export function pathPaymentText(outcome: SwapOutcome): string {
 export function caseExpectedText(matrixCase: MatrixCase): string {
   switch (matrixCase.kind) {
     case CaseKind.Swap:
+    case CaseKind.Oracle:
       return expectedText(matrixCase.expected);
     case CaseKind.PolicyWrite:
       return policyText(matrixCase.expected);

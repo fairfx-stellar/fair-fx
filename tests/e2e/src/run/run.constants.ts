@@ -44,3 +44,6 @@ export const PRICE_PART_MAX = 2_147_483_647n;
 /** How often, and for how long at most, a run asks SDEX for a quote until it shows a moved offer, in ms. */
 export const QUOTE_POLL_MS = 1_000;
 export const QUOTE_WAIT_MS = 30_000;
+
+/** The decimals of a Reflector fiat feed, which the guard's constructor requires of its oracle. */
+export const ORACLE_DECIMALS = 14;
