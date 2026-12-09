@@ -3,6 +3,7 @@ import { refusalOutcome } from './refusal-outcome.ts';
 import { evaluationResponseSchema, policyResponseSchema, swapResultResponseSchema } from './guard.schema.ts';
 import {
   ClosedHoursKind,
+  GuardRefusal,
   type GuardContract,
   type GuardEvaluation,
   type GuardKey,
@@ -18,6 +19,13 @@ import { parseGuardResponse } from './parse-guard-response.ts';
 /** The owner's policy for the direction of `key`, or `null` when there is none. */
 export async function readGuardPolicy(contract: GuardContract, key: GuardKey): Promise<GuardPolicy | null> {
   return parseGuardResponse(policyResponseSchema, await contract.getPolicy(key));
+}
+
+/** The owner's policy for the direction of `key`, or the `NoPolicy` refusal the guard gives a direction without one. */
+export async function policyOutcome(contract: GuardContract, key: GuardKey): Promise<GuardOutcome<GuardPolicy>> {
+  const policy = await readGuardPolicy(contract, key);
+
+  return policy === null ? { refusal: GuardRefusal.NoPolicy } : { value: policy };
 }
 
 /** The floor of `amountIn` under the owner's policy, or the refusal. Other failures are thrown. */

@@ -1,17 +1,17 @@
-import { Contract, nativeToScVal, rpc, type xdr } from '@stellar/stellar-sdk';
-import { DEFAULT_TIMEOUT_MS, type GuardContract, type NetworkConfig } from '../../index.ts';
-import { simulateRead, type SimulationNetwork } from '../simulation/index.ts';
+import { Contract, nativeToScVal, type xdr } from '@stellar/stellar-sdk';
+import type { GuardContract } from '../../index.ts';
+import { simulateRead, sorobanServer, type SimulationNetwork, type SorobanServerNetwork } from '../simulation/index.ts';
 import { guardKeyArgs } from './guard-key-args.ts';
 import { withGuardRefusals } from './with-guard-refusals.ts';
 
-export type GuardContractNetwork = SimulationNetwork & Pick<NetworkConfig, 'rpcUrl'>;
+export type GuardContractNetwork = SimulationNetwork & SorobanServerNetwork;
 
 /**
  * The `fx_guard` at `guardId` on `network`, read by simulation over Soroban RPC. Nothing is signed or sent.
  * A refusal of the guard rejects as a GuardRefusalError.
  */
 export function sorobanGuardContract(network: GuardContractNetwork, guardId: string): GuardContract {
-  const server = new rpc.Server(network.rpcUrl, { timeout: DEFAULT_TIMEOUT_MS });
+  const server = sorobanServer(network);
   const guard = new Contract(guardId);
   const read = (call: xdr.Operation): Promise<unknown> =>
     withGuardRefusals(guardId, async () => (await simulateRead(server, network, call)).value);

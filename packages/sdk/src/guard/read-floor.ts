@@ -1,10 +1,4 @@
-import {
-  GuardRefusal,
-  readGuardFloor,
-  readGuardPolicy,
-  type GuardKey,
-  type GuardOutcome,
-} from '@fair-fx/core';
+import { policyOutcome, readGuardFloor, type GuardKey, type GuardOutcome } from '@fair-fx/core';
 import type { FloorReading, GuardPorts } from './guard.types.ts';
 
 /**
@@ -13,12 +7,12 @@ import type { FloorReading, GuardPorts } from './guard.types.ts';
  * thrown.
  */
 export async function readFloor(ports: GuardPorts, key: GuardKey, amountIn: bigint): Promise<GuardOutcome<FloorReading>> {
-  const policy = await readGuardPolicy(ports.guard, key);
-  if (policy === null) {
-    return { refusal: GuardRefusal.NoPolicy };
+  const policy = await policyOutcome(ports.guard, key);
+  if ('refusal' in policy) {
+    return policy;
   }
 
   const floor = await readGuardFloor(ports.guard, key, amountIn);
 
-  return 'refusal' in floor ? floor : { value: { evaluation: floor.value, policy } };
+  return 'refusal' in floor ? floor : { value: { evaluation: floor.value, policy: policy.value } };
 }

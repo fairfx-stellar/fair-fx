@@ -14,6 +14,7 @@ export {
   GuardRefusal,
   GuardRefusalError,
   GuardResponseError,
+  policyOutcome,
   readGuardCheck,
   readGuardFloor,
   readGuardPolicy,
