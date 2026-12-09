@@ -1,9 +1,8 @@
 use soroban_sdk::{Address, Env};
+use test_oracle::TestOracle;
 
 use crate::FxGuard;
 use crate::storage::DataKey;
-
-use super::test_oracle::TestOracle;
 
 #[test]
 fn stores_an_oracle_with_14_decimals() {

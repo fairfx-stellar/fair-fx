@@ -792,6 +792,7 @@ version = "0.0.1"
 dependencies = [
  "serde_json",
  "soroban-sdk",
+ "test-oracle",
  "test-venue",
 ]
 
@@ -1964,6 +1965,13 @@ dependencies = [
  "proc-macro2",
  "quote",
  "unicode-ident",
+]
+
+[[package]]
+name = "test-oracle"
+version = "0.0.1"
+dependencies = [
+ "soroban-sdk",
 ]
 
 [[package]]

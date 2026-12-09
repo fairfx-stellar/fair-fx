@@ -4,12 +4,12 @@ use soroban_sdk::{
     token::{StellarAssetClient, TokenClient},
     vec,
 };
+use test_oracle::{TestOracle, TestOracleClient};
 use test_venue::{TestVenue, TestVenueClient};
 
 use crate::{Error, FxGuard, FxGuardClient, Policy, SwapResult};
 
 use super::fixture::valid_policy;
-use super::test_oracle::{TestOracle, TestOracleClient};
 
 /// 110 USD at 7 decimals.
 pub const SWAP_IN: i128 = 1_100_000_000;

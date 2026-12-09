@@ -46,9 +46,9 @@ describe('testnet config in the repo', () => {
     expect(sac).toBe(asset.contract);
   });
 
-  it('names the deployed fx_guard and test-venue, with every address checksum valid', () => {
-    const { simulationSource, soroswapRouter, reflectorFiatFeed, fxGuard, testVenue } = testnet.endpoints;
-    const contracts = [soroswapRouter, reflectorFiatFeed, fxGuard, testVenue];
+  it('names the deployed fx_guard, test-venue and test-oracle, with every address checksum valid', () => {
+    const { simulationSource, soroswapRouter, reflectorFiatFeed, fxGuard, testVenue, testOracle } = testnet.endpoints;
+    const contracts = [soroswapRouter, reflectorFiatFeed, fxGuard, testVenue, testOracle];
 
     expect(StrKey.isValidEd25519PublicKey(simulationSource)).toBe(true);
     expect(contracts.filter((id) => id === undefined || !StrKey.isValidContract(id))).toEqual([]);

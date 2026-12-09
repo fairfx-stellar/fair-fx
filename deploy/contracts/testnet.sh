@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Deploys fx_guard and test-venue to testnet and records both contract IDs in config/networks.json.
+# Deploys fx_guard, test-venue and test-oracle to testnet and records the three contract IDs in
+# config/networks.json.
 #
 # Usage: pnpm deploy:testnet [identity]
 #   identity  a `stellar keys` name, default fairfx-deployer. Created and funded through friendbot
@@ -8,7 +9,9 @@
 # The RPC, passphrase and oracle come from the testnet entry of config/networks.json. The deployer
 # becomes that entry's simulationSource, since it is the one account the script knows exists.
 # A deploy always makes new contracts: fx_guard has no upgrade, so each code change is a new ID.
-# test-venue is deployed empty: a test funds its own venue right before it runs.
+# test-venue is deployed empty: a test funds its own venue right before it runs. test-oracle is
+# deployed with no price, and is meant to be copied per e2e run with an fx_guard bound to the copy,
+# since anyone can set its prices.
 set -euo pipefail
 
 identity="${1:-fairfx-deployer}"
@@ -23,6 +26,8 @@ done
 rpc_url="$(jq -er '.testnet.rpcUrl' "$networks")"
 passphrase="$(jq -er '.testnet.passphrase' "$networks")"
 oracle="$(jq -er '.testnet.reflectorFiatFeed' "$networks")"
+# The decimals of a Reflector fiat feed, which fx_guard's constructor requires of its oracle.
+oracle_decimals=14
 network=(--rpc-url "$rpc_url" --network-passphrase "$passphrase")
 
 echo "deploy: deployer $identity" >&2
@@ -59,6 +64,9 @@ fx_guard="$(deploy "$wasm_dir/fx_guard.wasm" --oracle "$oracle")"
 echo "deploy: test-venue" >&2
 test_venue="$(deploy "$wasm_dir/test_venue.wasm")"
 
+echo "deploy: test-oracle with ${oracle_decimals} decimals" >&2
+test_oracle="$(deploy "$wasm_dir/test_oracle.wasm" --decimals "$oracle_decimals")"
+
 # A read through simulation proves the instance answers. The three addresses are any that exist:
 # a new fx_guard holds no policy, so anything but none means the wrong contract answered.
 policy="$(stellar contract invoke --id "$fx_guard" --source-account "$identity" "${network[@]}" --send=no -- \
@@ -68,14 +76,21 @@ if [[ -n "$policy" && "$policy" != "null" ]]; then
   exit 1
 fi
 
+decimals="$(stellar contract invoke --id "$test_oracle" --source-account "$identity" "${network[@]}" --send=no -- decimals)"
+if [[ "$decimals" != "$oracle_decimals" ]]; then
+  echo "deploy: decimals on the new test-oracle returned $decimals" >&2
+  exit 1
+fi
+
 updated="$(mktemp)"
 jq --indent 2 \
-  --arg fx_guard "$fx_guard" --arg test_venue "$test_venue" --arg deployer "$deployer" \
-  '.testnet += { simulationSource: $deployer, fxGuard: $fx_guard, testVenue: $test_venue }' \
+  --arg fx_guard "$fx_guard" --arg test_venue "$test_venue" --arg test_oracle "$test_oracle" --arg deployer "$deployer" \
+  '.testnet += { simulationSource: $deployer, fxGuard: $fx_guard, testVenue: $test_venue, testOracle: $test_oracle }' \
   "$networks" >"$updated"
 mv "$updated" "$networks"
 
 echo "deploy: fx_guard   $fx_guard" >&2
 echo "deploy: test-venue $test_venue" >&2
+echo "deploy: test-oracle $test_oracle" >&2
 echo "deploy: wasm sha256 $(shasum -a 256 <"$wasm_dir/fx_guard.wasm" | cut -d' ' -f1) (fx_guard)" >&2
 echo "deploy: written to config/networks.json" >&2
