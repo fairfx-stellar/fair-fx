@@ -1,12 +1,15 @@
 import { GuardRefusal } from '@fair-fx/core';
-import { caseResult, errorCaseResult, Expect, Verdict, type RuleCase } from '@fair-fx/e2e';
+import { CaseDirection, CasePayee, caseResult, CaseVenue, errorCaseResult, Expect, Verdict, type RuleCase } from '@fair-fx/e2e';
 
 const RULE_CASE: RuleCase = {
-  rule: 'R1',
+  rules: ['R1', 'R19'],
   name: 'received 1 unit under the floor',
   expected: { kind: Expect.Refuse, refusal: GuardRefusal.BelowFloor },
+  direction: CaseDirection.Policy,
+  venue: CaseVenue.Listed,
+  payee: CasePayee.User,
   amountIn: 10_000_000n,
-  venueAmounts: (floor) => ({ take: 10_000_000n, give: floor - 1n, report: floor - 1n }),
+  amounts: { fixed: { take: 10_000_000n, give: 0n, report: 0n } },
 };
 
 describe('caseResult', () => {
@@ -21,7 +24,7 @@ describe('caseResult', () => {
     const result = caseResult(RULE_CASE, outcome, false);
 
     expect(result).toEqual({
-      rule: 'R1',
+      rules: 'R1, R19',
       name: 'received 1 unit under the floor',
       expected: 'refused: BelowFloor',
       observed: 'accepted: received 0.9180000, floor 0.9179999',
