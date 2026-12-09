@@ -1,11 +1,11 @@
-import { rpc } from '@stellar/stellar-sdk';
-import { DEFAULT_TIMEOUT_MS, type LedgerSource, type NetworkConfig } from '../../index.ts';
+import type { LedgerSource } from '../../index.ts';
+import { sorobanServer, type SorobanServerNetwork } from '../simulation/index.ts';
 
-export type LedgerSourceNetwork = Pick<NetworkConfig, 'rpcUrl'>;
+export type LedgerSourceNetwork = SorobanServerNetwork;
 
 /** The Soroban RPC node of `network`, asked for its latest ledger. */
 export function sorobanLedgerSource(network: LedgerSourceNetwork): LedgerSource {
-  const server = new rpc.Server(network.rpcUrl, { timeout: DEFAULT_TIMEOUT_MS });
+  const server = sorobanServer(network);
 
   return {
     // The unparsed call: `getLatestLedger` also decodes the header and meta XDR, which a reading

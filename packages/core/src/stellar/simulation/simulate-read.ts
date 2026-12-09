@@ -1,5 +1,6 @@
 import { Account, BASE_FEE, rpc, scValToNative, TransactionBuilder, type xdr } from '@stellar/stellar-sdk';
 import type { NetworkConfig } from '../../index.ts';
+import { simulationErrorOf } from './simulation-error-of.ts';
 import { SimulationError } from './simulation.error.ts';
 import { PLACEHOLDER_SEQUENCE, PLACEHOLDER_TIME_BOUND_SECONDS } from './soroban.constants.ts';
 
@@ -13,7 +14,10 @@ export interface SimulatedRead {
   readonly ledger: number;
 }
 
-/** Simulates one contract call. Nothing is signed or sent. Throws a `SimulationError` when the call fails. */
+/**
+ * Simulates one contract call. Nothing is signed or sent. Throws a `SimulationError` when the call fails,
+ * with the contract error and the contract that raised it when the RPC node says.
+ */
 export async function simulateRead(
   server: rpc.Server,
   network: SimulationNetwork,
@@ -27,7 +31,7 @@ export async function simulateRead(
 
   const simulation = await server.simulateTransaction(transaction);
   if (rpc.Api.isSimulationError(simulation)) {
-    throw new SimulationError(simulation.error);
+    throw simulationErrorOf(simulation);
   }
 
   if (simulation.result === undefined) {
