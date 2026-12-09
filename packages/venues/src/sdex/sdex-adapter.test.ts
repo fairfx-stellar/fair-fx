@@ -96,40 +96,34 @@ describe('sdexAdapter', () => {
     });
   });
 
-  it('returns an error with the cause when the request fails', async () => {
-    const fetchFailed = new TypeError('fetch failed', { cause: new Error('getaddrinfo ENOTFOUND horizon.invalid') });
-    const fetch = vi.fn<Fetch>().mockRejectedValue(fetchFailed);
+  it.each([
+    {
+      what: 'with the cause when the request fails',
+      fetch: vi
+        .fn<Fetch>()
+        .mockRejectedValue(new TypeError('fetch failed', { cause: new Error('getaddrinfo ENOTFOUND horizon.invalid') })),
+      expected: {
+        status: QuoteStatus.Error,
+        cause: QuoteErrorCause.Network,
+        reason: 'fetch failed: getaddrinfo ENOTFOUND horizon.invalid',
+      },
+    },
+    {
+      what: 'of an unknown kind when fetch rejects with something that is not a TypeError',
+      fetch: vi.fn<Fetch>().mockRejectedValue(new Error('socket hang up')),
+      expected: { status: QuoteStatus.Error, cause: QuoteErrorCause.Unknown, reason: 'socket hang up' },
+    },
+    {
+      what: 'for an HTML error page',
+      fetch: vi.fn<Fetch>().mockResolvedValue(new Response('<html>Bad Gateway</html>', { status: 502 })),
+      expected: { status: QuoteStatus.Error, cause: QuoteErrorCause.Unavailable, reason: 'horizon answered 502' },
+    },
+  ])('returns an error $what', async ({ fetch, expected }) => {
     const sdex = sdexAdapter(NETWORK, { fetch });
 
     const quote = await sdex.quote(PAIR, Direction.BaseToQuote, HUNDRED_USDC);
 
-    expect(quote).toEqual({
-      status: QuoteStatus.Error,
-      cause: QuoteErrorCause.Network,
-      reason: 'fetch failed: getaddrinfo ENOTFOUND horizon.invalid',
-    });
-  });
-
-  it('returns an error of an unknown kind when fetch rejects with something that is not a TypeError', async () => {
-    const fetch = vi.fn<Fetch>().mockRejectedValue(new Error('socket hang up'));
-    const sdex = sdexAdapter(NETWORK, { fetch });
-
-    const quote = await sdex.quote(PAIR, Direction.BaseToQuote, HUNDRED_USDC);
-
-    expect(quote).toEqual({ status: QuoteStatus.Error, cause: QuoteErrorCause.Unknown, reason: 'socket hang up' });
-  });
-
-  it('returns an error for an HTML error page', async () => {
-    const fetch = vi.fn<Fetch>().mockResolvedValue(new Response('<html>Bad Gateway</html>', { status: 502 }));
-    const sdex = sdexAdapter(NETWORK, { fetch });
-
-    const quote = await sdex.quote(PAIR, Direction.BaseToQuote, HUNDRED_USDC);
-
-    expect(quote).toEqual({
-      status: QuoteStatus.Error,
-      cause: QuoteErrorCause.Unavailable,
-      reason: 'horizon answered 502',
-    });
+    expect(quote).toEqual(expected);
   });
 
   it('refuses an amount of zero without calling Horizon', async () => {
