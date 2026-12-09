@@ -1,6 +1,12 @@
 packages:
   - packages/*
   - apps/*
+
+# One version of each dependency that several packages use. A package names it as `catalog:`.
+catalog:
+  '@stellar/stellar-sdk': 17.4.0
+  zod: 4.6.7
+
 allowBuilds:
   cpu-features: false
   protobufjs: false

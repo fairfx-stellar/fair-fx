@@ -181,6 +181,15 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+catalogs:
+  default:
+    '@stellar/stellar-sdk':
+      specifier: 17.4.0
+      version: 17.4.0
+    zod:
+      specifier: 4.6.7
+      version: 4.6.7
+
 overrides:
   cross-spawn: ^7.1.0
 
@@ -231,7 +240,7 @@ importers:
         specifier: workspace:*
         version: link:../../packages/venues
       zod:
-        specifier: 4.6.7
+        specifier: 'catalog:'
         version: 4.6.7
 
   packages/cli:
@@ -240,16 +249,16 @@ importers:
         specifier: workspace:*
         version: link:../sdk
       zod:
-        specifier: 4.6.7
+        specifier: 'catalog:'
         version: 4.6.7
 
   packages/core:
     dependencies:
       '@stellar/stellar-sdk':
-        specifier: 17.4.0
+        specifier: 'catalog:'
         version: 17.4.0(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
       zod:
-        specifier: 4.6.7
+        specifier: 'catalog:'
         version: 4.6.7
 
   packages/db:
@@ -286,10 +295,10 @@ importers:
         specifier: workspace:*
         version: link:../core
       '@stellar/stellar-sdk':
-        specifier: 17.4.0
+        specifier: 'catalog:'
         version: 17.4.0(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
       zod:
-        specifier: 4.6.7
+        specifier: 'catalog:'
         version: 4.6.7
 
 packages:
