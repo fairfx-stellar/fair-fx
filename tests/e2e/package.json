@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@fair-fx/core": "workspace:*",
+    "@fair-fx/sdk": "workspace:*",
     "@stellar/stellar-sdk": "catalog:"
   }
 }

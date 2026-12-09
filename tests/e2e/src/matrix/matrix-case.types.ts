@@ -6,6 +6,7 @@ import type { Expectation, MatrixSubject, PolicyWriter } from './matrix.types.ts
 export enum CaseKind {
   Swap = 'swap',
   PolicyWrite = 'policy write',
+  PathPayment = 'path payment',
 }
 
 /** Which direction a case swaps: the one the run's policy covers, or the opposite one, which has none. */
@@ -90,4 +91,30 @@ export interface PolicyCase {
   change(current: GuardPolicy, subject: MatrixSubject): GuardPolicy;
 }
 
-export type MatrixCase = SwapCase | PolicyCase;
+/**
+ * What became of a Mode B swap: paid, refused by the guard's check before anything was sent, or failed by
+ * the network at `destMin`, which the SDK reports as `BelowFloor` with the transaction. In the last the
+ * guard takes no part: the network enforces `destMin`.
+ */
+export enum PathPaymentResult {
+  Paid = 'paid',
+  CheckRefused = 'refused by the guard\'s check: BelowFloor, nothing sent',
+  UnderDestMin = 'failed by the network at destMin (BelowFloor), fee paid, the guard took no part',
+}
+
+/**
+ * One Mode B swap through the SDK's `floorSwap`, against the issuer's one SDEX offer. The offer pays, for
+ * `amountIn`, the floor plus `quotedOffset` when SDEX is quoted, and the floor plus `movedOffset`, when
+ * set, once the guard has checked that quote and before the payment is sent.
+ */
+export interface PathPaymentCase {
+  readonly kind: CaseKind.PathPayment;
+  readonly rules: readonly string[];
+  readonly name: string;
+  readonly expected: PathPaymentResult;
+  readonly amountIn: bigint;
+  readonly quotedOffset: bigint;
+  readonly movedOffset: bigint | undefined;
+}
+
+export type MatrixCase = SwapCase | PolicyCase | PathPaymentCase;

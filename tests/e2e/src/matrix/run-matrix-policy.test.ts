@@ -65,6 +65,8 @@ describe('runMatrix with policy writes', () => {
     authRejection: vi.fn<CasePorts['authRejection']>().mockResolvedValue(undefined),
     guardRefusal: vi.fn<CasePorts['guardRefusal']>().mockReturnValue(undefined),
     ledgerTime: vi.fn<CasePorts['ledgerTime']>(),
+    placeOffer: vi.fn<CasePorts['placeOffer']>(),
+    floorSwap: vi.fn<CasePorts['floorSwap']>(),
     ...overrides,
   });
 

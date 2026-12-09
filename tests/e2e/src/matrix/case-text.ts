@@ -1,6 +1,8 @@
 import { formatDecimalAmount, type GuardOutcome, type SwapReceipt } from '@fair-fx/core';
+import type { SwapOutcome } from '@fair-fx/sdk';
 import { TOKEN_DECIMALS } from '../run/index.ts';
-import { CaseKind, PolicyWrite, type MatrixCase, type PolicyExpectation } from './matrix-case.types.ts';
+import { CaseKind, PathPaymentResult, PolicyWrite, type MatrixCase, type PolicyExpectation } from './matrix-case.types.ts';
+import { pathPaymentResultOf } from './path-payment-result-of.ts';
 import { Expect, type Expectation } from './matrix.types.ts';
 
 /** `expected` as the table shows it. */
@@ -34,7 +36,27 @@ export function policyText(policy: PolicyExpectation): string {
   return `${writeText}, ${policy.readBack}`;
 }
 
+/** What became of a Mode B swap, as the table shows it: what arrived and the floor, or why it did not go through. */
+export function pathPaymentText(outcome: SwapOutcome): string {
+  if ('swap' in outcome) {
+    const { received, floor } = outcome.swap;
+
+    return `${PathPaymentResult.Paid}: received ${received}, floor ${floor.floor}`;
+  }
+
+  const sent = outcome.sent === undefined ? 'nothing sent' : 'fee paid';
+
+  return pathPaymentResultOf(outcome) ?? `refused: ${outcome.refusal}, ${sent}`;
+}
+
 /** What `matrixCase` expects, as the table shows it. */
 export function caseExpectedText(matrixCase: MatrixCase): string {
-  return matrixCase.kind === CaseKind.Swap ? expectedText(matrixCase.expected) : policyText(matrixCase.expected);
+  switch (matrixCase.kind) {
+    case CaseKind.Swap:
+      return expectedText(matrixCase.expected);
+    case CaseKind.PolicyWrite:
+      return policyText(matrixCase.expected);
+    case CaseKind.PathPayment:
+      return matrixCase.expected;
+  }
 }

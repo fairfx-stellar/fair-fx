@@ -1,8 +1,10 @@
 import { errorMessageWithCause, type GuardOutcome, type SwapReceipt } from '@fair-fx/core';
+import type { SwapOutcome } from '@fair-fx/sdk';
 import { caseVerdict } from './case-verdict.ts';
-import { caseExpectedText, expectedText, observedText, policyText } from './case-text.ts';
-import type { MatrixCase, PolicyCase, PolicyExpectation, SwapCase } from './matrix-case.types.ts';
+import { caseExpectedText, expectedText, observedText, pathPaymentText, policyText } from './case-text.ts';
+import type { MatrixCase, PathPaymentCase, PolicyCase, PolicyExpectation, SwapCase } from './matrix-case.types.ts';
 import { Verdict, type CaseResult } from './matrix.types.ts';
+import { pathPaymentResultOf } from './path-payment-result-of.ts';
 
 /** `swap` judged by what the guard did, `outcome`, and whether the floor moved under it. */
 export function caseResult(swap: SwapCase, outcome: GuardOutcome<SwapReceipt>, floorMoved: boolean): CaseResult {
@@ -43,6 +45,21 @@ export function mispricedCaseResult(swap: SwapCase, mispriced: string): CaseResu
     observed: mispriced,
     verdict: Verdict.Fail,
     transaction: undefined,
+  };
+}
+
+/** `payment` judged by what became of it, `outcome`, and whether the floor moved under it. */
+export function pathPaymentCaseResult(payment: PathPaymentCase, outcome: SwapOutcome, floorMoved: boolean): CaseResult {
+  const met = pathPaymentResultOf(outcome) === payment.expected;
+  const judged = met ? Verdict.Pass : Verdict.Fail;
+
+  return {
+    rules: payment.rules.join(', '),
+    name: payment.name,
+    expected: payment.expected,
+    observed: pathPaymentText(outcome),
+    verdict: floorMoved ? Verdict.Inconclusive : judged,
+    transaction: 'swap' in outcome ? outcome.swap.transaction.hash : outcome.sent?.hash,
   };
 }
 

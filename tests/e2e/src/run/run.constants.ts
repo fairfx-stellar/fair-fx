@@ -30,3 +30,17 @@ export const OPERATION_VALID_SECONDS = 60;
 export const RUN_MAX_SHORTFALL_BPS = 50;
 export const RUN_MAX_ORACLE_AGE_SECONDS = 900n;
 export const RUN_MAX_AMOUNT_IN = 10n * TOKEN_UNIT;
+
+/** The pair the SDK resolves a Mode B request against: the run's input token as base, its output as quote. */
+export const RUN_PAIR_ID = `${TOKEN_IN_CODE}/${TOKEN_OUT_CODE}`;
+
+/** How much of the output token the issuer's SDEX offer sells: enough for every Mode B case. */
+export const OFFER_AMOUNT = '10';
+/** The offer ID that makes `manage_sell_offer` create an offer instead of moving one. */
+export const NEW_OFFER_ID = '0';
+/** An offer's price is a fraction of two signed 32-bit integers. */
+export const PRICE_PART_MAX = 2_147_483_647n;
+
+/** How often, and for how long at most, a run asks SDEX for a quote until it shows a moved offer, in ms. */
+export const QUOTE_POLL_MS = 1_000;
+export const QUOTE_WAIT_MS = 30_000;
