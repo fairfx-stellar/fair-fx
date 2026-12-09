@@ -27,7 +27,7 @@ Early. The collector can run once by hand; nothing starts it on a schedule yet.
 | Storage | Postgres schema and the write of one collector run | Built |
 | Collector | Takes the quotes and the reference of one 5 minute slot and stores them as a run | Built, runs once by hand; no schedule yet |
 | Guard | The `fx_guard` Soroban contract, which makes a swap fail past a limit | Started: the oracle is fixed at deployment, an owner sets and removes one policy per direction, `floor` and `check` read the FX rate against it, and `guarded_swap` undoes a swap that paid under the floor; deployed on testnet by `pnpm deploy:testnet`, where `fairfx swap` ran over the Soroswap router |
-| SDK, CLI | `fairfx quote`: what each venue would pay for one swap now, compared with the FX rate. `fairfx policy set`, `policy show`, `floor`, `check`: set an `fx_guard` policy and see what it allows. `fairfx swap`: swap through `guarded_swap` | `quote`; the guard reads run against testnet by simulation; `policy set` and `swap` sign with `FAIRFX_SECRET_KEY` and send on testnet only; `swap` goes through Soroswap only (Mode A), not yet through Aquarius or SDEX (Mode B) |
+| SDK, CLI | `fairfx quote`: what each venue would pay for one swap now, compared with the FX rate. `fairfx policy set`, `policy show`, `floor`, `check`: set an `fx_guard` policy and see what it allows. `fairfx swap`: swap through `guarded_swap` (Soroswap), or as an SDEX path payment with the floor as `destMin` | `quote`; the guard reads run against testnet by simulation; `policy set` and `swap` sign with `FAIRFX_SECRET_KEY` and send on testnet only; `swap` goes through Soroswap (Mode A) and SDEX (Mode B), not yet through Aquarius |
 | API, dashboard | How an app or a person reads the stored measurements | Not built |
 
 ## Try it with Docker only
@@ -96,6 +96,7 @@ pnpm --silent export:csv --pair USDC/EURC --from 2026-11-26 --to 2026-11-27 > qu
 pnpm fairfx quote --pair USDC/EURC --amount 10000   # what each venue pays now, against the FX rate
 pnpm fairfx check --owner G... --pair USDC/EURC --amount 100 --out 91.8 --network testnet   # would the guard accept it
 FAIRFX_SECRET_KEY=S... pnpm fairfx swap --owner G... --pair USDC/EURC --amount 100 --venue soroswap --network testnet   # swap through the guard
+FAIRFX_SECRET_KEY=S... pnpm fairfx swap --owner G... --pair USDC/EURC --amount 100 --venue sdex --network testnet       # path payment, destMin = floor
 pnpm local:collect                             # the same run in Docker, with its own Postgres server
 pnpm local:psql                                # psql in that server
 pnpm local:down                                # remove that server and its data

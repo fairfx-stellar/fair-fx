@@ -5,6 +5,7 @@ export { deployedGuard } from './deployed-guard.ts';
 export type {
   CheckReport,
   FloorOutcome,
+  FloorReading,
   FloorReport,
   GuardAmountRequest,
   GuardCheckRequest,

@@ -1,6 +1,6 @@
 import { GuardCommand, runGuardCommand } from '@fair-fx/cli';
-import { Direction, GuardRefusal, GuardRefusalError, Network, VenueId } from '@fair-fx/sdk';
-import { buildGuardPorts, buildGuardSwapper, buildPair, buildSwapPorts } from '@fair-fx/sdk/testing';
+import { Direction, GuardRefusal, GuardRefusalError, Network, UnderDestMinError, VenueId } from '@fair-fx/sdk';
+import { buildGuardPorts, buildGuardSwapper, buildPair, buildPathPayer, buildSwapPorts } from '@fair-fx/sdk/testing';
 
 const PAIRS = [buildPair()];
 const OWNER = 'GCPKP6WSVOIK42UOM44EPPBRSJH2YHJIMDBVCRH3K6O3YTKGFHMBRPAR';
@@ -59,5 +59,23 @@ describe('runGuardCommand swap', () => {
       `REFUSED: BelowFloor in ledger 1234568, transaction ${'b'.repeat(64)}: the fee was paid, nothing else changed`,
     );
     expect(result.refused).toBe(true);
+  });
+
+  it('says the network failed a Mode B payment at destMin, with the transaction and its fee', async () => {
+    const sent = { hash: 'd'.repeat(64), ledger: 1_234_570 };
+    const pathPayer = buildPathPayer(() => Promise.reject(new UnderDestMinError('failed at destMin', sent)));
+    const ports = { ...portsSwapping(), swap: () => ({ account: USER, ports: buildSwapPorts({ pathPayer }) }) };
+
+    const result = await runGuardCommand(ports, PAIRS, { ...ARGS, venue: VenueId.Sdex });
+
+    expect(result).toEqual({
+      lines: [
+        HEAD[0],
+        `Swap: 100.0000000 USDC to EURC through sdex, signed by ${USER}`,
+        `REFUSED: BelowFloor in ledger 1234570, transaction ${'d'.repeat(64)}: the fee was paid, nothing else changed`,
+        'The network failed the path payment at its destMin, set to the floor: the guard takes no part in the payment',
+      ],
+      refused: true,
+    });
   });
 });
