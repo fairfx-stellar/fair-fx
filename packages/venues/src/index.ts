@@ -16,6 +16,7 @@ export {
   type SdexRoute,
 } from './sdex/index.ts';
 export type { Fetch, HttpOptions, JsonResponse } from './http/index.ts';
+export { liveVenueAdapters } from './live/index.ts';
 export {
   getAmountsOutCall,
   soroswapAdapter,
