@@ -18,6 +18,24 @@
           "decimals": 7
         }
       }
+    ],
+    "testnet": [
+      {
+        "base": {
+          "contract": "CBJZBL7D7FRYJYCJVLAULWDOGPOCS6PTULVYDCKI37PF3AIRNO2NSMYP",
+          "code": "USDC",
+          "issuer": "GDSBWC2TVFCATZDOEGRTC23SFYLYRJRRVSDBTQTBI5TWYRVQUYJBQZZ3",
+          "fiat": "USD",
+          "decimals": 7
+        },
+        "quote": {
+          "contract": "CACVNVUJJ65HMFKJEP7NZUZJTDLIEL5RY4PVTTPJFM4AW3P25GFKSKQ3",
+          "code": "EURC",
+          "issuer": "GDSBWC2TVFCATZDOEGRTC23SFYLYRJRRVSDBTQTBI5TWYRVQUYJBQZZ3",
+          "fiat": "EUR",
+          "decimals": 7
+        }
+      }
     ]
   }
 }
