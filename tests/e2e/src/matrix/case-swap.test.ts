@@ -1,8 +1,10 @@
-import { CaseDirection, CasePayee, caseSwap, CaseVenue, Expect, type RuleCase } from '@fair-fx/e2e';
+import { CaseDirection, CaseKind, CasePayee, CasePolicy, caseSwap, CaseVenue, Expect, type SwapCase } from '@fair-fx/e2e';
 
 const KEY = { owner: 'GOWNER', assetIn: 'CTOKENIN', assetOut: 'CTOKENOUT' };
 const SUBJECT = { key: KEY, user: 'GUSER', venueId: 'CLISTED', unlistedVenueId: 'CUNLISTED', thirdParty: 'GTHIRD' };
-const USUAL: RuleCase = {
+const USUAL: SwapCase = {
+  kind: CaseKind.Swap,
+  policy: CasePolicy.Set,
   rules: ['R1'],
   name: 'the usual swap',
   expected: { kind: Expect.Accept },
@@ -19,9 +21,9 @@ describe('caseSwap', () => {
   });
 
   it('turns the direction around, picks the unlisted venue and pays the third account when a case asks', () => {
-    const ruleCase = { ...USUAL, direction: CaseDirection.Reverse, venue: CaseVenue.Unlisted, payee: CasePayee.ThirdParty };
+    const reversed = { ...USUAL, direction: CaseDirection.Reverse, venue: CaseVenue.Unlisted, payee: CasePayee.ThirdParty };
 
-    const swap = caseSwap(SUBJECT, ruleCase);
+    const swap = caseSwap(SUBJECT, reversed);
 
     expect(swap).toEqual({
       key: { owner: 'GOWNER', assetIn: 'CTOKENOUT', assetOut: 'CTOKENIN' },

@@ -1,5 +1,6 @@
 import { formatDecimalAmount, type GuardOutcome, type SwapReceipt } from '@fair-fx/core';
 import { TOKEN_DECIMALS } from '../run/index.ts';
+import { CaseKind, type MatrixCase, type PolicyExpectation } from './matrix-case.types.ts';
 import { Expect, type Expectation } from './matrix.types.ts';
 
 /** `expected` as the table shows it. */
@@ -18,4 +19,14 @@ export function observedText(outcome: GuardOutcome<SwapReceipt>): string {
   return outcome.sent === undefined
     ? `refused: ${outcome.refusal}, in simulation, nothing sent`
     : `refused: ${outcome.refusal}, by the network, fee paid`;
+}
+
+/** What a policy write did, or is expected to do, as the table shows it. */
+export function policyText(policy: PolicyExpectation): string {
+  return `${policy.write}, ${policy.readBack}`;
+}
+
+/** What `matrixCase` expects, as the table shows it. */
+export function caseExpectedText(matrixCase: MatrixCase): string {
+  return matrixCase.kind === CaseKind.Swap ? expectedText(matrixCase.expected) : policyText(matrixCase.expected);
 }

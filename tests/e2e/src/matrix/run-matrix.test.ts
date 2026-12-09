@@ -1,7 +1,7 @@
 import { GuardRefusal, GuardRefusalError, type GuardContract, type GuardSwapper } from '@fair-fx/core';
 import { scValToNative } from '@stellar/stellar-sdk';
 import { buildGuardContract, buildGuardSwapper, EURC, GUARD_FLOOR_ANSWER, GUARD_SWAP_ANSWER, USDC } from '@fair-fx/core/testing';
-import { CaseDirection, CasePayee, CaseVenue, Expect, runMatrix, Verdict, type CasePorts, type RuleCase } from '@fair-fx/e2e';
+import { CaseDirection, CaseKind, CasePayee, CasePolicy, CaseVenue, Expect, runMatrix, Verdict, type CasePorts, type SwapCase } from '@fair-fx/e2e';
 
 const SUBJECT = {
   key: { owner: 'GCRAVFXJ3REDZQ2SIS2NEWUODARQ3VYUNVBMR34JA5UGZH3EYVIOQ73Y', assetIn: USDC.contract, assetOut: EURC.contract },
@@ -10,7 +10,9 @@ const SUBJECT = {
   unlistedVenueId: 'CB77FT5ZIQMEVY7OHB7OUXIJK5TSQI7JMOF3SYEQTURCUBM2OVQ4FH2K',
   thirdParty: 'GC7LH3SDK7YEBQH2JWAQZ4KA4RWC4OMC3T3X2MRUVIVCWXLZJ7QVZMQP',
 };
-const AT_FLOOR: RuleCase = {
+const AT_FLOOR: SwapCase = {
+  kind: CaseKind.Swap,
+  policy: CasePolicy.Set,
   rules: ['R1'],
   name: 'received at the floor',
   expected: { kind: Expect.Accept },
@@ -20,12 +22,12 @@ const AT_FLOOR: RuleCase = {
   amountIn: 10_000_000n,
   amounts: { fromEvaluation: ({ floor }) => ({ take: 10_000_000n, give: floor, report: floor }) },
 };
-const UNDER_FLOOR: RuleCase = {
+const UNDER_FLOOR: SwapCase = {
   ...AT_FLOOR,
   name: 'received 1 unit under the floor',
   expected: { kind: Expect.Refuse, refusal: GuardRefusal.BelowFloor },
 };
-const NO_POLICY: RuleCase = {
+const NO_POLICY: SwapCase = {
   ...AT_FLOOR,
   rules: ['R4'],
   name: 'swapped in the direction that has no policy',
@@ -40,6 +42,9 @@ describe('runMatrix', () => {
   const ports = (swap: GuardSwapper['swap'], floor?: GuardContract['floor']): CasePorts => ({
     guard: buildGuardContract(floor === undefined ? {} : { floor }),
     swapperFor: () => buildGuardSwapper(swap),
+    setPolicy: vi.fn<CasePorts['setPolicy']>(),
+    removePolicy: vi.fn<CasePorts['removePolicy']>(),
+    authRejection: vi.fn<CasePorts['authRejection']>(),
   });
   const refuse = (refusal: GuardRefusal) => (): Promise<never> => Promise.reject(new GuardRefusalError(refusal));
 
@@ -85,9 +90,9 @@ describe('runMatrix', () => {
 
   it('has the venue pay the third account, from the venue the case picks, when the case says', async () => {
     const swapperFor = vi.fn<CasePorts['swapperFor']>(() => buildGuardSwapper(() => Promise.resolve(SWAP_AT_READ_FLOOR)));
-    const ruleCase = { ...AT_FLOOR, venue: CaseVenue.Unlisted, payee: CasePayee.ThirdParty };
+    const swap = { ...AT_FLOOR, venue: CaseVenue.Unlisted, payee: CasePayee.ThirdParty };
 
-    await runMatrix({ guard: buildGuardContract(), swapperFor }, SUBJECT, [ruleCase]);
+    await runMatrix({ ...ports(refuse(GuardRefusal.NoPolicy)), swapperFor }, SUBJECT, [swap]);
 
     const call = swapperFor.mock.lastCall?.[0]({ key: SUBJECT.key, user: SUBJECT.user, amountIn: 10_000_000n });
     expect(call?.venue).toBe(SUBJECT.unlistedVenueId);

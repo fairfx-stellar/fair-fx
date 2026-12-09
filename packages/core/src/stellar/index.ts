@@ -1,5 +1,6 @@
 export {
   guardedSwapArgs,
+  guardKeyArgs,
   guardRefusalOf,
   policyToScVal,
   sorobanGuardContract,
