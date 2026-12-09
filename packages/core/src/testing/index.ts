@@ -30,3 +30,9 @@ export {
   GUARDED_SWAP_CALL_EVENT,
   ROUTER_ERROR_503_EVENT,
 } from '../stellar/simulation/simulation.factory.ts';
+export {
+  PATH_PAYMENT_FILLED_RESULT,
+  PATH_PAYMENT_UNDER_DEST_MIN_RESULT,
+  TOO_LATE_RESULT,
+  transactionResult,
+} from '../stellar/payment/payment.factory.ts';
