@@ -18,3 +18,4 @@ export {
 export { RULE_CASES } from './rule-cases.constants.ts';
 export { caseSwap } from './case-swap.ts';
 export { runMatrix } from './run-matrix.ts';
+export { aboveReference, atFloor, reportsHighPaysLow, takesMore, underFloor } from './venue-amounts.ts';
