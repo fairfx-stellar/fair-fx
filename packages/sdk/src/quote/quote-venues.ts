@@ -10,14 +10,13 @@ import {
 import { fxAmount } from './fx-amount.ts';
 import type { QuotePorts, QuoteReport, QuoteRequest } from './quote.types.ts';
 import { readReferencesThenLedger } from './read-references-then-ledger.ts';
-import { requestAmount } from './request-amount.ts';
-import { requestedPair } from './requested-pair.ts';
+import { requestAmount, requestedPair } from '../request/index.ts';
 import { venueQuote } from './venue-quote.ts';
 
 /**
  * Asks every venue of `ports` what it would pay for `request`, and compares each answer with the FX
  * rate. The prices are judged at the close time of the latest ledger; when they are not usable, no
- * venue gets a shortfall, and each says why. Throws a QuoteRequestError for a pair not in `pairs` or
+ * venue gets a shortfall, and each says why. Throws a RequestError for a pair not in `pairs` or
  * an amount that does not parse. Reads only: nothing is signed or sent.
  */
 export async function quoteVenues(

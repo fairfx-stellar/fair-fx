@@ -19,6 +19,7 @@ export type { Fetch, HttpOptions, JsonResponse } from './http/index.ts';
 export {
   getAmountsOutCall,
   soroswapAdapter,
+  soroswapSwapCall,
   toSoroswapQuote,
   type SoroswapNetwork,
   type SoroswapOptions,

@@ -1,6 +1,5 @@
 import { DEFAULT_TIMEOUT_MS, swapAssets, VenueId, type VenueAdapter } from '@fair-fx/core';
-import { simulateRead } from '@fair-fx/core/stellar';
-import { rpc } from '@stellar/stellar-sdk';
+import { simulateRead, sorobanServer } from '@fair-fx/core/stellar';
 import { GUARD_MODE } from '../guard-mode/index.ts';
 import { quoteOrError } from '../quote/index.ts';
 import { noRouteOrThrow } from './no-route.ts';
@@ -15,7 +14,7 @@ import type { SoroswapNetwork, SoroswapOptions, SoroswapRoute } from './soroswap
  */
 export function soroswapAdapter(network: SoroswapNetwork, options: SoroswapOptions = {}): VenueAdapter<SoroswapRoute> {
   const { timeoutMs = DEFAULT_TIMEOUT_MS } = options;
-  const server = new rpc.Server(network.rpcUrl, { timeout: timeoutMs });
+  const server = sorobanServer(network, timeoutMs);
 
   return {
     id: VenueId.Soroswap,

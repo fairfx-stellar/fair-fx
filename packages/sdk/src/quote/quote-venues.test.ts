@@ -1,6 +1,6 @@
 import { Direction, NoRouteCause, QuoteErrorCause, QuoteStatus, VenueId } from '@fair-fx/core';
 import { buildLedgerSource, buildPair, buildVenueAdapter } from '@fair-fx/core/testing';
-import { QuoteRequestError, quoteVenues } from '@fair-fx/sdk';
+import { RequestError, quoteVenues } from '@fair-fx/sdk';
 import { buildQuotePorts } from '@fair-fx/sdk/testing';
 
 const PAIRS = [buildPair()];
@@ -77,7 +77,7 @@ describe('quoteVenues', () => {
 
     const asking = quoteVenues(ports, PAIRS, { pair, direction: Direction.BaseToQuote, amount });
 
-    await expect(asking).rejects.toThrow(new QuoteRequestError(says));
+    await expect(asking).rejects.toThrow(new RequestError(says));
     expect(quote).not.toHaveBeenCalled();
   });
 });
