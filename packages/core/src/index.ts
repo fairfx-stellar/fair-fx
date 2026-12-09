@@ -33,7 +33,14 @@ export {
   type SwapReceipt,
   type SwapResult,
 } from './guard/index.ts';
-export { DEFAULT_MARKET_HOURS, isMarketClosed, type MarketHours, type WeeklyWindow } from './market/index.ts';
+export {
+  DEFAULT_MARKET_HOURS,
+  isMarketClosed,
+  SECONDS_PER_WEEK,
+  secondOfWeek,
+  type MarketHours,
+  type WeeklyWindow,
+} from './market/index.ts';
 export { Network, parseNetworkConfig, type NetworkConfig } from './network/index.ts';
 export {
   Direction,

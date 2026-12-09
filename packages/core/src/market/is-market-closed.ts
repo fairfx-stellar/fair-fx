@@ -1,4 +1,4 @@
-import { SECONDS_PER_WEEK, UNIX_EPOCH_SECONDS_AFTER_MONDAY } from './market.constants.ts';
+import { secondOfWeek } from './second-of-week.ts';
 import type { WeeklyWindow } from './market.types.ts';
 
 /** Whether `nowSeconds` (Unix seconds) falls inside the weekly `closedWindow`. Never, when there is none. */
@@ -8,7 +8,7 @@ export function isMarketClosed(closedWindow: WeeklyWindow | null, nowSeconds: nu
   }
 
   const { start, end } = closedWindow;
-  const secondOfWeek = (nowSeconds + UNIX_EPOCH_SECONDS_AFTER_MONDAY) % SECONDS_PER_WEEK;
+  const second = secondOfWeek(nowSeconds);
 
-  return start < end ? start <= secondOfWeek && secondOfWeek < end : secondOfWeek >= start || secondOfWeek < end;
+  return start < end ? start <= second && second < end : second >= start || second < end;
 }

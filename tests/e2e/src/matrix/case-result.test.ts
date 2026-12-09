@@ -1,9 +1,9 @@
 import { GuardRefusal } from '@fair-fx/core';
-import { CaseDirection, CaseKind, CasePayee, CasePolicy, caseResult, CaseVenue, errorCaseResult, Expect, Verdict, type SwapCase } from '@fair-fx/e2e';
+import { CaseDirection, CaseKind, CasePayee, CasePolicyKind, caseResult, CaseVenue, errorCaseResult, Expect, Verdict, type SwapCase } from '@fair-fx/e2e';
 
 const RULE_CASE: SwapCase = {
   kind: CaseKind.Swap,
-  policy: CasePolicy.Set,
+  policy: { kind: CasePolicyKind.Set },
   rules: ['R1', 'R19'],
   name: 'received 1 unit under the floor',
   expected: { kind: Expect.Refuse, refusal: GuardRefusal.BelowFloor },

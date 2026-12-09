@@ -1,33 +1,18 @@
 import { GuardRefusal } from '@fair-fx/core';
-import { RUN_MAX_AMOUNT_IN, TOKEN_UNIT } from '../run/index.ts';
-import {
-  CaseDirection,
-  CaseKind,
-  CasePayee,
-  CasePolicy,
-  CaseVenue,
-  PolicyReadBack,
-  PolicyWrite,
-  type MatrixCase,
-} from './matrix-case.types.ts';
-import { TIGHTER_SHORTFALL_BPS } from './matrix.constants.ts';
-import { Expect, PolicyWriter } from './matrix.types.ts';
+import { RUN_MAX_AMOUNT_IN } from '../run/index.ts';
+import { CLOSED_HOURS_CASES } from './closed-hours-cases.constants.ts';
+import { CasePolicyKind } from './closed-hours.types.ts';
+import { CaseDirection, CaseVenue, CasePayee, type MatrixCase } from './matrix-case.types.ts';
+import { Expect } from './matrix.types.ts';
+import { POLICY_WRITE_CASES } from './policy-write-cases.constants.ts';
+import { NOTHING_PAID, USUAL_SWAP } from './usual-swap.constants.ts';
 import { aboveReference, atFloor, reportsHighPaysLow, takesMore, underFloor } from './venue-amounts.ts';
-
-/** The usual swap: the policy's direction, the listed venue, paid to the user. Each case changes what its rule tests. */
-export const USUAL_SWAP = {
-  kind: CaseKind.Swap,
-  policy: CasePolicy.Set,
-  direction: CaseDirection.Policy,
-  venue: CaseVenue.Listed,
-  payee: CasePayee.User,
-  amountIn: TOKEN_UNIT,
-} as const;
 
 /**
  * The cases of the rule matrix the run checks, in the order it runs them. A passing case that is the
- * usual swap at the floor is the same for several rules, so one swap checks all of them. The policy
- * writes come after the swaps, and the case that removes the policy comes last.
+ * usual swap at the floor is the same for several rules, so one swap checks all of them. The cases that
+ * change the policy come after the swaps under the run's policy: closed hours, then policy writes, and
+ * the case that removes the policy comes last.
  */
 export const RULE_CASES: readonly MatrixCase[] = [
   {
@@ -57,7 +42,7 @@ export const RULE_CASES: readonly MatrixCase[] = [
     name: 'swapped in the direction that has no policy',
     expected: { kind: Expect.Refuse, refusal: GuardRefusal.NoPolicy },
     direction: CaseDirection.Reverse,
-    amounts: { fixed: { take: TOKEN_UNIT, give: 0n, report: 0n } },
+    amounts: NOTHING_PAID,
   },
   {
     ...USUAL_SWAP,
@@ -113,28 +98,14 @@ export const RULE_CASES: readonly MatrixCase[] = [
     payee: CasePayee.ThirdParty,
     amounts: { fromEvaluation: atFloor },
   },
-  {
-    kind: CaseKind.PolicyWrite,
-    rules: ['R14'],
-    name: 'another account lists the unlisted venue in the user\'s policy',
-    expected: { write: PolicyWrite.AuthRejected, readBack: PolicyReadBack.Unchanged },
-    writer: PolicyWriter.Other,
-    change: (current, subject) => ({ ...current, venues: [...current.venues, subject.unlistedVenueId] }),
-  },
-  {
-    kind: CaseKind.PolicyWrite,
-    rules: ['R14'],
-    name: 'the owner tightens max_shortfall_bps by 10',
-    expected: { write: PolicyWrite.Applied, readBack: PolicyReadBack.AsSet },
-    writer: PolicyWriter.Owner,
-    change: (current) => ({ ...current, maxShortfallBps: current.maxShortfallBps - TIGHTER_SHORTFALL_BPS }),
-  },
+  ...CLOSED_HOURS_CASES,
+  ...POLICY_WRITE_CASES,
   {
     ...USUAL_SWAP,
     rules: ['R3'],
     name: 'swapped after the owner removed the policy',
     expected: { kind: Expect.Refuse, refusal: GuardRefusal.NoPolicy },
-    policy: CasePolicy.Removed,
-    amounts: { fixed: { take: TOKEN_UNIT, give: 0n, report: 0n } },
+    policy: { kind: CasePolicyKind.Removed },
+    amounts: NOTHING_PAID,
   },
 ];

@@ -1,6 +1,7 @@
 import { guardKeyArgs, sorobanGuardContract, sorobanGuardSwapper } from '@fair-fx/core/stellar';
 import type { E2eRun } from '../run/index.ts';
-import { authRejection, callGuardAs, setPolicyAs } from './live-guard-calls.ts';
+import { authRejection, callGuardAs, guardRefusal, setPolicyAs } from './live-guard-calls.ts';
+import { liveLedgerTime } from './live-ledger-time.ts';
 import { PolicyWriter, type CasePorts, type MatrixSubject } from './matrix.types.ts';
 
 /**
@@ -14,6 +15,8 @@ export function liveCasePorts(run: E2eRun): CasePorts {
     setPolicy: (writer, key, policy) => setPolicyAs(run, writer === PolicyWriter.Owner ? run.user : run.issuer, key, policy),
     removePolicy: (key) => callGuardAs(run, run.user, 'remove_policy', guardKeyArgs(key)),
     authRejection: (error) => authRejection(run, error),
+    guardRefusal: (error) => guardRefusal(run, error),
+    ledgerTime: () => liveLedgerTime(run),
   };
 }
 
