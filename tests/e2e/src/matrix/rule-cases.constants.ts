@@ -4,15 +4,16 @@ import { CLOSED_HOURS_CASES } from './closed-hours-cases.constants.ts';
 import { CasePolicyKind } from './closed-hours.types.ts';
 import { CaseDirection, CaseVenue, CasePayee, type MatrixCase } from './matrix-case.types.ts';
 import { Expect } from './matrix.types.ts';
+import { PATH_PAYMENT_CASES } from './path-payment-cases.constants.ts';
 import { POLICY_WRITE_CASES } from './policy-write-cases.constants.ts';
 import { NOTHING_PAID, USUAL_SWAP } from './usual-swap.constants.ts';
 import { aboveReference, atFloor, reportsHighPaysLow, takesMore, underFloor } from './venue-amounts.ts';
 
 /**
  * The cases of the rule matrix the run checks, in the order it runs them. A passing case that is the
- * usual swap at the floor is the same for several rules, so one swap checks all of them. The cases that
- * change the policy come after the swaps under the run's policy: closed hours, then policy writes, and
- * the case that removes the policy comes last.
+ * usual swap at the floor is the same for several rules, so one swap checks all of them. The Mode B swaps
+ * follow the Mode A ones. The cases that change the policy come after the swaps under the run's policy:
+ * closed hours, then policy writes, and the case that removes the policy comes last.
  */
 export const RULE_CASES: readonly MatrixCase[] = [
   {
@@ -98,6 +99,7 @@ export const RULE_CASES: readonly MatrixCase[] = [
     payee: CasePayee.ThirdParty,
     amounts: { fromEvaluation: atFloor },
   },
+  ...PATH_PAYMENT_CASES,
   ...CLOSED_HOURS_CASES,
   ...POLICY_WRITE_CASES,
   {

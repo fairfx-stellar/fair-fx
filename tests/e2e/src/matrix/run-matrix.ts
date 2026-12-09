@@ -1,8 +1,7 @@
 import { errorCaseResult } from './case-result.ts';
-import { CaseKind, type MatrixCase } from './matrix-case.types.ts';
+import { caseRun } from './case-run.ts';
+import type { MatrixCase } from './matrix-case.types.ts';
 import type { CasePorts, CaseResult, MatrixSubject } from './matrix.types.ts';
-import { policyCase } from './policy-case.ts';
-import { swapCase } from './swap-case.ts';
 
 /**
  * Runs `cases` one after another, in their order, since a case may change the policy the next one
@@ -12,7 +11,7 @@ import { swapCase } from './swap-case.ts';
 export async function runMatrix(ports: CasePorts, subject: MatrixSubject, cases: readonly MatrixCase[]): Promise<CaseResult[]> {
   const results: CaseResult[] = [];
   for (const matrixCase of cases) {
-    const result = matrixCase.kind === CaseKind.Swap ? swapCase(ports, subject, matrixCase) : policyCase(ports, subject, matrixCase);
+    const result = caseRun(ports, subject, matrixCase);
     results.push(await result.catch((error: unknown) => errorCaseResult(matrixCase, error)));
   }
 

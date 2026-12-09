@@ -31,6 +31,8 @@ describe('runMatrix with a policy write the guard refuses', () => {
       authRejection: vi.fn<CasePorts['authRejection']>().mockResolvedValue(undefined),
       guardRefusal: vi.fn<CasePorts['guardRefusal']>().mockReturnValue(new GuardRefusalError(refusal)),
       ledgerTime: vi.fn<CasePorts['ledgerTime']>(),
+      placeOffer: vi.fn<CasePorts['placeOffer']>(),
+      floorSwap: vi.fn<CasePorts['floorSwap']>(),
     };
 
     const results = await runMatrix(ports, SUBJECT, [EMPTY_WINDOW]);

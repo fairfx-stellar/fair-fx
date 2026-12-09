@@ -12,7 +12,7 @@ const allowed: Record<string, string[]> = {
   'apps/collector': ['packages/core', 'packages/venues', 'packages/db'],
   'apps/api': ['packages/db', 'packages/api-schema'],
   'apps/dashboard': ['packages/api-schema', 'packages/core', 'packages/ui'],
-  'tests/e2e': ['packages/core'],
+  'tests/e2e': ['packages/core', 'packages/sdk'],
 };
 
 // Packages with "private": true. A published package may not import them.

@@ -1,5 +1,6 @@
 import type { GuardContract, GuardKey, GuardPolicy, GuardRefusal, GuardRefusalError, GuardSwapper, SentTransaction } from '@fair-fx/core';
 import type { VenueCallOf } from '@fair-fx/core/stellar';
+import type { SwapOutcome } from '@fair-fx/sdk';
 
 /** How one case came out. */
 export enum Verdict {
@@ -53,6 +54,13 @@ export interface CasePorts {
   guardRefusal(error: unknown): GuardRefusalError | undefined;
   /** When the latest ledger closed, in Unix seconds: the clock the guard reads. */
   ledgerTime(): Promise<number>;
+  /**
+   * Has the issuer post, or move, its one SDEX offer so that `amountIn` of the input token buys exactly
+   * `amountOut` of the output token, and resolves once SDEX quotes that.
+   */
+  placeOffer(amountIn: bigint, amountOut: bigint): Promise<void>;
+  /** The SDK's Mode B swap of `amountIn` by the user, with `beforePay` run after the guard's check and before the payment. */
+  floorSwap(amountIn: bigint, beforePay: () => Promise<void>): Promise<SwapOutcome>;
 }
 
 /** Who swaps, under which policy, and the accounts and venues the cases pick from. Addresses as StrKeys. */

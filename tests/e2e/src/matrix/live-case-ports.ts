@@ -2,11 +2,12 @@ import { guardKeyArgs, sorobanGuardContract, sorobanGuardSwapper } from '@fair-f
 import type { E2eRun } from '../run/index.ts';
 import { authRejection, callGuardAs, guardRefusal, setPolicyAs } from './live-guard-calls.ts';
 import { liveLedgerTime } from './live-ledger-time.ts';
+import { livePathPayment } from './live-path-payment.ts';
 import { PolicyWriter, type CasePorts, type MatrixSubject } from './matrix.types.ts';
 
 /**
  * The run's guard on testnet, read by simulation, with swaps and policy writes the run's user signs. The
- * other writer is the issuer, which owns no policy.
+ * other writer is the issuer, which owns no policy and makes the SDEX offer Mode B swaps against.
  */
 export function liveCasePorts(run: E2eRun): CasePorts {
   return {
@@ -17,6 +18,7 @@ export function liveCasePorts(run: E2eRun): CasePorts {
     authRejection: (error) => authRejection(run, error),
     guardRefusal: (error) => guardRefusal(run, error),
     ledgerTime: () => liveLedgerTime(run),
+    ...livePathPayment(run),
   };
 }
 

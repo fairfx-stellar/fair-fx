@@ -306,6 +306,9 @@ importers:
       '@fair-fx/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@fair-fx/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
       '@stellar/stellar-sdk':
         specifier: 'catalog:'
         version: 17.4.0(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
