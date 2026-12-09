@@ -1,4 +1,15 @@
-import type { ClosedHoursKind, Direction, GuardPorts, GuardWritePorts, Network, SwapPorts, VenueId } from '@fair-fx/sdk';
+import type {
+  ClosedHoursKind,
+  GuardAmountRequest,
+  GuardCheckRequest,
+  GuardPorts,
+  GuardRequest,
+  GuardWritePorts,
+  Network,
+  SetPolicyRequest,
+  SwapPorts,
+  SwapRequest,
+} from '@fair-fx/sdk';
 
 /** The `fx_guard` commands of the CLI, as typed after `fairfx`. */
 export enum GuardCommand {
@@ -9,42 +20,27 @@ export enum GuardCommand {
   Swap = 'swap',
 }
 
-/** What every guard command is asked: whose policy, for which direction, on which network. */
-export interface GuardArgs {
-  /** The account that set the policy, `G...`. */
-  readonly owner: string;
-  /** `BASE/QUOTE`, for example `USDC/EURC`. */
-  readonly pair: string;
-  readonly direction: Direction;
+/** What every guard command adds to the SDK request it makes: the network to ask. */
+export interface OnNetwork {
   readonly network: Network;
 }
 
-export interface PolicyShowArgs extends GuardArgs {
+export interface PolicyShowArgs extends GuardRequest, OnNetwork {
   readonly command: GuardCommand.PolicyShow;
 }
 
-export interface FloorArgs extends GuardArgs {
+export interface FloorArgs extends GuardAmountRequest, OnNetwork {
   readonly command: GuardCommand.Floor;
-  /** In whole units of the input token, as typed. */
-  readonly amount: string;
 }
 
-export interface CheckArgs extends GuardArgs {
+export interface CheckArgs extends GuardCheckRequest, OnNetwork {
   readonly command: GuardCommand.Check;
-  /** In whole units of the input token, as typed. */
-  readonly amount: string;
-  /** In whole units of the output token, as typed: what the swap would pay. */
-  readonly amountOut: string;
 }
 
 /** `policy set`: the owner is the account of the key, `owner` only confirms it. */
-export interface PolicySetArgs extends Omit<GuardArgs, 'owner'> {
+export interface PolicySetArgs extends Omit<SetPolicyRequest, 'owner' | 'closedHours' | 'venues'>, OnNetwork {
   readonly command: GuardCommand.PolicySet;
   readonly owner?: string | undefined;
-  readonly maxShortfallBps: number;
-  /** In whole units of the input token, as typed. */
-  readonly maxAmount: string;
-  readonly maxOracleAge?: number | undefined;
   readonly closed: ClosedHoursKind;
   /** Set only with `closed` at `limit`. */
   readonly closedLimitBps?: number | undefined;
@@ -52,11 +48,8 @@ export interface PolicySetArgs extends Omit<GuardArgs, 'owner'> {
 }
 
 /** `swap`: the user is the account of the key, `owner` names whose policy applies. */
-export interface SwapArgs extends GuardArgs {
+export interface SwapArgs extends Omit<SwapRequest, 'user'>, OnNetwork {
   readonly command: GuardCommand.Swap;
-  /** In whole units of the input token, as typed. */
-  readonly amount: string;
-  readonly venue: VenueId;
 }
 
 export type GuardCommandArgs = PolicyShowArgs | PolicySetArgs | FloorArgs | CheckArgs | SwapArgs;
