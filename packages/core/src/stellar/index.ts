@@ -13,7 +13,7 @@ export {
 export { readLatestLedger, sorobanLedgerSource, type LedgerSourceNetwork } from './ledger/index.ts';
 export { readReference, sorobanReferenceFeed, type ReferenceFeedNetwork } from './reference/index.ts';
 export { pathPayerOn, pathPaymentOperation, pathPaymentOutcome, stellarPathPayer, type PathPayerNetwork } from './payment/index.ts';
-export { requirePinnedSacs } from './sac/index.ts';
+export { requirePinnedSac, requirePinnedSacs } from './sac/index.ts';
 export {
   contractFailureOf,
   simulateRead,
