@@ -78,15 +78,24 @@ describe('runMatrix with oracle cases', () => {
     expect(casePorts.setOraclePrice).toHaveBeenCalledWith(116_000_000_000_000n, 1_799_999_130n);
   });
 
-  it('reports how old the price was in the ledger that applied the swap', async () => {
-    const results = await runMatrix(ports(accept, 1_800_000_005), SUBJECT, [PRICED]);
+  it('passes an accepted swap whose price was exactly max_oracle_age old when it was applied, and reports that age', async () => {
+    const results = await runMatrix(ports(accept, 1_800_000_030), SUBJECT, [PRICED]);
 
-    expect(results.map((result) => result.observed)).toEqual([expect.stringMatching(/, price 875 s old at the swap$/)]);
+    expect(results.map((result) => [result.observed, result.verdict])).toEqual([[expect.stringMatching(/, price 900 s old at the swap$/), Verdict.Pass]]);
   });
 
   it('fails an accepted swap whose price was older than max_oracle_age when it was applied', async () => {
     const results = await runMatrix(ports(accept, 1_800_000_031), SUBJECT, [PRICED]);
 
     expect(results.map((result) => result.verdict)).toEqual([Verdict.Fail]);
+  });
+
+  it('keeps a refusal the network applied passing, however old the price was when it was applied', async () => {
+    const sent = { hash: 'b'.repeat(64), ledger: 1_000 };
+    const stale: OracleCase = { ...MISSING, oracle: PRICED.oracle, expected: { kind: Expect.Refuse, refusal: GuardRefusal.OracleStale } };
+
+    const results = await runMatrix(ports(() => Promise.reject(new GuardRefusalError(GuardRefusal.OracleStale, { sent })), 1_800_000_031), SUBJECT, [stale]);
+
+    expect(results.map((result) => result.verdict)).toEqual([Verdict.Pass]);
   });
 });
