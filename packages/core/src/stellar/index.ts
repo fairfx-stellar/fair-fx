@@ -18,9 +18,11 @@ export {
   simulateRead,
   SimulationError,
   simulationErrorOf,
+  sorobanServer,
   type ContractFailure,
   type SimulatedRead,
   type SimulationNetwork,
+  type SorobanServerNetwork,
 } from './simulation/index.ts';
 export {
   keypairSigner,

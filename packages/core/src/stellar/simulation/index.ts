@@ -3,3 +3,4 @@ export { simulateRead, type SimulatedRead, type SimulationNetwork } from './simu
 export { SimulationError } from './simulation.error.ts';
 export { simulationErrorOf } from './simulation-error-of.ts';
 export type { ContractFailure, ContractFailureOptions } from './simulation.types.ts';
+export { sorobanServer, type SorobanServerNetwork } from './soroban-server.ts';
