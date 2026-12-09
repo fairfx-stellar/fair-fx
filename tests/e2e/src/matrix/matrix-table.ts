@@ -5,7 +5,7 @@ import type { CaseResult } from './matrix.types.ts';
 export function matrixTable(results: readonly CaseResult[]): string {
   const row = (cells: readonly string[]): string => `| ${cells.map((cell) => cell.replaceAll('|', '\\|').replaceAll('\n', ' ')).join(' | ')} |`;
   const rows = results.map((result) =>
-    row([result.rule, result.name, result.expected, result.observed, result.verdict, result.transaction ?? '']),
+    row([result.rules, result.name, result.expected, result.observed, result.verdict, result.transaction ?? '']),
   );
 
   return [row(TABLE_COLUMNS), row(TABLE_COLUMNS.map(() => '---')), ...rows].join('\n');

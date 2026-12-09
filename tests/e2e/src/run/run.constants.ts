@@ -14,9 +14,14 @@ export const TOKEN_OUT_CODE = 'E2EEUR';
 export const TOKEN_DECIMALS = 7;
 export const TOKEN_UNIT = 10_000_000n;
 
-/** What the user receives of the input token, and the venue of the output token, to swap with. */
+/** What the user receives of the input token, and each venue of the output token, to swap with. */
 export const USER_BALANCE = 100n * TOKEN_UNIT;
 export const VENUE_RESERVE = 100n * TOKEN_UNIT;
+/** The unlisted venue pays only when the guard wrongly lets it run: enough for one swap at the floor. */
+export const UNLISTED_VENUE_RESERVE = 2n * TOKEN_UNIT;
+
+/** The size of the salt that makes each deployed venue copy a new contract. */
+export const CONTRACT_SALT_BYTES = 32;
 
 /** How long a classic setup operation stays valid, in seconds. */
 export const OPERATION_VALID_SECONDS = 60;

@@ -16,10 +16,12 @@ export interface RunTokens {
 
 /** One run's own accounts, tokens and policy, set up fresh so that no run sees the state of another. */
 export interface E2eRun extends RunNetwork {
-  /** Issues both tokens. */
+  /** Issues both tokens, and is the third account a venue pays instead of the user. */
   readonly issuer: KeypairSigner;
   /** Owns the policy and swaps under it, as payer and recipient. */
   readonly user: KeypairSigner;
   /** The user's policy, from the run's input token to its output token. */
   readonly key: GuardKey;
+  /** A copy of the test venue that the policy does not list. */
+  readonly unlistedVenueId: string;
 }

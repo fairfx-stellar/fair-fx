@@ -6,7 +6,7 @@ import { Verdict, type CaseResult, type RuleCase } from './matrix.types.ts';
 /** `ruleCase` judged by what the guard did, `outcome`, and whether the floor moved under it. */
 export function caseResult(ruleCase: RuleCase, outcome: GuardOutcome<SwapReceipt>, floorMoved: boolean): CaseResult {
   return {
-    rule: ruleCase.rule,
+    rules: ruleCase.rules.join(', '),
     name: ruleCase.name,
     expected: expectedText(ruleCase.expected),
     observed: observedText(outcome),
@@ -18,7 +18,7 @@ export function caseResult(ruleCase: RuleCase, outcome: GuardOutcome<SwapReceipt
 /** `ruleCase` stopped by `error` before the guard could be judged. */
 export function errorCaseResult(ruleCase: RuleCase, error: unknown): CaseResult {
   return {
-    rule: ruleCase.rule,
+    rules: ruleCase.rules.join(', '),
     name: ruleCase.name,
     expected: expectedText(ruleCase.expected),
     observed: `error: ${errorMessageWithCause(error)}`,

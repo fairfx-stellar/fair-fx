@@ -10,7 +10,13 @@ export function liveCasePorts(run: E2eRun): CasePorts {
   };
 }
 
-/** The run's user, swapping under its own policy over the test venue. */
+/** The run's user, swapping under its own policy; the issuer stands in as the third account. */
 export function runSubject(run: E2eRun): MatrixSubject {
-  return { key: run.key, user: run.user.account, venueId: run.venueId };
+  return {
+    key: run.key,
+    user: run.user.account,
+    venueId: run.venueId,
+    unlistedVenueId: run.unlistedVenueId,
+    thirdParty: run.issuer.account,
+  };
 }

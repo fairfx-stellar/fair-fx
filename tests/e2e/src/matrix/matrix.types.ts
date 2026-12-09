@@ -1,4 +1,4 @@
-import type { GuardContract, GuardKey, GuardRefusal, GuardSwapper } from '@fair-fx/core';
+import type { GuardContract, GuardEvaluation, GuardKey, GuardRefusal, GuardSwapper } from '@fair-fx/core';
 import type { VenueCallOf } from '@fair-fx/core/stellar';
 import type { VenueAmounts } from '../venue/index.ts';
 
@@ -22,20 +22,49 @@ export enum Expect {
 /** What a case expects of the guard: the swap goes through, or the guard refuses it for this reason. */
 export type Expectation = { readonly kind: Expect.Accept } | { readonly kind: Expect.Refuse; readonly refusal: GuardRefusal };
 
-/** One case of a rule of the matrix, swapped through `guarded_swap` over the test venue. */
+/** Which direction a case swaps: the one the run's policy covers, or the opposite one, which has none. */
+export enum CaseDirection {
+  Policy = 'policy',
+  Reverse = 'reverse',
+}
+
+/** Which venue a case calls: the one the policy lists, or one deployed from the same code that it does not. */
+export enum CaseVenue {
+  Listed = 'listed',
+  Unlisted = 'unlisted',
+}
+
+/** Whom the venue pays: the user, who is the recipient, or a third account. */
+export enum CasePayee {
+  User = 'user',
+  ThirdParty = 'third party',
+}
+
+/**
+ * What the venue moves: set from the guard's evaluation of the amount in, read just before the swap,
+ * or fixed, for a case the guard refuses before it prices anything.
+ */
+export type CaseAmounts =
+  | { readonly fromEvaluation: (evaluation: GuardEvaluation, amountIn: bigint) => VenueAmounts }
+  | { readonly fixed: VenueAmounts };
+
+/** One swap through `guarded_swap` over a test venue, and what the rules it checks expect of it. */
 export interface RuleCase {
-  /** The rule's ID in the TDD's rule matrix: `R1`. */
-  readonly rule: string;
+  /** The IDs of the rules in the TDD's rule matrix this case checks: `R1`. */
+  readonly rules: readonly string[];
   readonly name: string;
   readonly expected: Expectation;
+  readonly direction: CaseDirection;
+  readonly venue: CaseVenue;
+  readonly payee: CasePayee;
   readonly amountIn: bigint;
-  /** What the venue moves, given the floor the guard gave for `amountIn` just before the swap. */
-  venueAmounts(floor: bigint): VenueAmounts;
+  readonly amounts: CaseAmounts;
 }
 
 /** One case, run and judged. Amounts in the text are in whole tokens. */
 export interface CaseResult {
-  readonly rule: string;
+  /** The rule IDs, joined: `R1, R19`. */
+  readonly rules: string;
   readonly name: string;
   readonly expected: string;
   readonly observed: string;
@@ -50,9 +79,18 @@ export interface CasePorts {
   swapperFor(venueCall: VenueCallOf): GuardSwapper;
 }
 
-/** Who swaps, under which policy, over which venue. Addresses as StrKeys. */
+/** Who swaps, under which policy, and the accounts and venues the cases pick from. Addresses as StrKeys. */
 export interface MatrixSubject {
   readonly key: GuardKey;
   readonly user: string;
   readonly venueId: string;
+  readonly unlistedVenueId: string;
+  readonly thirdParty: string;
+}
+
+/** A case's choices made concrete for one run. */
+export interface CaseSwap {
+  readonly key: GuardKey;
+  readonly venueId: string;
+  readonly payTo: string;
 }
