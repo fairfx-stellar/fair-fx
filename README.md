@@ -17,7 +17,8 @@ reference), and expressing the gap in basis points (the shortfall).
 
 ## Status
 
-Early. The collector can run once by hand; nothing starts it on a schedule yet.
+Early. The collector runs on mainnet every 5 minutes: Cloud Scheduler starts it as a Cloud Run job, set up
+outside this repo. Nothing reads the stored measurements yet but the CSV export.
 
 | Part | What it does | State |
 | --- | --- | --- |
@@ -25,8 +26,8 @@ Early. The collector can run once by hand; nothing starts it on a schedule yet.
 | Reference rate | Reads the fiat FX rate from the Reflector feed | Built |
 | Rate math | Reference output, shortfall and the lowest output a limit allows, in integers | Built |
 | Storage | Postgres schema and the write of one collector run | Built |
-| Collector | Takes the quotes and the reference of one 5 minute slot and stores them as a run | Built, runs once by hand; no schedule yet |
-| Guard | The `fx_guard` Soroban contract, which makes a swap fail past a limit | Started: the oracle is fixed at deployment, an owner sets and removes one policy per direction, `floor` and `check` read the FX rate against it, and `guarded_swap` undoes a swap that paid under the floor; deployed on testnet by `pnpm deploy:testnet`, where `fairfx swap` ran over the Soroswap router |
+| Collector | Takes the quotes and the reference of one 5 minute slot and stores them as a run | Built; runs every 5 minutes on Cloud Run, or once by hand |
+| Guard | The `fx_guard` Soroban contract, which makes a swap fail past a limit | Started: the oracle is fixed at deployment, an owner sets and removes one policy per direction, `floor` and `check` read the FX rate against it, and `guarded_swap` undoes a swap that paid under the floor; deployed on testnet by `pnpm deploy:testnet`, where `fairfx swap` and the rule matrix (`pnpm e2e:testnet`) run against it |
 | SDK, CLI | `fairfx quote`: what each venue would pay for one swap now, compared with the FX rate. `fairfx policy set`, `policy show`, `floor`, `check`: set an `fx_guard` policy and see what it allows. `fairfx swap`: swap through `guarded_swap` (Soroswap), or as an SDEX path payment with the floor as `destMin` | `quote`; the guard reads run against testnet by simulation; `policy set` and `swap` sign with `FAIRFX_SECRET_KEY` and send on testnet only; `swap` goes through Soroswap (Mode A) and SDEX (Mode B), not yet through Aquarius |
 | API, dashboard | How an app or a person reads the stored measurements | Not built |
 
