@@ -1,0 +1,62 @@
+name: ci
+
+# The checks of .github/workflows/ci.yml that run on git.anth.ing, which reads .gitea/workflows only.
+# Left out until the runner may hand a Docker socket to a job: the secret scan (gitleaks runs in a
+# container), the collector image, and the db and collector tests (each starts its own Postgres).
+on:
+  pull_request:
+  push:
+    branches: [dev, prod]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  repo:
+    name: ${{ matrix.check }}
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [audit, lint, typecheck, deps]
+    uses: ./.gitea/workflows/pnpm.yml
+    with:
+      run: pnpm run ${{ matrix.check }}
+
+  test:
+    name: ${{ matrix.package }}
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [core, venues, sdk, cli, e2e]
+    uses: ./.gitea/workflows/pnpm.yml
+    with:
+      run: pnpm --filter @fair-fx/${{ matrix.package }} test
+
+  contracts:
+    name: ${{ matrix.check }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - check: fmt
+            run: cargo fmt --all --check
+          - check: clippy
+            run: cargo clippy --all-targets -- -D warnings
+          - check: test
+            run: cargo test
+          - check: build
+            run: stellar contract build
+    uses: ./.gitea/workflows/cargo.yml
+    with:
+      run: ${{ matrix.run }}
+
+  ci:
+    if: always()
+    needs: [repo, test, contracts]
+    uses: ./.gitea/workflows/gate.yml
+    with:
+      results: ${{ toJSON(needs) }}
