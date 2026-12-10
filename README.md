@@ -120,8 +120,8 @@ stellar contract build                         # wasm in target/wasm32v1-none/re
 
 Add `--reporter=verbose` to a test command to see each test by name. The smoke tests call public
 third-party endpoints, so one failure can mean an endpoint is down: run them again before trusting it.
-On GitHub Actions, the `smoke` workflow runs them every night at 02:23 UTC, with one collector run on
-mainnet from the image into a throwaway database. git.anth.ing does not run it.
+The `smoke` workflow runs them every night at 02:23 UTC, with one collector run on mainnet from the
+image into a throwaway database.
 [`packages/db/README.md`](packages/db/README.md) has the steps for a local database.
 
 ### One collector run
