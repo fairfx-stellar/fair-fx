@@ -24,6 +24,7 @@ export {
   refuseIn,
   reportsHighPaysLow,
   runMatrix,
+  showsOffer,
   takesMore,
   underFloor,
   Verdict,

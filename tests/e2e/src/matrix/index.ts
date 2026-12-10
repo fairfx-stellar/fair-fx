@@ -24,6 +24,7 @@ export { hasAuthError } from './has-auth-error.ts';
 export { CasePolicyKind, WindowPlacement, type CasePolicy, type ClosedHoursPolicy, type ExpectedLimit } from './closed-hours.types.ts';
 export { looserLimitIn, refuseIn, withSameLimitIn } from './closed-hours-of.ts';
 export { placeWindow } from './place-window.ts';
+export { showsOffer } from './shows-offer.ts';
 export { RULE_CASES } from './rule-cases.constants.ts';
 export { ORACLE_CASES } from './oracle-cases.constants.ts';
 export { OracleState, type OracleSetup } from './oracle-setup.types.ts';

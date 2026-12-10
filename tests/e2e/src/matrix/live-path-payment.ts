@@ -15,8 +15,9 @@ export function livePathPayment(run: E2eRun): Pick<CasePorts, 'placeOffer' | 'fl
 
   return {
     placeOffer: async (amountIn, amountOut) => {
-      offerId = await sendOffer(run, offerId, amountIn, amountOut);
-      await waitForQuote(ports.pathQuoter, pair, Direction.BaseToQuote, amountIn, amountOut);
+      const offer = await sendOffer(run, offerId, amountIn, amountOut);
+      offerId = offer.offerId;
+      await waitForQuote(ports.pathQuoter, pair, Direction.BaseToQuote, amountIn, amountOut, offer);
     },
     floorSwap: async (amountIn, beforePay) => {
       const request = {
