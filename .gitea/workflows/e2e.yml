@@ -1,0 +1,48 @@
+name: e2e
+
+# The fx_guard rule matrix on testnet (testing.md): fresh friendbot accounts, tokens and oracle copy,
+# against the fx_guard and test-venue named in config/networks.json. It needs no secret. It tests the
+# contracts deployed on testnet, not the contract code of the commit, so a contract change runs it after
+# `pnpm deploy:testnet`, by hand.
+#
+# It lives in .gitea/workflows because git.anth.ing reads only this folder; .github/workflows is the
+# GitHub CI. Actions are named by full URL so the runner fetches them from GitHub, as there.
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    paths: [tests/e2e/**, config/networks.json, .gitea/workflows/e2e.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run at a time: each run creates accounts and contracts on testnet, and a run cut short proves nothing.
+concurrency:
+  group: e2e-testnet
+  cancel-in-progress: false
+
+jobs:
+  matrix:
+    name: rule matrix on testnet
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: https://github.com/actions/checkout@v7
+
+      - uses: https://github.com/pnpm/action-setup@v6
+
+      - uses: https://github.com/actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm build
+
+      - name: pnpm e2e:testnet
+        run: pnpm --silent e2e:testnet | tee -a "$GITHUB_STEP_SUMMARY"
