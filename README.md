@@ -78,8 +78,8 @@ request and every push to `dev`: one job per repo check, one test job per packag
 checks (format, clippy, tests, wasm build), a scan for secrets and a build of the collector image.
 Each job gets the Docker daemon that runs inside the runner's container, not the host's. The `e2e`
 workflow runs the rule matrix on testnet (`pnpm e2e:testnet`) on every push to `dev`, on a pull request
-that changes `tests/e2e`, and by hand, and writes its table to the run's summary. `.github/workflows`
-holds the same checks and the nightly smoke run for GitHub Actions.
+that changes `tests/e2e`, and by hand, and writes its table to the run's summary. The `smoke` workflow
+runs every night (see Commands). `.github/workflows` holds the same workflows for GitHub Actions.
 
 ## Commands
 
@@ -120,8 +120,8 @@ stellar contract build                         # wasm in target/wasm32v1-none/re
 
 Add `--reporter=verbose` to a test command to see each test by name. The smoke tests call public
 third-party endpoints, so one failure can mean an endpoint is down: run them again before trusting it.
-On GitHub Actions, the `smoke` workflow runs them every night at 02:23 UTC, with one collector run on
-mainnet from the image into a throwaway database. git.anth.ing does not run it.
+The `smoke` workflow runs them every night at 02:23 UTC, with one collector run on mainnet from the
+image into a throwaway database.
 [`packages/db/README.md`](packages/db/README.md) has the steps for a local database.
 
 ### One collector run
@@ -231,9 +231,9 @@ fair-fx/
 │   └── fixtures/            answers recorded from the real venues, replayed by the unit tests
 ├── .gitea/
 │   ├── scripts/             installs a pinned stellar-cli for CI
-│   └── workflows/           CI on git.anth.ing: repo checks, one test job per package, the contract checks, the collector image and a scan for secrets; the rule matrix on testnet
+│   └── workflows/           CI on git.anth.ing: repo checks, one test job per package, the contract checks, the collector image and a scan for secrets; the rule matrix on testnet; a nightly smoke run
 └── .github/
-    └── workflows/           CI on GitHub Actions: the same checks; a nightly smoke run
+    └── workflows/           CI on GitHub Actions: the same workflows
 ```
 
 Packages may only import in the allowed direction: `venues` and `db` use `core`, and `core` uses
