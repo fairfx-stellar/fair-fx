@@ -1,6 +1,6 @@
 {
   "name": "@fair-fx/db",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "All Postgres access: the migrations, what a collector run writes and what an export reads.",
   "license": "Apache-2.0",
   "private": true,
