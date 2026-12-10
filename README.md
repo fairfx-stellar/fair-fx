@@ -70,13 +70,16 @@ pnpm install
 pnpm check
 ```
 
-`pnpm check` runs audit, lint, typecheck, the dependency rules and the tests. CI runs the same on every
-pull request, split into one job per repo check and one test job per package, next to the contract
-checks (format, clippy, tests, wasm build), a scan for secrets and a build of the collector image. The
-tests of `packages/db` and `apps/collector` start a Postgres server in a container, so Docker has to be
-running. The `e2e` workflow runs the rule matrix on testnet (`pnpm e2e:testnet`) on every push to `dev`,
-on a pull request that changes `tests/e2e`, and by hand, and writes its table to the run's summary. It
-runs on git.anth.ing, which reads `.gitea/workflows` only, so it lives there.
+`pnpm check` runs audit, lint, typecheck, the dependency rules and the tests. The tests of `packages/db`
+and `apps/collector` start a Postgres server in a container, so Docker has to be running.
+
+CI runs on git.anth.ing, which reads `.gitea/workflows` only. The `ci` workflow runs on every pull
+request and every push to `dev`: one job per repo check, one test job per package and the contract
+checks (format, clippy, tests, wasm build). Its jobs get no Docker socket, so it leaves out the `db`
+and `collector` tests, the scan for secrets and the build of the collector image. The `e2e` workflow
+runs the rule matrix on testnet (`pnpm e2e:testnet`) on every push to `dev`, on a pull request that
+changes `tests/e2e`, and by hand, and writes its table to the run's summary. `.github/workflows` holds
+the same checks with the ones left out above, and the nightly smoke run, for GitHub Actions.
 
 ## Commands
 
@@ -117,8 +120,8 @@ stellar contract build                         # wasm in target/wasm32v1-none/re
 
 Add `--reporter=verbose` to a test command to see each test by name. The smoke tests call public
 third-party endpoints, so one failure can mean an endpoint is down: run them again before trusting it.
-The `smoke` workflow runs them every night at 02:23 UTC, with one collector run on mainnet from the
-image into a throwaway database.
+On GitHub Actions, the `smoke` workflow runs them every night at 02:23 UTC, with one collector run on
+mainnet from the image into a throwaway database. git.anth.ing does not run it.
 [`packages/db/README.md`](packages/db/README.md) has the steps for a local database.
 
 ### One collector run
@@ -226,8 +229,11 @@ fair-fx/
 │   └── vectors/             rate math cases with expected results, for TypeScript and later Rust
 ├── tests/
 │   └── fixtures/            answers recorded from the real venues, replayed by the unit tests
+├── .gitea/
+│   ├── scripts/             installs a pinned stellar-cli for CI
+│   └── workflows/           CI on git.anth.ing: repo checks, one test job per package, the contract checks; the rule matrix on testnet
 └── .github/
-    └── workflows/           CI: repo checks, one test job per package, the contract checks, the collector image and a scan for secrets; a nightly smoke run
+    └── workflows/           CI on GitHub Actions: the same checks, the db and collector tests, the collector image and a scan for secrets; a nightly smoke run
 ```
 
 Packages may only import in the allowed direction: `venues` and `db` use `core`, and `core` uses
