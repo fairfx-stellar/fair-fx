@@ -50,11 +50,9 @@ jobs:
             run: cargo test
           - check: build
             run: stellar contract build
-            stellar-cli: true
     uses: ./.gitea/workflows/cargo.yml
     with:
       run: ${{ matrix.run }}
-      stellar-cli: ${{ matrix.stellar-cli || false }}
 
   ci:
     if: always()

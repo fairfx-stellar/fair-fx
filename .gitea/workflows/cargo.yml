@@ -3,6 +3,8 @@ name: cargo
 # .github/workflows/cargo.yml for git.anth.ing. The runner image has no Rust, so rustup is installed
 # first. The stellar/stellar-cli action verifies its binary with `gh` and a GitHub token, which this
 # runner has neither of, so the same release archive is downloaded here and checked against its sha256.
+# Every job installs it (a few seconds): on git.anth.ing a step behind a boolean input meant to turn it on
+# for the build job alone did not run (run 74), and the build failed with `stellar: command not found`.
 on:
   workflow_call:
     inputs:
@@ -10,11 +12,6 @@ on:
         description: Command to run in the contracts workspace
         required: true
         type: string
-      stellar-cli:
-        description: Install stellar-cli, which building a contract to wasm requires
-        required: false
-        type: boolean
-        default: false
       timeout-minutes:
         required: false
         type: number
@@ -51,8 +48,7 @@ jobs:
           workspaces: contracts
           key: ${{ inputs.run }}
 
-      - if: inputs.stellar-cli
-        name: install stellar-cli
+      - name: install stellar-cli
         run: ../.gitea/scripts/install-stellar-cli.sh "$STELLAR_CLI_VERSION"
 
       - run: ${{ inputs.run }}
