@@ -1,6 +1,6 @@
 {
   "name": "@fair-fx/venues",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "One quote adapter per venue, behind VenueAdapter.",
   "license": "Apache-2.0",
   "type": "module",

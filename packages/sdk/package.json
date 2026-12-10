@@ -1,6 +1,6 @@
 {
   "name": "@fair-fx/sdk",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "What each venue would pay for a swap, compared with the FX rate. Main entry runs anywhere; /node loads the config files.",
   "license": "Apache-2.0",
   "type": "module",

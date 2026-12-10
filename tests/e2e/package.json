@@ -1,6 +1,6 @@
 {
   "name": "@fair-fx/e2e",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "The fx_guard rule matrix on testnet: each rule's passing and failing case against the deployed guard.",
   "license": "Apache-2.0",
   "private": true,
