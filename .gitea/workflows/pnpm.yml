@@ -1,0 +1,36 @@
+name: pnpm
+
+# .github/workflows/pnpm.yml for git.anth.ing: actions named by full URL, fetched from GitHub.
+on:
+  workflow_call:
+    inputs:
+      run:
+        description: Command to run after install
+        required: true
+        type: string
+      timeout-minutes:
+        required: false
+        type: number
+        default: 10
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    name: ${{ inputs.run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    steps:
+      - uses: https://github.com/actions/checkout@v7
+
+      - uses: https://github.com/pnpm/action-setup@v6
+
+      - uses: https://github.com/actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: ${{ inputs.run }}

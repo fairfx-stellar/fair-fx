@@ -1,0 +1,58 @@
+name: cargo
+
+# .github/workflows/cargo.yml for git.anth.ing. The runner image has no Rust, so rustup is installed
+# first. The stellar/stellar-cli action verifies its binary with `gh` and a GitHub token, which this
+# runner has neither of, so the same release archive is downloaded here and checked against its sha256.
+on:
+  workflow_call:
+    inputs:
+      run:
+        description: Command to run in the contracts workspace
+        required: true
+        type: string
+      stellar-cli:
+        description: Install stellar-cli, which building a contract to wasm requires
+        required: false
+        type: boolean
+        default: false
+      timeout-minutes:
+        required: false
+        type: number
+        default: 30
+
+permissions:
+  contents: read
+
+env:
+  STELLAR_CLI_VERSION: 30.0.1
+
+jobs:
+  run:
+    name: ${{ inputs.run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: contracts
+    steps:
+      - uses: https://github.com/actions/checkout@v7
+
+      - name: install rustup
+        run: |
+          curl --proto '=https' --tlsv1.2 --fail --silent --show-error https://sh.rustup.rs \
+            | sh -s -- -y --profile minimal --default-toolchain none
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      - run: rustup toolchain install
+
+      - uses: https://github.com/Swatinem/rust-cache@v2
+        with:
+          workspaces: contracts
+          key: ${{ inputs.run }}
+
+      - if: inputs.stellar-cli
+        name: install stellar-cli
+        run: ../.gitea/scripts/install-stellar-cli.sh "$STELLAR_CLI_VERSION"
+
+      - run: ${{ inputs.run }}
