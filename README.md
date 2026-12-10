@@ -75,11 +75,11 @@ and `apps/collector` start a Postgres server in a container, so Docker has to be
 
 CI runs on git.anth.ing, which reads `.gitea/workflows` only. The `ci` workflow runs on every pull
 request and every push to `dev`: one job per repo check, one test job per package and the contract
-checks (format, clippy, tests, wasm build). Its jobs get no Docker socket, so it leaves out the `db`
-and `collector` tests, the scan for secrets and the build of the collector image. The `e2e` workflow
-runs the rule matrix on testnet (`pnpm e2e:testnet`) on every push to `dev`, on a pull request that
-changes `tests/e2e`, and by hand, and writes its table to the run's summary. `.github/workflows` holds
-the same checks with the ones left out above, and the nightly smoke run, for GitHub Actions.
+checks (format, clippy, tests, wasm build), a scan for secrets and a build of the collector image.
+Each job gets the Docker daemon that runs inside the runner's container, not the host's. The `e2e`
+workflow runs the rule matrix on testnet (`pnpm e2e:testnet`) on every push to `dev`, on a pull request
+that changes `tests/e2e`, and by hand, and writes its table to the run's summary. `.github/workflows`
+holds the same checks and the nightly smoke run for GitHub Actions.
 
 ## Commands
 
@@ -231,9 +231,9 @@ fair-fx/
 │   └── fixtures/            answers recorded from the real venues, replayed by the unit tests
 ├── .gitea/
 │   ├── scripts/             installs a pinned stellar-cli for CI
-│   └── workflows/           CI on git.anth.ing: repo checks, one test job per package, the contract checks; the rule matrix on testnet
+│   └── workflows/           CI on git.anth.ing: repo checks, one test job per package, the contract checks, the collector image and a scan for secrets; the rule matrix on testnet
 └── .github/
-    └── workflows/           CI on GitHub Actions: the same checks, the db and collector tests, the collector image and a scan for secrets; a nightly smoke run
+    └── workflows/           CI on GitHub Actions: the same checks; a nightly smoke run
 ```
 
 Packages may only import in the allowed direction: `venues` and `db` use `core`, and `core` uses
