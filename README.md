@@ -74,7 +74,8 @@ pull request, split into one job per repo check and one test job per package, ne
 checks (format, clippy, tests, wasm build), a scan for secrets and a build of the collector image. The
 tests of `packages/db` and `apps/collector` start a Postgres server in a container, so Docker has to be
 running. The `e2e` workflow runs the rule matrix on testnet (`pnpm e2e:testnet`) on every push to `dev`,
-on a pull request that changes `tests/e2e`, and by hand, and writes its table to the run's summary.
+on a pull request that changes `tests/e2e`, and by hand, and writes its table to the run's summary. It
+runs on git.anth.ing, which reads `.gitea/workflows` only, so it lives there.
 
 ## Commands
 
