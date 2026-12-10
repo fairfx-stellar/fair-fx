@@ -33,3 +33,9 @@ export interface E2eRun extends RunNetwork {
 export interface OracleRun extends E2eRun {
   readonly oracleId: string;
 }
+
+/** The issuer's SDEX offer as the network left it: its ID and the ledger that applied it. */
+export interface SentOffer {
+  readonly offerId: string;
+  readonly ledger: number;
+}
