@@ -44,6 +44,12 @@ export const PRICE_PART_MAX = 2_147_483_647n;
 /** How often, and for how long at most, a run asks SDEX for a quote until it shows a moved offer, in ms. */
 export const QUOTE_POLL_MS = 1_000;
 export const QUOTE_WAIT_MS = 30_000;
+/**
+ * How many ledgers past the one that applied an offer a quote must come from before the run trusts it. Horizon
+ * testnet was seen answering from the applying ledger and then from the one before it, which lacks the offer
+ * (2026-12-10). A quote from a later ledger means the answers that follow have the offer too.
+ */
+export const QUOTE_LEDGERS_PAST_OFFER = 1;
 
 /** The decimals of a Reflector fiat feed, which the guard's constructor requires of its oracle. */
 export const ORACLE_DECIMALS = 14;
