@@ -4,6 +4,7 @@ import {
   buildNoRouteQuoteSample,
   buildPricedQuoteSample,
   commitHeldSlot,
+  endWaitingSessions,
   holdSlot,
   openMigratedDatabase,
   readStored,
@@ -58,6 +59,17 @@ describe('writeRun, one run per slot', () => {
     const outcome = writeRun(testDatabase.database, buildFinishedRun(), 50);
 
     await expect(outcome).rejects.toMatchObject({ code: '57014' });
+    await commitHeldSlot(writing);
+  });
+
+  it('rejects with why the server ended its connection', async () => {
+    const writing = await holdSlot(testDatabase.database, SLOT);
+    const outcome = writeRun(testDatabase.database, buildFinishedRun());
+    await untilASessionWaits(testDatabase.database);
+
+    const [written] = await Promise.allSettled([outcome, endWaitingSessions(testDatabase.database)]);
+
+    expect(written).toMatchObject({ status: 'rejected', reason: { code: '57P01' } });
     await commitHeldSlot(writing);
   });
 
