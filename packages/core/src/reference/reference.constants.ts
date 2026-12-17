@@ -11,3 +11,9 @@ export const REFERENCE_BASE = Fiat.Usd;
  * that sets a price every 5 minutes.
  */
 export const MAX_REFERENCE_AGE_SECONDS = 600;
+
+/**
+ * The latest time taken from the feed, in Unix seconds: 9999-12-31 23:59:59 UTC, the last one with a
+ * 4-digit year. Postgres refuses the ISO 8601 form of a later one. A time in milliseconds is over it too.
+ */
+export const MAX_FEED_TIME_SECONDS = 253_402_300_799n;
