@@ -34,9 +34,11 @@ describe('toReferenceReading', () => {
     { what: 'a zero price', decimals: 14, lastPrice: { ...EUR_FEED_PRICE, price: 0n }, reason: /^feed price: / },
     { what: 'a negative price', decimals: 14, lastPrice: { ...EUR_FEED_PRICE, price: -1n }, reason: /^feed price: / },
     { what: 'a price without a timestamp', decimals: 14, lastPrice: { price: 1n }, reason: /^feed price: / },
+    { what: 'a price timestamp in milliseconds', decimals: 14, lastPrice: { ...EUR_FEED_PRICE, timestamp: 1_795_683_300_000n }, reason: /^feed price: / },
     { what: 'an answer that is not a price', decimals: 14, lastPrice: 'EUR', reason: /^feed price: / },
     { what: 'a price without an expiry date', decimals: 14, lastPrice: EUR_FEED_PRICE, expires: null, reason: /^feed expires: / },
     { what: 'an expiry date before 1970', decimals: 14, lastPrice: EUR_FEED_PRICE, expires: -1n, reason: /^feed expires: / },
+    { what: 'an expiry date in the year 10000', decimals: 14, lastPrice: EUR_FEED_PRICE, expires: 253_402_300_800n, reason: /^feed expires: / },
     { what: 'an expiry date as a number', decimals: 14, lastPrice: EUR_FEED_PRICE, expires: 1_801_021_216, reason: /^feed expires: / },
   ])('reports $what as invalid', ({ decimals, lastPrice, expires = EUR_FEED_EXPIRES, reason }) => {
     const reading = toReferenceReading(Fiat.Eur, decimals, lastPrice, expires);
