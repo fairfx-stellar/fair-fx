@@ -37,3 +37,11 @@ export async function untilASessionWaits(database: Database): Promise<void> {
     { timeout: LOCK_WAIT_CEILING_MS, interval: LOCK_WAIT_INTERVAL_MS },
   );
 }
+
+/** Ends, from the server's side, the connection of every session of this database that is waiting for a lock. */
+export async function endWaitingSessions(database: Database): Promise<void> {
+  await database.query(
+    `SELECT pg_terminate_backend(pid) FROM pg_stat_activity
+     WHERE datname = current_database() AND wait_event_type = 'Lock'`,
+  );
+}

@@ -9,7 +9,7 @@ export {
 export { buildExportRow } from '../reads/export.factory.ts';
 export { allPages } from './all-pages.ts';
 export { discardLog } from './discard-log.ts';
-export { commitHeldSlot, holdSlot, untilASessionWaits } from './held-slot.ts';
+export { commitHeldSlot, endWaitingSessions, holdSlot, untilASessionWaits } from './held-slot.ts';
 export { openSilentServer, type SilentServer } from './silent-server.ts';
 export { readStored, tableNames, type Stored } from './stored.ts';
 export { openEmptyDatabase, openMigratedDatabase, type TestDatabase } from './test-database.ts';
