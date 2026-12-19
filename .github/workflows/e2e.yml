@@ -1,0 +1,28 @@
+name: e2e
+
+# The fx_guard rule matrix on testnet (testing.md): fresh friendbot accounts, tokens and oracle copy,
+# against the fx_guard and test-venue named in config/networks.json. It needs no secret. It tests the
+# contracts deployed on testnet, not the contract code of the commit, so a contract change runs it after
+# `pnpm deploy:testnet`, by hand.
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    paths: [tests/e2e/**, config/networks.json, .github/workflows/e2e.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run at a time: each run creates accounts and contracts on testnet, and a run cut short proves nothing.
+concurrency:
+  group: e2e-testnet
+  cancel-in-progress: false
+
+jobs:
+  matrix:
+    name: rule matrix on testnet
+    uses: ./.github/workflows/pnpm.yml
+    with:
+      run: set -o pipefail; pnpm build && pnpm --silent e2e:testnet | tee -a "$GITHUB_STEP_SUMMARY"
+      timeout-minutes: 20
