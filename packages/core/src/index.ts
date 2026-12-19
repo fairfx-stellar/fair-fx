@@ -1,4 +1,4 @@
-export { Fiat, type AssetRef, type PathAsset, type PinnedAsset } from './asset/index.ts';
+export { Fiat, pinnedAssetSchema, type AssetRef, type PathAsset, type PinnedAsset } from './asset/index.ts';
 export {
   LedgerStatus,
   toLedgerReading,
@@ -44,6 +44,7 @@ export {
 export { Network, parseNetworkConfig, type NetworkConfig } from './network/index.ts';
 export {
   Direction,
+  ladderAmounts,
   parsePairsConfig,
   requirePinnedAsset,
   swapAssets,
@@ -65,6 +66,7 @@ export {
 export {
   baseReference,
   referenceAgeSeconds,
+  referenceFiat,
   ReferenceSource,
   referenceState,
   ReferenceState,
@@ -78,11 +80,15 @@ export {
 } from './reference/index.ts';
 export {
   accountId,
+  blankAsUnset,
   ConfigError,
   contractId,
+  csvField,
+  csvLine,
   DEFAULT_TIMEOUT_MS,
   errorMessageWithCause,
   formatDecimalAmount,
+  instantSchema,
   isEnumValue,
   parseDecimalAmount,
   parseEnumValue,

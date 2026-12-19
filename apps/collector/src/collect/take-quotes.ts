@@ -1,5 +1,5 @@
-import type { Pair, VenueAdapter } from '@fair-fx/core';
-import { ladderAmounts, type TakenQuote } from '../quotes/index.ts';
+import { ladderAmounts, type Pair, type VenueAdapter } from '@fair-fx/core';
+import type { TakenQuote } from '../quotes/index.ts';
 import { DIRECTIONS } from './collect.constants.ts';
 import { takeLadder } from './take-ladder.ts';
 

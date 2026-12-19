@@ -1,4 +1,3 @@
-export { csvField, csvLine } from './csv.ts';
 export { exportQuery } from './export-query.ts';
 export type { ChunkWriter, ExportArgs } from './export.types.ts';
 export { parseExportArgs } from './parse-export-args.ts';

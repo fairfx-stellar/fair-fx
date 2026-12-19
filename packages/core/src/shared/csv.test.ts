@@ -1,4 +1,4 @@
-import { csvField } from '@fair-fx/collector';
+import { csvField, csvLine } from '@fair-fx/core';
 
 describe('csvField', () => {
   it.each([
@@ -14,5 +14,11 @@ describe('csvField', () => {
     const written = csvField(value);
 
     expect(written).toBe(field);
+  });
+});
+
+describe('csvLine', () => {
+  it('joins the fields with commas and ends the line with CRLF', () => {
+    expect(csvLine(['sdex', null, 'a, b', 12])).toBe('sdex,,"a, b",12\r\n');
   });
 });

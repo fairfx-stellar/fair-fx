@@ -1,5 +1,4 @@
-import { ladderAmounts } from '@fair-fx/collector';
-import { Direction } from '@fair-fx/core';
+import { Direction, ladderAmounts } from '@fair-fx/core';
 import { buildPair, EURC, USDC } from '@fair-fx/core/testing';
 
 describe('ladderAmounts', () => {
