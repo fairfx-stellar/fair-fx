@@ -1,10 +1,28 @@
 # db
 
-All Postgres access of FairFX: the migrations in `migrations/` and, in `src/writes`, what a collector
-run writes. Nothing outside this package holds SQL.
+All Postgres access of FairFX: the migrations in `migrations/`, in `src/writes` what a collector run
+writes, and in `src/reads` what is read back. Nothing outside this package holds SQL.
 
 A run is written once, when it has finished, with all its samples in one transaction. A slot is stored
 whole or not at all, and a second write of a slot stores nothing.
+
+## Reads
+
+| Function | What it reads |
+| --- | --- |
+| `readExport` | The quotes of one pair over a time range, a day of runs at a time, for the CSV export |
+| `readLatestQuotes` | The latest run with its reference read and every quote of one pair and direction |
+| `readHealth` | The latest run with how many quotes each venue answered with each status |
+| `readHistory` | What one venue answered for one size in each run of a time range |
+
+- The latest run is the one with the latest slot. A run is stored only once it has finished, so it is
+  always complete.
+- Rows come as the driver returns them: an amount in the smallest unit of its token, as text, and a time
+  as a `Date`. A quote is returned whatever its status, so `no_route` and `error` are never left out.
+- `EXPORT_CSV_HEADER` and `exportCsvLines` write the rows of `readExport` as CSV. The collector's export
+  command and the API's `/v1/export.csv` both use them, so the two files have the same columns.
+- A read holds no rule and reads no clock. Whether a run is too old, how long a history may be and which
+  size is safe are for the caller to decide.
 
 ## Tests
 
