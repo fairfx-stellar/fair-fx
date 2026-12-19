@@ -10,7 +10,7 @@ const allowed: Record<string, string[]> = {
   'packages/sdk': ['packages/core', 'packages/venues', 'packages/api-schema'],
   'packages/cli': ['packages/sdk'],
   'apps/collector': ['packages/core', 'packages/venues', 'packages/db'],
-  'apps/api': ['packages/db', 'packages/api-schema'],
+  'apps/api': ['packages/core', 'packages/db', 'packages/api-schema'],
   'apps/dashboard': ['packages/api-schema', 'packages/core', 'packages/ui'],
   'tests/e2e': ['packages/core', 'packages/sdk'],
 };

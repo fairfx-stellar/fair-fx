@@ -12,9 +12,11 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY packages/core/package.json packages/core/
 COPY packages/venues/package.json packages/venues/
 COPY packages/db/package.json packages/db/
+COPY packages/api-schema/package.json packages/api-schema/
 COPY packages/sdk/package.json packages/sdk/
 COPY packages/cli/package.json packages/cli/
 COPY apps/collector/package.json apps/collector/
+COPY apps/api/package.json apps/api/
 RUN pnpm install --frozen-lockfile
 
 COPY packages packages
