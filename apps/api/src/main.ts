@@ -4,14 +4,14 @@ import { loadConfig } from '@fair-fx/core/node';
 import { openDatabase } from '@fair-fx/db';
 import { parseApiEnv } from './env/index.ts';
 import { apiPlan } from './plan/index.ts';
-import { livePorts } from './ports/index.ts';
+import { livePorts, QUERY_TIMEOUT_MS } from './ports/index.ts';
 import { buildServer } from './server/index.ts';
 
 // Serves until it is told to stop. A server that cannot start says why on standard error and exits with 1.
 try {
   const env = parseApiEnv(process.env);
   const config = await loadConfig(env.configDir, env.network);
-  const database = openDatabase(env.databaseUrl);
+  const database = openDatabase(env.databaseUrl, { queryTimeoutMs: QUERY_TIMEOUT_MS });
   const server = await buildServer(livePorts(database), apiPlan(config), env.limits, {
     logger: true,
     trustProxy: env.trustedProxies ?? false,

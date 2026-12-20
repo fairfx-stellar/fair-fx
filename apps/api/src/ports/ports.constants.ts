@@ -5,3 +5,9 @@
  * end with this page and run out of memory with a day, and one export takes 3.2 s against 3.0 s.
  */
 export const API_EXPORT_PAGE_RUNS = 48;
+
+/**
+ * How long one read of the database may take. Without a limit, a database that stops answering leaves
+ * every request open, and each holds a connection until the pool has none left.
+ */
+export const QUERY_TIMEOUT_MS = 15_000;
