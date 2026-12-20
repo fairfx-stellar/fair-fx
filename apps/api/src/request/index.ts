@@ -1,7 +1,8 @@
 export { boundedRange } from './bounded-range.ts';
 export { latestQuotesQuery } from './latest-quotes-query.ts';
 export { parseQuery } from './parse-query.ts';
-export { amountField, directionField, pairField } from './query.schema.ts';
+export { amountField, directionField, fromField, pairField, toField } from './query.schema.ts';
+export { SECONDS_PER_DAY } from './request.constants.ts';
 export { NoRunError, RequestError } from './request.error.ts';
 export type { RequestedSwap, Rung, TimeRange } from './request.types.ts';
 export { requirePair } from './require-pair.ts';

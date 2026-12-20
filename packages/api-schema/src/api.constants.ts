@@ -8,6 +8,12 @@ export enum ApiPath {
   Export = '/v1/export.csv',
 }
 
+/** Where the API describes itself: `Page` for a person to read, `Document` as OpenAPI JSON for a tool. */
+export enum ReferencePath {
+  Page = '/v1/docs',
+  Document = '/v1/openapi.json',
+}
+
 /** Why a request got no data. */
 export enum ApiErrorCode {
   /** A query parameter is missing, unknown or has a value the endpoint does not take. */
@@ -24,8 +30,20 @@ export enum ApiErrorCode {
   Internal = 'internal',
 }
 
+/** The HTTP status each error code is answered with. */
+export const ERROR_STATUS: Readonly<Record<ApiErrorCode, number>> = {
+  [ApiErrorCode.BadRequest]: 400,
+  [ApiErrorCode.NotFound]: 404,
+  [ApiErrorCode.NoRun]: 503,
+  [ApiErrorCode.RateLimited]: 429,
+  [ApiErrorCode.Busy]: 503,
+  [ApiErrorCode.Internal]: 500,
+};
+
 /** What every response with venue amounts says about them. */
 export const QUOTES_NOTE = 'Quotes, not executed trades.';
+
+export const SECONDS_PER_MINUTE = 60;
 
 /**
  * A response is `stale` when the run it is served from started longer ago than this: 15 minutes, three

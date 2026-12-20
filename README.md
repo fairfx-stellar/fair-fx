@@ -30,7 +30,7 @@ is not deployed anywhere yet.
 | Collector | Takes the quotes and the reference of one 5 minute slot and stores them as a run | Built; runs every 5 minutes on Cloud Run, or once by hand |
 | Guard | The `fx_guard` Soroban contract, which makes a swap fail past a limit | Started: the oracle is fixed at deployment, an owner sets and removes one policy per direction, `floor` and `check` read the FX rate against it, and `guarded_swap` undoes a swap that paid under the floor; deployed on testnet by `pnpm deploy:testnet`, where `fairfx swap` and the rule matrix (`pnpm e2e:testnet`) run against it |
 | SDK, CLI | `fairfx quote`: what each venue would pay for one swap now, compared with the FX rate. `fairfx policy set`, `policy show`, `floor`, `check`: set an `fx_guard` policy and see what it allows. `fairfx swap`: swap through `guarded_swap` (Soroswap), or as an SDEX path payment with the floor as `destMin` | `quote`; the guard reads run against testnet by simulation; `policy set` and `swap` sign with `FAIRFX_SECRET_KEY` and send on testnet only; `swap` goes through Soroswap (Mode A) and SDEX (Mode B), not yet through Aquarius |
-| API | Read-only REST over the stored runs: what each venue paid for a size, the largest size inside a limit, a history, a health check and the stored quotes as CSV, with a limit on requests per address | Built, not deployed; no reference page yet |
+| API | Read-only REST over the stored runs: what each venue paid for a size, the largest size inside a limit, a history, a health check and the stored quotes as CSV, with a limit on requests per address. It describes itself as a page and as an OpenAPI document | Built, not deployed |
 | Dashboard | How a person reads the stored measurements | Not built |
 
 ## Try it with Docker only
@@ -179,7 +179,12 @@ curl 'http://127.0.0.1:8080/v1/rates?pair=USDC/EURC&direction=base_to_quote&amou
 | `GET /v1/history?pair=&direction=&venue=&amount=&from=&to=` | What one venue paid for the amount, run after run, over at most 7 days |
 | `GET /v1/health` | When the latest run started, and how many quotes each venue answered `ok`, `no_route` or `error` |
 | `GET /v1/export.csv?pair=&from=&to=` | Every stored quote of the pair in the range as CSV, over at most 31 days |
+| `GET /v1/docs` | The reference as a page: every endpoint with its parameters, the fields of its answer and its errors |
+| `GET /v1/openapi.json` | The same reference as an OpenAPI 3.1 document, for a tool |
 
+- The reference is written from the schemas the endpoints read and answer through, and from the pairs,
+  the ladder and the limits the server was started with, so it describes the API that is running. The
+  page is plain HTML: it loads nothing and runs no script.
 - It reads the database only: it calls no venue and sends no transaction. `/v1/rates`, `/v1/safe-size` and
   `/v1/health` answer from the run with the latest slot and carry `run_time`, when that run started.
 - `stale` is `true` once that run started more than 15 minutes ago. `reference_state` says what the run
