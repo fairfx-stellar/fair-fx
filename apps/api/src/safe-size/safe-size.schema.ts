@@ -10,5 +10,8 @@ export const safeSizeQuerySchema: z.ZodType<SafeSizeQuery> = z.strictObject({
     .string()
     .regex(/^\d+$/, 'expected a whole number of basis points, like 100')
     .transform(Number)
-    .pipe(z.int().max(LARGEST_SHORTFALL_BPS)),
+    .pipe(z.int().max(LARGEST_SHORTFALL_BPS))
+    .describe(
+      `The limit in basis points under the FX rate: \`100\` is 1 percent. At most \`${LARGEST_SHORTFALL_BPS}\`.`,
+    ),
 });

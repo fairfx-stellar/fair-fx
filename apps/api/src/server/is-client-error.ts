@@ -1,4 +1,4 @@
-import { FIRST_SERVER_ERROR_STATUS, HttpStatus } from './server.constants.ts';
+import { FIRST_CLIENT_ERROR_STATUS, FIRST_SERVER_ERROR_STATUS } from './server.constants.ts';
 
 /**
  * True for an error the framework raised on a request it could not read, such as a malformed URL: it
@@ -9,5 +9,5 @@ export function isClientError(error: unknown): error is Error & { readonly statu
     return false;
   }
 
-  return error.statusCode >= HttpStatus.BadRequest && error.statusCode < FIRST_SERVER_ERROR_STATUS;
+  return error.statusCode >= FIRST_CLIENT_ERROR_STATUS && error.statusCode < FIRST_SERVER_ERROR_STATUS;
 }

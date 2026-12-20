@@ -1,10 +1,13 @@
 export {
   ApiErrorCode,
   ApiPath,
+  ERROR_STATUS,
   MAX_EXPORT_SECONDS,
   MAX_HISTORY_SECONDS,
   QUOTES_NOTE,
   RATE_DECIMALS,
+  ReferencePath,
+  SECONDS_PER_MINUTE,
   STALE_AFTER_SECONDS,
 } from './api.constants.ts';
 export { errorResponseSchema } from './api.schema.ts';

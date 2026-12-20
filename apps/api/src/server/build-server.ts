@@ -1,4 +1,4 @@
-import { ApiErrorCode, ApiPath } from '@fair-fx/api-schema';
+import { ApiErrorCode, ApiPath, ReferencePath } from '@fair-fx/api-schema';
 import rateLimit from '@fastify/rate-limit';
 import fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
 import { answerExport, CSV_CONTENT_TYPE, ExportsUnderWay } from '../export/index.ts';
@@ -8,14 +8,17 @@ import { exportLimit, requestLimit, type ApiLimits } from '../limit/index.ts';
 import { pairsResponse, type ApiPlan } from '../plan/index.ts';
 import type { ApiPorts } from '../ports/index.ts';
 import { answerRates } from '../rates/index.ts';
+import { HTML_CONTENT_TYPE, openApiDocument, PAGE_CONTENT_SECURITY_POLICY, referencePage } from '../reference/index.ts';
 import { answerSafeSize } from '../safe-size/index.ts';
+import { errorOf } from './error-of.ts';
 import { sendError } from './send-error.ts';
-import { HttpStatus, NOT_FOUND_MESSAGE } from './server.constants.ts';
+import { NOT_FOUND_MESSAGE } from './server.constants.ts';
 
 /**
  * The API over `ports`, serving `plan`: every endpoint answers a GET and changes nothing, and one
- * address is answered `limits` times before it gets a 429. The server is not listening yet. A failure
- * that is not the request's fault is logged with its cause and answered without it.
+ * address is answered `limits` times before it gets a 429. It describes itself, as a page and as an
+ * OpenAPI document, both written once here. The server is not listening yet. A failure that is not the
+ * request's fault is logged with its cause and answered without it.
  */
 export async function buildServer(
   ports: ApiPorts,
@@ -23,6 +26,9 @@ export async function buildServer(
   limits: ApiLimits,
   options: FastifyServerOptions = {},
 ): Promise<FastifyInstance> {
+  const notFound = errorOf(ApiErrorCode.NotFound, NOT_FOUND_MESSAGE);
+  const reference = openApiDocument(plan, limits);
+  const page = referencePage(reference);
   const server = fastify({
     ...options,
     // A URL the framework cannot decode reaches no route and no hook, so it is counted and answered here.
@@ -44,9 +50,13 @@ export async function buildServer(
   await server.register(rateLimit, requestLimit(limits));
   const countRequest = server.rateLimit();
   server.setNotFoundHandler({ preHandler: countRequest }, (_request, reply) =>
-    reply.code(HttpStatus.NotFound).send({ error: { code: ApiErrorCode.NotFound, message: NOT_FOUND_MESSAGE } }),
+    reply.code(notFound.status).send(notFound.body),
   );
 
+  server.get(ReferencePath.Document, () => Promise.resolve(reference));
+  server.get(ReferencePath.Page, (_request, reply) =>
+    reply.type(HTML_CONTENT_TYPE).header('content-security-policy', PAGE_CONTENT_SECURITY_POLICY).send(page),
+  );
   server.get(ApiPath.Pairs, () => Promise.resolve(pairsResponse(plan)));
   server.get(ApiPath.Health, () => answerHealth(ports));
   server.get(ApiPath.Rates, (request) => answerRates(ports, plan, request.query));
