@@ -17,6 +17,7 @@ export function openApiDocument(plan: ApiPlan, limits: ApiLimits): OpenApiDocume
     openapi: OPENAPI_VERSION,
     info: { title: API_TITLE, version: API_VERSION, description: apiDescription(plan, limits) },
     servers: [{ url: SERVER_URL }],
+    security: [],
     paths: Object.fromEntries(ENDPOINT_DOCS.map((doc) => [doc.path, { get: operationOf(doc, plan) }])),
     components: { schemas: { [ERROR_SCHEMA_NAME]: jsonSchemaOf(errorResponseSchema, 'output') } },
   };

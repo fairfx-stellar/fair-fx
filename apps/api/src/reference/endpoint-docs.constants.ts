@@ -22,6 +22,7 @@ import type { EndpointDoc } from './reference.types.ts';
 export const ENDPOINT_DOCS: readonly EndpointDoc[] = [
   {
     path: ApiPath.Pairs,
+    operationId: 'getPairs',
     summary: 'What the collector quotes',
     description:
       'The pairs with their pinned tokens, the ladder of sizes and the directions. Read from the configuration, ' +
@@ -32,6 +33,7 @@ export const ENDPOINT_DOCS: readonly EndpointDoc[] = [
   },
   {
     path: ApiPath.Rates,
+    operationId: 'getRates',
     summary: 'What each venue would pay for one size',
     description:
       'Per venue: what it quoted for the amount in the latest run, the rate, the shortfall and the status, with ' +
@@ -42,6 +44,7 @@ export const ENDPOINT_DOCS: readonly EndpointDoc[] = [
   },
   {
     path: ApiPath.SafeSize,
+    operationId: 'getSafeSize',
     summary: 'The largest size inside a limit',
     description:
       'Per venue: the largest rung of the ladder inside the limit in the latest run, every smaller rung being ' +
@@ -52,6 +55,7 @@ export const ENDPOINT_DOCS: readonly EndpointDoc[] = [
   },
   {
     path: ApiPath.History,
+    operationId: 'getHistory',
     summary: 'One venue at one size, run after run',
     description:
       'What one venue answered for the amount in each run of the range. `from` must be before `to`, and the two at ' +
@@ -62,6 +66,7 @@ export const ENDPOINT_DOCS: readonly EndpointDoc[] = [
   },
   {
     path: ApiPath.Health,
+    operationId: 'getHealth',
     summary: 'The latest run and how each venue answered',
     description:
       'When the latest run started, and how many of its quotes each venue answered `ok`, `no_route` or `error`.',
@@ -71,6 +76,7 @@ export const ENDPOINT_DOCS: readonly EndpointDoc[] = [
   },
   {
     path: ApiPath.Export,
+    operationId: 'getExport',
     summary: 'Every stored quote of a pair, as CSV',
     description:
       'Every stored quote of the pair in the range, a line each, after a header line that names the columns: ' +

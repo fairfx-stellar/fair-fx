@@ -11,9 +11,27 @@ export function dropFormatPattern({ jsonSchema }: { readonly jsonSchema: z.core.
   }
 }
 
+/**
+ * Lets an object hold fields the schema does not name. zod closes every object of an answer, but the API
+ * may add a field to one later, and a client that checks answers against the document must not refuse it.
+ */
+export function openObject({ jsonSchema }: { readonly jsonSchema: z.core.JSONSchema.JSONSchema }): void {
+  if (jsonSchema.additionalProperties === false) {
+    delete jsonSchema.additionalProperties;
+  }
+}
+
 /** `schema` as JSON Schema: what a request sends (`input`) or what an answer carries (`output`). */
 export function jsonSchemaOf(schema: z.ZodType, io: 'input' | 'output'): JsonSchema {
-  const jsonSchema = z.toJSONSchema(schema, { io, override: dropFormatPattern });
+  const jsonSchema = z.toJSONSchema(schema, {
+    io,
+    override: (written) => {
+      dropFormatPattern(written);
+      if (io === 'output') {
+        openObject(written);
+      }
+    },
+  });
   delete jsonSchema.$schema;
 
   return jsonSchema;

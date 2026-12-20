@@ -17,6 +17,8 @@ export interface JsonSchema {
 /** What the reference says of one endpoint, besides what its schemas say. */
 export interface EndpointDoc {
   readonly path: ApiPath;
+  /** The name a tool gives the function that calls it. Clients are generated with it, so it does not change. */
+  readonly operationId: string;
   readonly summary: string;
   readonly description: string;
   /** What its query string may hold, as the schema it is read through. `null`: it takes no parameter. */
@@ -42,6 +44,7 @@ export interface OpenApiResponse {
 }
 
 export interface OpenApiOperation {
+  readonly operationId: string;
   readonly summary: string;
   readonly description: string;
   readonly parameters: readonly OpenApiParameter[];
@@ -54,6 +57,8 @@ export interface OpenApiDocument {
   readonly openapi: string;
   readonly info: { readonly title: string; readonly version: string; readonly description: string };
   readonly servers: readonly { readonly url: string }[];
+  /** Empty: no endpoint asks who is calling. */
+  readonly security: readonly never[];
   /** By path. */
   readonly paths: Readonly<Record<string, { readonly get: OpenApiOperation }>>;
   readonly components: { readonly schemas: Readonly<Record<string, JsonSchema>> };

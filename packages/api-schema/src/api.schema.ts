@@ -31,7 +31,8 @@ export const shortfallSchema = z
   .nullable()
   .describe(
     'How far `amount_out` is under what the amount is worth at the reference price, in basis points. ' +
-      'Positive: the venue pays less. Negative: it pays more. `null` when the run had no reference to compare with.',
+      'Positive: the venue pays less. Negative: it pays more. `null` unless the quote is `ok` ' +
+      'and the run had a reference to compare it with.',
   );
 
 /** The fields of a `RunStamp`, spread into the schema of each response that carries one. */

@@ -14,6 +14,7 @@ export function operationOf(doc: EndpointDoc, plan: ApiPlan): OpenApiOperation {
   ];
 
   return {
+    operationId: doc.operationId,
     summary: doc.summary,
     description: doc.description,
     parameters: doc.query === null ? [] : parametersOf(doc.query, plan),

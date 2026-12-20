@@ -51,6 +51,21 @@ describe('openApiDocument', () => {
     });
   });
 
+  it('leaves every object of an answer open, so a field added later breaks no client that checks answers', () => {
+    const document = JSON.stringify(openApiDocument(buildApiPlan(), buildApiLimits()));
+
+    expect(document).not.toContain('additionalProperties');
+  });
+
+  it('names every operation once and asks for no login', () => {
+    const { paths, security } = openApiDocument(buildApiPlan(), buildApiLimits());
+
+    const names = Object.values(paths).map(({ get }) => get.operationId);
+
+    expect(names).toEqual(['getPairs', 'getRates', 'getSafeSize', 'getHistory', 'getHealth', 'getExport']);
+    expect(security).toEqual([]);
+  });
+
   it('describes the export as CSV and every error as the one error body', () => {
     const { paths, components } = openApiDocument(buildApiPlan(), buildApiLimits());
     const responses = paths[ApiPath.Export]?.get.responses ?? {};
