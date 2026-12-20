@@ -60,6 +60,10 @@ jobs:
   image:
     name: collector image
     runs-on: ubuntu-latest
+    # The runner's own copy of its default image is damaged: files in it are empty, the buildx and compose
+    # plugins among them, so `docker compose` does not run. This image shares no layer with that one.
+    container:
+      image: docker.gitea.com/runner-images:ubuntu-24.04-v26.12.16
     timeout-minutes: 10
     steps:
       - uses: https://github.com/actions/checkout@v7
