@@ -1,4 +1,4 @@
-import { CSV_LINE_END, CSV_SPECIAL_CHARACTERS } from './export.constants.ts';
+import { CSV_LINE_END, CSV_SPECIAL_CHARACTERS } from './csv.constants.ts';
 
 /** `value` as one CSV field: empty for `null`, ISO 8601 for a time, quoted when it holds a special character. */
 export function csvField(value: string | number | Date | null): string {

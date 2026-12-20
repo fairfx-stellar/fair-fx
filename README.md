@@ -18,7 +18,8 @@ reference), and expressing the gap in basis points (the shortfall).
 ## Status
 
 Early. The collector runs on mainnet every 5 minutes: Cloud Scheduler starts it as a Cloud Run job, set up
-outside this repo. Nothing reads the stored measurements yet but the CSV export.
+outside this repo. The API that reads the stored measurements is built and runs by hand (`pnpm api`); it
+is not deployed anywhere yet.
 
 | Part | What it does | State |
 | --- | --- | --- |
@@ -29,7 +30,8 @@ outside this repo. Nothing reads the stored measurements yet but the CSV export.
 | Collector | Takes the quotes and the reference of one 5 minute slot and stores them as a run | Built; runs every 5 minutes on Cloud Run, or once by hand |
 | Guard | The `fx_guard` Soroban contract, which makes a swap fail past a limit | Started: the oracle is fixed at deployment, an owner sets and removes one policy per direction, `floor` and `check` read the FX rate against it, and `guarded_swap` undoes a swap that paid under the floor; deployed on testnet by `pnpm deploy:testnet`, where `fairfx swap` and the rule matrix (`pnpm e2e:testnet`) run against it |
 | SDK, CLI | `fairfx quote`: what each venue would pay for one swap now, compared with the FX rate. `fairfx policy set`, `policy show`, `floor`, `check`: set an `fx_guard` policy and see what it allows. `fairfx swap`: swap through `guarded_swap` (Soroswap), or as an SDEX path payment with the floor as `destMin` | `quote`; the guard reads run against testnet by simulation; `policy set` and `swap` sign with `FAIRFX_SECRET_KEY` and send on testnet only; `swap` goes through Soroswap (Mode A) and SDEX (Mode B), not yet through Aquarius |
-| API, dashboard | How an app or a person reads the stored measurements | Not built |
+| API | Read-only REST over the stored runs: what each venue paid for a size, the largest size inside a limit, a history, a health check and the stored quotes as CSV, with a limit on requests per address | Built, not deployed; no reference page yet |
+| Dashboard | How a person reads the stored measurements | Not built |
 
 ## Try it with Docker only
 
@@ -70,8 +72,8 @@ pnpm install
 pnpm check
 ```
 
-`pnpm check` runs audit, lint, typecheck, the dependency rules and the tests. The tests of `packages/db`
-and `apps/collector` start a Postgres server in a container, so Docker has to be running.
+`pnpm check` runs audit, lint, typecheck, the dependency rules and the tests. The tests of `packages/db`,
+`apps/collector` and `apps/api` start a Postgres server in a container, so Docker has to be running.
 
 CI runs on git.anth.ing, which reads `.gitea/workflows` only. The `ci` workflow runs on every pull
 request and every push to `dev`: one job per repo check, one test job per package and the contract
@@ -99,6 +101,7 @@ pnpm db:migrate                                # apply the migrations to the dat
 pnpm build                                     # compile every package to dist/, needed before pnpm collect
 pnpm collect                                   # one collector run on mainnet, stored at DATABASE_URL
 pnpm --silent export:csv --pair USDC/EURC --from 2026-11-26 --to 2026-11-27 > quotes.csv   # stored quotes as CSV
+pnpm api                                       # the read-only API over the database at DATABASE_URL, on 127.0.0.1:8080
 pnpm fairfx quote --pair USDC/EURC --amount 10000   # what each venue pays now, against the FX rate
 pnpm fairfx check --owner G... --pair USDC/EURC --amount 100 --out 91.8 --network testnet   # would the guard accept it
 FAIRFX_SECRET_KEY=S... pnpm fairfx swap --owner G... --pair USDC/EURC --amount 100 --venue soroswap --network testnet   # swap through the guard
@@ -158,6 +161,59 @@ pnpm --silent export:csv --pair USDC/EURC --from 2026-11-26 --to 2026-11-27 > qu
   with the row count, or one `export_failed` line and exit code 1, goes to standard error. A failed
   export leaves an incomplete file.
 - It reads only, and pages through the runs one day at a time, so a long range does not fill memory.
+
+### The API
+
+```sh
+export DATABASE_URL=postgres://postgres:local@127.0.0.1:5433/fairfx   # a migrated database with runs in it
+pnpm build
+pnpm api
+curl 'http://127.0.0.1:8080/v1/rates?pair=USDC/EURC&direction=base_to_quote&amount=10000'
+```
+
+| Endpoint | Answers with |
+| --- | --- |
+| `GET /v1/pairs` | The pairs with their pinned tokens, the ladder and the directions |
+| `GET /v1/rates?pair=&direction=&amount=` | Per venue: what it paid for the amount, the rate, the shortfall and the status, with the reference price |
+| `GET /v1/safe-size?pair=&direction=&max_shortfall_bps=` | Per venue: the largest rung inside the limit, every smaller rung being inside it too |
+| `GET /v1/history?pair=&direction=&venue=&amount=&from=&to=` | What one venue paid for the amount, run after run, over at most 7 days |
+| `GET /v1/health` | When the latest run started, and how many quotes each venue answered `ok`, `no_route` or `error` |
+| `GET /v1/export.csv?pair=&from=&to=` | Every stored quote of the pair in the range as CSV, over at most 31 days |
+
+- It reads the database only: it calls no venue and sends no transaction. `/v1/rates`, `/v1/safe-size` and
+  `/v1/health` answer from the run with the latest slot and carry `run_time`, when that run started.
+- `stale` is `true` once that run started more than 15 minutes ago. `reference_state` says what the run
+  could tell about its reference price: only a `fresh` or `closed` run has a shortfall.
+- Amounts are decimal strings in whole units of their token. `amount` must be a rung of the ladder,
+  because only the rungs are quoted. A quote with no amount keeps its status and its cause, and is never
+  shown as zero.
+- `/v1/export.csv` answers with the file `pnpm export:csv` writes for the same pair and range, both
+  directions and every venue in it. A range with no run is the header line alone. The server reads 4
+  hours of runs at a time, so an export of 31 days, about 124 MB for one pair, is never in memory whole.
+  If the database fails after the first lines were sent, the connection is cut and the file is
+  incomplete: a client must treat a download that did not end cleanly as failed.
+- A request it cannot answer gets `{"error":{"code","message"}}`: 400 for a parameter that is missing,
+  unknown or wrong, or a URL it cannot decode, 404 for another path or method, 429 with `rate_limited`
+  for an address over its limit, 503 with `no_run` while no run is stored or with `busy` while too many
+  exports are under way, 500 otherwise. A 500 never says why; the cause is in the server's log.
+- One address gets `RATE_LIMIT_PER_MINUTE` requests a minute (default `120`) over every path but the
+  export, and `EXPORT_LIMIT_PER_HOUR` requests to the export an hour (default `10`). A request that is
+  refused counts too. A 429 carries `retry-after`, the seconds to wait. The counts are kept in the memory of the process: they start again when it restarts,
+  and two servers would each count on their own.
+- At most `EXPORTS_AT_ONCE` exports (default `5`) are under way at once, whoever asked for them, because
+  each holds a page of rows in memory. An export whose client stops reading is cut after one to two
+  minutes. When the server stops, it cuts every export under way.
+- A read the database does not answer in 15 seconds fails with a 500.
+- Behind a proxy or a load balancer, set `TRUSTED_PROXIES` to its addresses: IPs or CIDR ranges with
+  commas between, like `10.0.0.0/8`. The API then counts the client the proxy names in
+  `X-Forwarded-For`. Left unset, no header is believed and every client behind the proxy shares one
+  count. Never name an address a client can connect from: it could then give itself any address. A
+  value that is not an address stops the start with an `api_failed` line that repeats it.
+- `HOST` (default `127.0.0.1`) and `PORT` (default `8080`) say where it listens. `DATABASE_URL`,
+  `FAIRFX_NETWORK` and `FAIRFX_CONFIG_DIR` are read as the collector reads them.
+- [`packages/api-schema`](packages/api-schema) has the shape of every response, as types and as schemas
+  that check one.
+
 ### Quote a swap now
 
 ```sh
@@ -194,8 +250,10 @@ docker build --platform linux/amd64 --file deploy/collector/Dockerfile --tag fai
 docker run --rm -e DATABASE_URL=postgres://... fairfx-collector
 ```
 
-- The image holds the compiled collector and `config/`, and does one run per start, like `pnpm collect`.
-  It reads no `.env` file: the settings come from the container's environment.
+- The image holds every compiled package and `config/`, and does one collector run per start, like
+  `pnpm collect`. It reads no `.env` file: the settings come from the container's environment.
+- The API is in the same image and starts with another command: `node apps/api/dist/main.js`, with
+  `HOST=0.0.0.0` so that it is reached from outside the container.
 - Build it from the repo root. `.dockerignore` lets in only the files it names.
 - It does not apply migrations. Run `pnpm db:migrate` against the database first.
 
@@ -206,19 +264,21 @@ fair-fx/
 ├── compose.yaml             the collector and a Postgres server on this machine, with Docker only
 ├── config/                  networks, endpoints, contracts and pairs: code reads addresses from here
 ├── apps/
-│   └── collector/           the worker, private: one run per start, `pnpm collect`; the CSV export, `pnpm export:csv`
+│   ├── collector/           the worker, private: one run per start, `pnpm collect`; the CSV export, `pnpm export:csv`
+│   └── api/                 the read-only REST API over the stored runs, private: `pnpm api`
 ├── packages/
 │   ├── core/                shared types and the rate math, no I/O in the main entry
 │   │   ├── src/stellar/     entry that reads the network through the Stellar SDK: the reference and latest ledger readers
 │   │   └── src/node/        Node-only entry: the config loader
 │   ├── venues/              one quote adapter per venue: ok, no_route or error, with the cause
 │   │   └── src/             sdex/, soroswap/, aquarius/
+│   ├── api-schema/          what the API answers: the paths and the shape of each response, with its schema
 │   ├── sdk/                 venue quotes against the FX rate, fx_guard reads, policy and guarded swap
 │   ├── cli/                 the `fairfx` command, uses the SDK only: `quote`, `policy`, `floor`, `check`, `swap`
 │   └── db/                  all Postgres access, private and not published
 │       ├── migrations/      the schema, as SQL files
 │       ├── src/writes/      the write of one collector run
-│       └── src/reads/       the read of stored quotes for the CSV export
+│       └── src/reads/       the reads of stored runs: the export and its CSV columns, the latest run and a history
 ├── deploy/
 │   └── collector/           the Dockerfile of the collector image
 ├── contracts/               Soroban contracts, a Cargo workspace of their own
@@ -237,9 +297,9 @@ fair-fx/
 ```
 
 Packages may only import in the allowed direction: `venues` and `db` use `core`, and `core` uses
-neither. `sdk` uses `core` and `venues`, and `cli` uses `sdk` only. The collector may use `core`,
-`venues` and `db`, and no package may use the collector. The rules are in
-`.dependency-cruiser.ts` (`pnpm deps`).
+neither. `api-schema` uses `core`. `sdk` uses `core` and `venues`, and `cli` uses `sdk` only. The
+collector may use `core`, `venues` and `db`; the API may use `core`, `db` and `api-schema`; and no
+package may use either of them. The rules are in `.dependency-cruiser.ts` (`pnpm deps`).
 
 ## License
 

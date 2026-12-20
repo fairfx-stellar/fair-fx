@@ -8,7 +8,7 @@ export {
   type CollectorPorts,
   type RunReport,
 } from './collect/index.ts';
-export { ladderAmounts, quoteShortfall, type ReferenceSet, type TakenQuote } from './quotes/index.ts';
+export { quoteShortfall, type ReferenceSet, type TakenQuote } from './quotes/index.ts';
 export {
   finishRun,
   RunClockStatus,
@@ -30,7 +30,6 @@ export {
 } from './log/index.ts';
 export { parseCollectorEnv, type CollectorEnv } from './env/index.ts';
 export {
-  csvField,
   exportQuery,
   parseExportArgs,
   streamChunkWriter,

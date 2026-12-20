@@ -1,6 +1,5 @@
-import { Network } from '@fair-fx/core';
+import { blankAsUnset, Network } from '@fair-fx/core';
 import { z } from 'zod';
-import { blankAsUnset } from './blank-as-unset.ts';
 import { DEFAULT_CONFIG_DIR } from './env.constants.ts';
 import type { CollectorEnv } from './env.types.ts';
 

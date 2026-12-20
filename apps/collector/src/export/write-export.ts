@@ -1,14 +1,12 @@
-import type { ExportRow } from '@fair-fx/db/reads';
-import { csvLine } from './csv.ts';
-import { EXPORT_COLUMNS } from './export.constants.ts';
+import { EXPORT_CSV_HEADER, exportCsvLines, type ExportRow } from '@fair-fx/db/reads';
 import type { ChunkWriter } from './export.types.ts';
 
 /** Writes the header, then each page of `pages` as CSV, one write per page. Resolves to the number of rows. */
 export async function writeExport(pages: AsyncIterable<readonly ExportRow[]>, write: ChunkWriter): Promise<number> {
-  await write(csvLine(EXPORT_COLUMNS));
+  await write(EXPORT_CSV_HEADER);
   let rows = 0;
   for await (const page of pages) {
-    await write(page.map((row) => csvLine(EXPORT_COLUMNS.map((column) => row[column]))).join(''));
+    await write(exportCsvLines(page));
     rows += page.length;
   }
 

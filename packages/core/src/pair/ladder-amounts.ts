@@ -1,4 +1,5 @@
-import { swapAssets, type Direction, type Pair } from '@fair-fx/core';
+import type { Direction, Pair } from './pair.types.ts';
+import { swapAssets } from './swap-assets.ts';
 
 /**
  * The amounts to quote for `pair` in `direction`: every rung of `ladder`, which is in whole units, in

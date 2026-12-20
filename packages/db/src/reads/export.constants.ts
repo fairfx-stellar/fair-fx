@@ -1,3 +1,33 @@
+import { csvLine } from '@fair-fx/core';
+import type { ExportRow } from './export.types.ts';
+
+/** The columns of an export, in order. The header line names them as they are named here. */
+export const EXPORT_COLUMNS = [
+  'slot',
+  'started_at',
+  'ledger',
+  'reference_state',
+  'pair',
+  'direction',
+  'venue',
+  'amount_in',
+  'amount_out',
+  'status',
+  'cause',
+  'reason',
+  'shortfall_bps',
+  'quoted_at',
+  'reference_symbol',
+  'reference_status',
+  'reference_price',
+  'reference_decimals',
+  'reference_oracle_time',
+  'reference_expires_at',
+] as const satisfies readonly (keyof ExportRow)[];
+
+/** The first line of an export as CSV: the name of each column. */
+export const EXPORT_CSV_HEADER = csvLine(EXPORT_COLUMNS);
+
 /** How many runs one page of an export reads: one day of runs, about 17,000 rows for one pair. */
 export const EXPORT_PAGE_RUNS = 288;
 

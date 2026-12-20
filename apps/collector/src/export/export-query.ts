@@ -1,4 +1,4 @@
-import { baseReference, ConfigError, ReferenceSource, type Pair } from '@fair-fx/core';
+import { ConfigError, referenceFiat, ReferenceSource, type Pair } from '@fair-fx/core';
 import type { ExportQuery } from '@fair-fx/db/reads';
 import type { ExportArgs } from './export.types.ts';
 
@@ -13,17 +13,10 @@ export function exportQuery(pairs: readonly Pair[], args: ExportArgs): ExportQue
     throw new ConfigError(`export: pair ${args.pair} is not in pairs.json (${pairs.map((p) => p.id).join(', ')})`);
   }
 
-  const base = baseReference().fiat;
-  const priced = [...new Set([pair.base.fiat, pair.quote.fiat])].filter((fiat) => fiat !== base);
-  const [referenceSymbol] = priced;
-  if (priced.length !== 1 || referenceSymbol === undefined) {
-    throw new ConfigError(`export: pair ${pair.id} must have exactly one currency other than ${base}`);
-  }
-
   return {
     pair: pair.id,
     referenceSource: ReferenceSource.ReflectorFx,
-    referenceSymbol,
+    referenceSymbol: referenceFiat(pair),
     from: args.from,
     to: args.to,
   };

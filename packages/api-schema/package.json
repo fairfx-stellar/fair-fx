@@ -1,0 +1,28 @@
+{
+  "name": "@fair-fx/api-schema",
+  "version": "0.1.0",
+  "description": "What the FairFX API answers: the paths, the shape of each response and the schema that checks it. Runs anywhere.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "@fair-fx/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./testing": {
+      "@fair-fx/source": "./src/testing/index.ts"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.spec.json --noEmit",
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fair-fx/core": "workspace:*",
+    "zod": "catalog:"
+  }
+}
