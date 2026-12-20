@@ -193,13 +193,17 @@ curl 'http://127.0.0.1:8080/v1/rates?pair=USDC/EURC&direction=base_to_quote&amou
   If the database fails after the first lines were sent, the connection is cut and the file is
   incomplete: a client must treat a download that did not end cleanly as failed.
 - A request it cannot answer gets `{"error":{"code","message"}}`: 400 for a parameter that is missing,
-  unknown or wrong, 404 for another path, 429 with `rate_limited` for an address over its limit, 503
-  with `no_run` while no run is stored, 500 otherwise. A 500 never says why; the cause is in the
-  server's log.
+  unknown or wrong, or a URL it cannot decode, 404 for another path or method, 429 with `rate_limited`
+  for an address over its limit, 503 with `no_run` while no run is stored or with `busy` while too many
+  exports are under way, 500 otherwise. A 500 never says why; the cause is in the server's log.
 - One address gets `RATE_LIMIT_PER_MINUTE` requests a minute (default `120`) over every path but the
   export, and `EXPORT_LIMIT_PER_HOUR` requests to the export an hour (default `10`). A request that is
   refused counts too. A 429 carries `retry-after`, the seconds to wait. The counts are kept in the memory of the process: they start again when it restarts,
   and two servers would each count on their own.
+- At most `EXPORTS_AT_ONCE` exports (default `5`) are under way at once, whoever asked for them, because
+  each holds a page of rows in memory. An export whose client stops reading is cut after one to two
+  minutes. When the server stops, it cuts every export under way.
+- A read the database does not answer in 15 seconds fails with a 500.
 - Behind a proxy or a load balancer, set `TRUSTED_PROXIES` to its addresses: IPs or CIDR ranges with
   commas between, like `10.0.0.0/8`. The API then counts the client the proxy names in
   `X-Forwarded-For`. Left unset, no header is believed and every client behind the proxy shares one

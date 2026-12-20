@@ -14,3 +14,6 @@ export const LARGEST_PORT = 65_535;
 export const DEFAULT_REQUESTS_PER_MINUTE = 120;
 
 export const DEFAULT_EXPORTS_PER_HOUR = 10;
+
+/** As many as were measured to fit in a heap of 128 MB, each holding one page of `API_EXPORT_PAGE_RUNS`. */
+export const DEFAULT_EXPORTS_AT_ONCE = 5;

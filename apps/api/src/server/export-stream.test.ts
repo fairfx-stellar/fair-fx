@@ -1,6 +1,7 @@
+import type { Socket } from 'node:net';
 import { endlessPages, pagesFailingAfter, serverOver } from '@fair-fx/api/testing';
-import { ApiPath } from '@fair-fx/api-schema';
-import { EXPORT_CSV_HEADER } from '@fair-fx/db/reads';
+import { ApiPath, errorResponseSchema } from '@fair-fx/api-schema';
+import { EXPORT_CSV_HEADER, type ExportRow } from '@fair-fx/db/reads';
 import { buildExportRow } from '@fair-fx/db/testing';
 import type { FastifyInstance } from 'fastify';
 
@@ -40,5 +41,54 @@ describe('an export on its way to the client', () => {
 
     expect(new TextDecoder().decode(firstBytes?.value)).toContain(EXPORT_CSV_HEADER);
     await expect(closed.promise).resolves.toBe('closed');
+  });
+
+  it('is refused with 503 while as many as the limit are under way, and answered once one ends', async () => {
+    const exportPages = () => endlessPages([buildExportRow()], () => undefined);
+    server = await serverOver({ exportPages }, { exportsAtOnce: 1 });
+    const origin = await server.listen(LISTEN);
+    const leaving = new AbortController();
+
+    await fetch(`${origin}${EXPORT_URL}`, { signal: leaving.signal });
+    const refused = await fetch(`${origin}${EXPORT_URL}`);
+    const elsewhere = await fetch(`${origin}${ApiPath.Pairs}`);
+    leaving.abort();
+
+    expect([refused.status, elsewhere.status]).toEqual([503, 200]);
+    expect(errorResponseSchema.parse(await refused.json()).error.code).toBe('busy');
+    await vi.waitFor(async () => expect((await fetch(`${origin}${EXPORT_URL}`)).status).toBe(200));
+  });
+
+  it('leaves its place to the next when its first read fails', async () => {
+    const exportPages = vi.fn(() => pagesFailingAfter<ExportRow[]>(new Error('connection refused')));
+    server = await serverOver({ exportPages }, { exportsAtOnce: 1 });
+
+    const first = await server.inject(EXPORT_URL);
+    const second = await server.inject(EXPORT_URL);
+
+    expect([first.statusCode, second.statusCode]).toEqual([500, 500]);
+  });
+
+  it('has its connection watched for a minute without a byte moved', async () => {
+    const sockets: Socket[] = [];
+    server = await serverOver({ exportPages: () => endlessPages([buildExportRow()], () => undefined) });
+    server.server.on('connection', (socket) => sockets.push(socket));
+    const origin = await server.listen(LISTEN);
+
+    await fetch(`${origin}${EXPORT_URL}`);
+
+    expect(sockets.map((socket) => socket.timeout)).toEqual([60_000]);
+  });
+
+  it('is cut when the server stops, which does not wait for the client', async () => {
+    const closed = Promise.withResolvers<string>();
+    server = await serverOver({ exportPages: () => endlessPages([buildExportRow()], () => closed.resolve('closed')) });
+    const origin = await server.listen(LISTEN);
+    const response = await fetch(`${origin}${EXPORT_URL}`);
+
+    await server.close();
+
+    await expect(closed.promise).resolves.toBe('closed');
+    await expect(response.text()).rejects.toThrow();
   });
 });

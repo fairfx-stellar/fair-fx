@@ -15,6 +15,7 @@ describe('parseApiEnv', () => {
       PORT: '3000',
       RATE_LIMIT_PER_MINUTE: '600',
       EXPORT_LIMIT_PER_HOUR: '2',
+      EXPORTS_AT_ONCE: '3',
       TRUSTED_PROXIES: '10.0.0.0/8,loopback',
     });
 
@@ -24,7 +25,7 @@ describe('parseApiEnv', () => {
       configDir: '/srv/fairfx/config',
       host: '0.0.0.0',
       port: 3000,
-      limits: { requestsPerMinute: 600, exportsPerHour: 2 },
+      limits: { requestsPerMinute: 600, exportsPerHour: 2, exportsAtOnce: 3 },
       trustedProxies: '10.0.0.0/8,loopback',
     });
   });
@@ -39,7 +40,7 @@ describe('parseApiEnv', () => {
       configDir: REPO_CONFIG_DIR,
       host: '127.0.0.1',
       port: 8080,
-      limits: { requestsPerMinute: 120, exportsPerHour: 10 },
+      limits: { requestsPerMinute: 120, exportsPerHour: 10, exportsAtOnce: 5 },
       trustedProxies: null,
     });
   });
@@ -52,6 +53,7 @@ describe('parseApiEnv', () => {
     { what: 'the port is past the last one', env: { DATABASE_URL, PORT: '65536' }, named: 'PORT' },
     { what: 'the request limit is zero', env: { DATABASE_URL, RATE_LIMIT_PER_MINUTE: '0' }, named: 'RATE_LIMIT_PER_MINUTE' },
     { what: 'the export limit is not a whole number', env: { DATABASE_URL, EXPORT_LIMIT_PER_HOUR: '1.5' }, named: 'EXPORT_LIMIT_PER_HOUR' },
+    { what: 'no export may run', env: { DATABASE_URL, EXPORTS_AT_ONCE: '0' }, named: 'EXPORTS_AT_ONCE' },
   ])('refuses, naming the variable and not the password, when $what', ({ env, named }) => {
     const parse = () => parseApiEnv(env);
 

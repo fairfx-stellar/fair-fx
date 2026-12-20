@@ -3,6 +3,8 @@ import { ApiPath, errorResponseSchema } from '@fair-fx/api-schema';
 import { buildExportRow, pagesOf } from '@fair-fx/db/testing';
 
 const EXPORT = { pair: 'USDC/EURC', from: '2026-11-26', to: '2026-11-27' };
+const JSON_TYPE = { 'content-type': 'application/json' };
+const OVER_1_MB = JSON.stringify('a'.repeat(1_100_000));
 
 describe('the limit on requests from one address', () => {
   it('answers 429 once the address is over it, whatever the path, and says when to come back', async () => {
@@ -18,6 +20,22 @@ describe('the limit on requests from one address', () => {
       message: 'Too many requests from this address. Try again in 1 minute.',
     });
     expect(third.headers['retry-after']).toBe('60');
+  });
+
+  it.each([
+    { what: 'a URL it cannot decode', request: { method: 'GET', url: '/v1/%zz' }, status: 400 },
+    { what: 'a body that is not the JSON it says', request: { method: 'POST', url: ApiPath.Rates, headers: JSON_TYPE, payload: '{' }, status: 404 },
+    { what: 'a body over 1 MB', request: { method: 'POST', url: ApiPath.Rates, headers: JSON_TYPE, payload: OVER_1_MB }, status: 404 },
+  ] as const)('counts a request with $what', async ({ request, status }) => {
+    const server = await serverOver({}, { requestsPerMinute: 1 });
+
+    const first = await server.inject(request);
+    const again = await server.inject(request);
+    const elsewhere = await server.inject({ method: 'GET', url: ApiPath.Pairs });
+
+    expect([first.statusCode, again.statusCode, elsewhere.statusCode]).toEqual([status, 429, 429]);
+    expect(errorResponseSchema.parse(again.json()).error.code).toBe('rate_limited');
+    expect(again.headers['retry-after']).toBe('60');
   });
 
   it('counts each address on its own', async () => {

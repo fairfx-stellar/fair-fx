@@ -85,4 +85,11 @@ describe('a request the API refuses', () => {
     expect(response.statusCode).toBe(404);
     expect(errorResponseSchema.parse(response.json()).error.code).toBe('not_found');
   });
+
+  it('answers 400 for a URL it cannot decode', async () => {
+    const { status, body } = await getFrom({}, '/v1/%zz');
+
+    expect(status).toBe(400);
+    expect(errorResponseSchema.parse(body).error).toEqual({ code: 'bad_request', message: expect.stringContaining('/v1/%zz') });
+  });
 });

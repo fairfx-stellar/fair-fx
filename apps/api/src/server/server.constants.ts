@@ -14,5 +14,7 @@ export const NOT_FOUND_MESSAGE = 'No endpoint at this path. GET /v1/pairs lists 
 
 export const NO_RUN_MESSAGE = 'The collector has stored no run yet.';
 
+export const BUSY_MESSAGE = 'Too many exports are under way. Try again later.';
+
 /** Says nothing of the cause: an error from the database can name tables, hosts and users. */
 export const INTERNAL_MESSAGE = 'The API failed. The same request may work later.';

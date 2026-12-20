@@ -18,6 +18,8 @@ export enum ApiErrorCode {
   NoRun = 'no_run',
   /** Too many requests came from this address. The `retry-after` header says how many seconds to wait. */
   RateLimited = 'rate_limited',
+  /** As many exports as the API sends at once are under way. The same request may work once one ends. */
+  Busy = 'busy',
   /** The API failed. The same request may work later. */
   Internal = 'internal',
 }

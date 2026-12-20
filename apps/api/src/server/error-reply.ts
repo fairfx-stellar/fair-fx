@@ -1,8 +1,9 @@
 import { ApiErrorCode } from '@fair-fx/api-schema';
+import { ExportsBusyError } from '../export/index.ts';
 import { RateLimitError } from '../limit/index.ts';
 import { NoRunError, RequestError } from '../request/index.ts';
 import { isClientError } from './is-client-error.ts';
-import { HttpStatus, INTERNAL_MESSAGE, NO_RUN_MESSAGE } from './server.constants.ts';
+import { BUSY_MESSAGE, HttpStatus, INTERNAL_MESSAGE, NO_RUN_MESSAGE } from './server.constants.ts';
 import type { ErrorReply } from './server.types.ts';
 
 /**
@@ -20,6 +21,10 @@ export function errorReply(error: unknown): ErrorReply {
 
   if (error instanceof NoRunError) {
     return { status: HttpStatus.ServiceUnavailable, body: { error: { code: ApiErrorCode.NoRun, message: NO_RUN_MESSAGE } } };
+  }
+
+  if (error instanceof ExportsBusyError) {
+    return { status: HttpStatus.ServiceUnavailable, body: { error: { code: ApiErrorCode.Busy, message: BUSY_MESSAGE } } };
   }
 
   if (isClientError(error)) {
