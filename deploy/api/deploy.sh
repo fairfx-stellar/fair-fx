@@ -5,8 +5,9 @@
 #
 #   FAIRFX_GCP_PROJECT=my-project deploy/api/deploy.sh
 #
-# Before the first run: the collector's setup (deploy/collector/setup.sh) has made the project, the image
-# repository, the database, its owner login and the secret that holds the owner's DATABASE_URL.
+# Before the first run: the collector's cloud setup has made the project, the image repository, the
+# database, the login that owns its tables and the secret that holds that login's DATABASE_URL. Its
+# scripts are on the branch feat/cloud-scripts, not yet in dev.
 
 set -euo pipefail
 
