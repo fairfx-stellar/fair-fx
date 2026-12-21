@@ -1,0 +1,45 @@
+/*
+ * Tailwind for the dashboard's own markup, on the design catalog's tokens. Its reset (preflight) is left
+ * out, so the catalog's parts look as they came; they keep their own CSS.
+ */
+@layer theme, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+@theme inline {
+  --color-*: initial;
+  --color-page: var(--anth-page);
+  --color-card: var(--anth-card);
+  --color-ink: var(--anth-text);
+  --color-ink-2: var(--anth-text-2);
+  --color-line: var(--anth-border);
+  --color-focus: var(--anth-focus);
+  --color-good: var(--anth-success);
+  --color-warning: var(--anth-warning);
+  --color-bad: var(--anth-danger);
+  --color-white: #ffffff;
+  --color-data-1: var(--anth-data-1);
+  --color-data-2: var(--anth-data-2);
+  --color-data-3: var(--anth-data-3);
+  --color-data-4: var(--anth-data-4);
+  --color-data-5: var(--anth-data-5);
+
+  --spacing-1: var(--anth-space-1);
+  --spacing-2: var(--anth-space-2);
+  --spacing-3: var(--anth-space-3);
+  --spacing-4: var(--anth-space-4);
+  --spacing-5: var(--anth-space-5);
+  --spacing-6: var(--anth-space-6);
+
+  --text-caption: var(--anth-small-size);
+  --text-body: var(--anth-text-size);
+  --text-title: var(--anth-title-size);
+  --text-display: var(--anth-display-size);
+  --leading-body: var(--anth-line-body);
+  --font-weight-title: var(--anth-title-weight);
+  --font-weight-display: var(--anth-display-weight);
+  --font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --radius-s: var(--anth-radius-s);
+  --radius-m: var(--anth-radius-m);
+}

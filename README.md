@@ -32,7 +32,7 @@ over the same database, put there by `deploy/api/deploy.sh`.
 | Guard | The `fx_guard` Soroban contract, which makes a swap fail past a limit | Started: the oracle is fixed at deployment, an owner sets and removes one policy per direction, `floor` and `check` read the FX rate against it, and `guarded_swap` undoes a swap that paid under the floor; deployed on testnet by `pnpm deploy:testnet`, where `fairfx swap` and the rule matrix (`pnpm e2e:testnet`) run against it |
 | SDK, CLI | `fairfx quote`: what each venue would pay for one swap now, compared with the FX rate. `fairfx policy set`, `policy show`, `floor`, `check`: set an `fx_guard` policy and see what it allows. `fairfx swap`: swap through `guarded_swap` (Soroswap), or as an SDEX path payment with the floor as `destMin` | `quote`; the guard reads run against testnet by simulation; `policy set` and `swap` sign with `FAIRFX_SECRET_KEY` and send on testnet only; `swap` goes through Soroswap (Mode A) and SDEX (Mode B), not yet through Aquarius |
 | API | Read-only REST over the stored runs: what each venue paid for a size, the largest size inside a limit, a history, a health check and the stored quotes as CSV, with a limit on requests per address. It describes itself as a page and as an OpenAPI document | Built; live on Cloud Run |
-| Dashboard | How a person reads the stored measurements | Not built |
+| Dashboard | How a person reads the stored measurements: the overview, every venue at every size, a history with a chart, and what FairFX measures with the CSV | Built; runs on this machine, not deployed |
 
 ## Try it with Docker only
 
@@ -256,6 +256,37 @@ Quotes, not executed trades. Assumes 1 USDC = 1 USD and 1 EURC = 1 EUR.
 - A wrong call prints the usage on standard error and exits with 1. A venue that fails is one line
   with its cause; the others still print.
 
+### The dashboard
+
+```sh
+pnpm --filter "@fair-fx/dashboard..." build   # the packages it uses, then the dashboard
+pnpm --filter @fair-fx/dashboard start         # http://localhost:3000
+pnpm --filter @fair-fx/dashboard dev           # the same, rebuilt on each change
+```
+
+- A Next.js app over the public API: it reads no database. `FAIRFX_API_URL` points it at another API,
+  such as `pnpm api` on this machine.
+- Four pages. `/`: the FX rate, who pays the most and the least at three sizes, and the largest size
+  each venue took inside the limit. `/pair/usdc-eurc`: every venue at every size of the ladder.
+  `/pair/usdc-eurc/history`: each venue against the FX rate over 24 hours, 7 days or 30 days, with
+  how often it stayed inside the limit, and every point as a table. `/about`: the method, what a number
+  does not say, and links to the API's CSV.
+- The choices of a page (direction, limit, size, range) are kept in its address, so a link shows what
+  its sender saw.
+- The server asks the API, not the browser, and keeps each answer: a minute for the latest run, 5
+  minutes for a history. The API limits requests per address, and every visitor shares the server's.
+  The CSV links go from the browser to the API, so each visitor's downloads count against their own address.
+- Where the design catalog at design.anth.ing has a part for the job (the split layout, group, row,
+  table, segmented, select, badge, message), the page uses it. Everything else is styled with Tailwind,
+  whose theme in `src/app/app.css` is the catalog's tokens (`text-ink-2`, `gap-5`, `rounded-m`). Its
+  reset is left out, so the catalog's parts look as they came. No other CSS is written.
+- The parts under `src/anthing/` are copied as they are, with the catalog's `add.sh`; the lint rules for
+  the rest of the repo do not apply to them. For them the dashboard's `tsconfig.json` also turns off
+  `exactOptionalPropertyTypes` and `noUncheckedIndexedAccess`.
+- On a phone the catalog's table shows one fact and two details for each row, so a table with a column
+  per venue would leave a fourth venue out there. Three venues are quoted today.
+- Next is set not to write an `AGENTS.md` into the app (`agentRules`, `experimental.agentUpgrade`).
+
 ### The collector image
 
 ```sh
@@ -308,7 +339,11 @@ fair-fx/
 ├── config/                  networks, endpoints, contracts and pairs: code reads addresses from here
 ├── apps/
 │   ├── collector/           the worker, private: one run per start, `pnpm collect`; the CSV export, `pnpm export:csv`
-│   └── api/                 the read-only REST API over the stored runs, private: `pnpm api`
+│   ├── api/                 the read-only REST API over the stored runs, private: `pnpm api`
+│   └── dashboard/           the Next.js pages over the API, private
+│       ├── src/app/         one folder per page
+│       ├── src/anthing/     parts copied from the design catalog; the rest is styled with Tailwind
+│       └── src/display/     how a number is said: shortfall, verdict, time, venue
 ├── packages/
 │   ├── core/                shared types and the rate math, no I/O in the main entry
 │   │   ├── src/stellar/     entry that reads the network through the Stellar SDK: the reference and latest ledger readers
@@ -335,15 +370,15 @@ fair-fx/
 │   └── fixtures/            answers recorded from the real venues, replayed by the unit tests
 ├── .gitea/
 │   ├── scripts/             installs a pinned stellar-cli for CI
-│   └── workflows/           CI on git.anth.ing: repo checks, one test job per package, the contract checks, the collector image and a scan for secrets; the rule matrix on testnet; a nightly smoke run
+│   └── workflows/           CI on git.anth.ing: repo checks, one test job per package, the dashboard build, the contract checks, the collector image and a scan for secrets; the rule matrix on testnet; a nightly smoke run
 └── .github/
     └── workflows/           CI on GitHub Actions: the same workflows
 ```
 
 Packages may only import in the allowed direction: `venues` and `db` use `core`, and `core` uses
 neither. `api-schema` uses `core`. `sdk` uses `core` and `venues`, and `cli` uses `sdk` only. The
-collector may use `core`, `venues` and `db`; the API may use `core`, `db` and `api-schema`; and no
-package may use either of them. The rules are in `.dependency-cruiser.ts` (`pnpm deps`).
+collector may use `core`, `venues` and `db`; the API may use `core`, `db` and `api-schema`; the
+dashboard may use the main entry of `core` and `api-schema`; and no package may use any of them. The rules are in `.dependency-cruiser.ts` (`pnpm deps`).
 
 ## License
 

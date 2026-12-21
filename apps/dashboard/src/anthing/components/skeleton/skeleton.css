@@ -1,0 +1,14 @@
+.anth-skeleton { display: block; width: 100%; background: var(--anth-skeleton); animation: anth-pulse var(--anth-loop) ease-in-out infinite alternate; }
+/* As high as the line it stands for, with the grey in the middle of it. */
+.anth-skeleton[data-shape="text"] { height: 1em; margin-block: 0.2em; border-radius: var(--anth-radius-s); font-size: var(--anth-text-size); }
+.anth-skeleton[data-shape="title"] { height: 1em; margin-block: 0.15em; border-radius: var(--anth-radius-s); font-size: var(--anth-display-size); }
+.anth-skeleton[data-shape="picture"] { aspect-ratio: 4 / 3; border-radius: var(--anth-radius-m); }
+.anth-skeleton[data-shape="control"] { height: var(--anth-control-size); border-radius: var(--anth-radius-control); }
+@keyframes anth-pulse { to { opacity: 0.5; } }
+
+.anth-loading { height: 100%; }
+.anth-loading > div { height: 100%; }
+.anth-loading-shapes, .anth-loading-content { animation: anth-fade var(--anth-change) var(--anth-ease); }
+@media (prefers-reduced-motion: reduce) {
+  .anth-skeleton { animation: none; }
+}

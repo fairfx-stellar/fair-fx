@@ -1,0 +1,108 @@
+/* `--anth-table-top` keeps the head below a bar that stays on top of the same scroll. */
+/* It answers to the room it gets: under 560 wide each row stands as a list row, its facts under its name. */
+.anth-table { container: table / inline-size; position: relative; color: var(--anth-text); font-size: var(--anth-text-size); line-height: 1.4; }
+/* Rows stand space-1 apart, as in a list, so picked rows next to each other stay apart. The margin takes it off the ends. */
+.anth-table table { width: 100%; margin-block: calc(-1 * var(--anth-space-1)); border-collapse: separate; border-spacing: 0 var(--anth-space-1); table-layout: fixed; }
+.anth-table :is(th, td) { padding: var(--anth-space-2) var(--anth-space-3); text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.anth-table [data-end="true"] { text-align: right; font-variant-numeric: tabular-nums; }
+.anth-table th {
+  position: sticky; top: var(--anth-table-top, 0px); z-index: 2; height: var(--anth-control-size); padding-block: 0; background: var(--anth-solid);
+  color: var(--anth-text-2); font-size: var(--anth-small-size); font-weight: 500; box-shadow: inset 0 -1px var(--anth-border);
+}
+.anth-table .anth-table-pick { width: calc(var(--anth-control-size) + var(--anth-space-2)); padding: 0; overflow: visible; }
+.anth-table td:not([data-title="true"]) { color: var(--anth-text-2); }
+
+.anth-table th button {
+  display: inline-flex; align-items: center; gap: var(--anth-space-1); max-width: 100%; min-height: 28px; margin: 0 calc(-1 * var(--anth-space-2)); padding: 0 var(--anth-space-2);
+  border: 0; border-radius: min(var(--anth-radius-s), 14px); background: none; color: inherit; font: inherit; cursor: pointer; transition: color var(--anth-press), background-color var(--anth-press);
+}
+.anth-table [data-end="true"] button { flex-direction: row-reverse; }
+.anth-table th button svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity var(--anth-press), rotate var(--anth-change) var(--anth-ease); }
+.anth-table [data-down="true"] svg { rotate: 180deg; }
+.anth-table th[aria-sort] { color: var(--anth-text); }
+.anth-table th[aria-sort] button svg { opacity: 1; }
+@media (hover: hover) {
+  .anth-table th button:hover { color: var(--anth-text); }
+  .anth-table th:not([aria-sort]) button:hover svg { opacity: 0.5; }
+  .anth-table tbody tr:hover td { background: color-mix(in oklab, var(--anth-selected) 50%, transparent); }
+}
+.anth-table :is(th, .anth-table-title) button:focus-visible { outline: 2px solid transparent; background: var(--anth-focus); color: var(--anth-text); text-decoration-line: underline; text-decoration-thickness: var(--anth-focus-line); text-underline-offset: 4px; }
+
+/* The ends of a filled row are round; its picture sits space-2 inside it, which keeps the corners concentric. */
+.anth-table td { height: 52px; transition: background-color var(--anth-press); }
+.anth-table tbody td:first-child { border-radius: var(--anth-radius-m) 0 0 var(--anth-radius-m); }
+.anth-table tbody td:last-child { border-radius: 0 var(--anth-radius-m) var(--anth-radius-m) 0; }
+.anth-table [data-taps="true"] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.anth-table [data-picked="true"] td { background: var(--anth-selected); }
+.anth-table tbody tr:has(.anth-table-pick :focus-visible) td { background: var(--anth-focus); }
+.anth-table tbody tr:has(.anth-table-pick :focus-visible) .anth-table-title > span > :first-child { text-decoration-line: underline; text-decoration-thickness: var(--anth-focus-line); text-underline-offset: 4px; }
+.anth-table-title { display: flex; align-items: center; gap: var(--anth-space-3); min-width: 0; }
+.anth-table-title img { flex: none; width: 36px; height: 36px; border-radius: var(--anth-radius-s); object-fit: cover; background: var(--anth-skeleton); }
+.anth-table-title > span { display: grid; min-width: 0; }
+.anth-table-title > span > * { padding-block: var(--anth-space-1); margin-block: calc(-1 * var(--anth-space-1)); overflow: hidden; text-overflow: ellipsis; }
+.anth-table-title > span > :first-child { font-weight: 600; }
+.anth-table-title button { padding: 0; border: 0; border-radius: var(--anth-radius-s); background: none; color: inherit; font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.anth-table-title > span > .anth-table-problem { color: var(--anth-danger); font-size: var(--anth-small-size); white-space: normal; overflow-wrap: anywhere; text-wrap: pretty; animation: anth-rise var(--anth-change) var(--anth-ease); }
+
+/* The bar has its own place under the last row, so it never covers one for good. */
+.anth-table-bar { position: sticky; bottom: var(--anth-space-3); z-index: 3; margin-top: var(--anth-space-3); visibility: hidden; opacity: 0; translate: 0 16px; transition: translate var(--anth-change) var(--anth-ease), opacity var(--anth-change), visibility 0s var(--anth-change); }
+.anth-table-bar[data-open="true"] { visibility: visible; opacity: 1; translate: 0; transition-delay: 0s; }
+/* Buttons sit space-3 inside it, space-2 where it is narrow: its radius is theirs plus that. */
+.anth-table-bar > div {
+  display: flex; align-items: center; gap: var(--anth-space-3); --inset: var(--anth-space-3); min-height: calc(var(--anth-control-size) + 2 * var(--inset)); padding: var(--inset) var(--inset) var(--inset) var(--anth-space-5);
+  border-radius: calc(var(--anth-control-round) + var(--inset)); background: var(--anth-solid); box-shadow: 0 0 0 1px var(--anth-border), 0 8px 24px var(--anth-shadow);
+}
+/* The bar is there already, so its progress has nothing to wait for. */
+.anth-table-bar .anth-progress { animation-delay: 0s; }
+.anth-table-bar .anth-progress:not(:has(.anth-progress-action)) { padding-right: var(--anth-space-3); }
+.anth-table-count { font-weight: 600; text-wrap: balance; font-variant-numeric: tabular-nums; }
+.anth-table-bar > div > button { min-height: var(--anth-control-size); padding: 0 var(--anth-space-2); border: 0; border-radius: var(--anth-radius-control); background: none; color: var(--anth-text-2); font: inherit; font-weight: 500; cursor: pointer; transition: color var(--anth-press), background-color var(--anth-press); }
+@media (hover: hover) {
+  .anth-table-bar > div > button:hover { color: var(--anth-text); }
+}
+.anth-table-bar > div > button:focus-visible { outline: 2px solid transparent; background: var(--anth-focus); color: var(--anth-text); text-decoration-line: underline; text-decoration-thickness: var(--anth-focus-line); text-underline-offset: 4px; }
+.anth-table-actions { display: flex; gap: var(--anth-space-2); margin-left: auto; }
+
+@container table (max-width: 560px) {
+  .anth-table table, .anth-table :is(thead, tbody) { display: block; }
+  .anth-table table { margin-block: 0; }
+  .anth-table tbody { display: grid; gap: var(--anth-space-1); padding-top: var(--anth-space-1); }
+  .anth-table thead { position: sticky; top: var(--anth-table-top, 0px); z-index: 2; background: var(--anth-solid); box-shadow: inset 0 -1px var(--anth-border); }
+  .anth-table thead tr { display: flex; align-items: center; overflow-x: auto; scrollbar-width: none; }
+  .anth-table th { position: static; display: flex; align-items: center; flex: none; width: auto !important; height: var(--anth-control-size); padding: 0 var(--anth-space-2); background: none; box-shadow: none; }
+  .anth-table th:not(.anth-table-pick, [data-sorts="true"]) { display: none; }
+  .anth-table [data-end="true"] button { flex-direction: row; }
+  .anth-table tbody tr { display: grid; grid-template-columns: [pick] auto [name] auto [more] auto [rest] minmax(0, 1fr) [fact] auto [end]; align-items: center; column-gap: var(--anth-space-2); padding: var(--anth-space-2) var(--anth-space-3) var(--anth-space-2) 0; border-radius: var(--anth-radius-m); transition: background-color var(--anth-press); }
+  .anth-table[data-picks="false"] tbody tr { padding-left: var(--anth-space-3); }
+  .anth-table tbody td { height: auto; padding: 0; border-radius: 0 !important; }
+  .anth-table tbody tr:is([data-picked], :hover, :has(:focus-visible)) td { background: none; }
+  .anth-table tbody tr[data-picked="true"] { background: var(--anth-selected); }
+  .anth-table tbody tr:has(.anth-table-pick :focus-visible) { background: var(--anth-focus); }
+  .anth-table td.anth-table-pick { grid-area: 1 / pick / 2 / name; width: auto; }
+  .anth-table tr:has([data-narrow="detail"]) .anth-table-pick { grid-row-end: span 2; }
+  .anth-table td[data-title="true"] { grid-area: 1 / name / 2 / fact; min-width: 0; overflow: visible; }
+  /* The picture stands beside both lines: it reaches into the second one without making the first taller. */
+  .anth-table tr:has([data-narrow="detail"]) .anth-table-title { align-items: flex-start; }
+  .anth-table tr:has([data-narrow="detail"]) .anth-table-title img { margin: 2px 0 calc(36px / -2); }
+  .anth-table tr:has([data-narrow="detail"]) td[data-narrow="fact"] { align-self: start; }
+  .anth-table td[data-narrow="fact"] { grid-area: 1 / fact / 2 / end; color: var(--anth-text); }
+  .anth-table td[data-narrow="detail"], .anth-table-problem { font-size: var(--anth-small-size); }
+  /* One detail has the whole second line. The first of two leaves the rest to the next. */
+  .anth-table td[data-narrow="detail"] { grid-area: 2 / name / 3 / end; text-align: left; }
+  .anth-table td[data-narrow="detail"]:has(~ [data-narrow="detail"]) { grid-column-end: more; }
+  .anth-table [data-narrow="detail"] ~ td[data-narrow="detail"] { grid-column-start: more; }
+  .anth-table td[data-narrow="away"] { display: none; }
+  /* A picture keeps to the first line's side, so the facts start under the name. */
+  .anth-table[data-picture="true"] td[data-narrow="detail"]:nth-child(3) { padding-left: calc(36px + var(--anth-space-3)); }
+  .anth-table-bar > div { --inset: var(--anth-space-2); gap: var(--anth-space-2); padding-left: var(--anth-space-3); }
+  .anth-table-bar > div > button { padding-inline: var(--anth-space-1); }
+  .anth-table-bar { bottom: max(var(--anth-space-3), env(safe-area-inset-bottom)); }
+}
+
+/* Too narrow for the count and a button side by side: the actions take a line of their own. */
+@container table (max-width: 280px) {
+  .anth-table-bar > div { flex-wrap: wrap; padding-left: var(--inset); }
+  .anth-table-count { margin-left: var(--anth-space-1); }
+  .anth-table-actions { flex: 1 0 100%; }
+  .anth-table-actions > * { flex: 1; }
+}

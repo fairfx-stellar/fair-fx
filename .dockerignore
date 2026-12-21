@@ -10,6 +10,9 @@
 !packages
 !apps
 
+# The image builds every package but the dashboard, which is not served from it.
+apps/dashboard
+
 **/node_modules
 **/dist
 **/coverage

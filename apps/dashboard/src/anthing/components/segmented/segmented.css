@@ -1,0 +1,30 @@
+/* The mark sits 3 inside the track: its radius is the track's minus 3, so the corners stay concentric. */
+.anth-segmented {
+  --inset: 3px;
+  position: relative; display: inline-flex; width: max-content; max-width: 100%; padding: var(--inset);
+  border-radius: var(--anth-radius-control); background: var(--anth-surface-2); color: var(--anth-text-2);
+  font-family: var(--anth-font, inherit); font-size: var(--anth-text-size); font-weight: 500; line-height: 1.2;
+}
+.anth-segmented[data-wide="true"] { display: flex; width: auto; }
+.anth-segmented[data-wide="true"] label { flex: 1 1 0; }
+.anth-segmented label {
+  position: relative; flex: 0 1 auto; display: inline-flex; align-items: center; justify-content: center; min-width: 0;
+  min-height: calc(var(--anth-control-size) - 2 * var(--inset)); padding: 0 var(--anth-space-3);
+  border-radius: max(0px, var(--anth-radius-control) - var(--inset)); white-space: nowrap;
+  cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  transition: color var(--anth-press), transform var(--anth-press) var(--anth-ease);
+}
+/* The padding leaves room for the line of the focus, which a cut text would hide. */
+.anth-segmented-label { min-width: 0; padding-block: var(--anth-space-1); overflow: hidden; text-overflow: ellipsis; }
+.anth-segmented label:has(:checked) { color: var(--anth-text); }
+@media (hover: hover) {
+  .anth-segmented label:hover { color: var(--anth-text); }
+}
+.anth-segmented label:active { transform: scale(0.97); }
+.anth-segmented label:has(:focus-visible) { outline: 2px solid transparent; text-decoration-line: underline; text-decoration-thickness: var(--anth-focus-line); text-underline-offset: 4px; }
+.anth-segmented-mark {
+  position: absolute; inset: var(--inset) auto var(--inset) 0;
+  border-radius: max(0px, var(--anth-radius-control) - var(--inset)); background: var(--anth-raised);
+  box-shadow: 0 1px 3px var(--anth-shadow);
+}
+.anth-segmented[data-ready="true"] .anth-segmented-mark { transition: translate var(--anth-screen) var(--anth-spring), width var(--anth-screen) var(--anth-spring); }
