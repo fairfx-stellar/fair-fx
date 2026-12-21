@@ -23,22 +23,20 @@ export function HistorySummary({ summaries, limitBps }: { summaries: readonly Ve
   const shortfall = (bps: number | null) => (bps === null ? 'None' : shortShortfall(bps));
 
   return (
-    <div className="matrix">
-      <FactsTable
-        label="How each venue did over the range"
-        nameColumn="Venue"
-        columns={[
-          { id: 'within', name: `Within ${percentOf(limitBps)}`, narrow: 'fact', lead: 'Within' },
-          { id: 'median', name: 'Typical', narrow: 'detail', lead: 'Typical' },
-          { id: 'worst', name: 'Worst', narrow: 'detail', lead: 'Worst' },
-          { id: 'unquoted', name: 'No quote', narrow: 'detail', lead: 'No quote' },
-        ]}
-        rows={summaries.map((summary) => ({
-          id: summary.venue,
-          name: venueName(summary.venue),
-          cells: [withinWords(summary), shortfall(summary.median), shortfall(summary.worst), runsWords(summary.unquoted)],
-        }))}
-      />
-    </div>
+    <FactsTable
+      label="How each venue did over the range"
+      nameColumn="Venue"
+      columns={[
+        { id: 'within', name: `Within ${percentOf(limitBps)}`, narrow: 'fact', lead: 'Within' },
+        { id: 'median', name: 'Typical', narrow: 'detail', lead: 'Typical' },
+        { id: 'worst', name: 'Worst', narrow: 'detail', lead: 'Worst' },
+        { id: 'unquoted', name: 'No quote', narrow: 'away', lead: 'No quote' },
+      ]}
+      rows={summaries.map((summary) => ({
+        id: summary.venue,
+        name: venueName(summary.venue),
+        cells: [withinWords(summary), shortfall(summary.median), shortfall(summary.worst), runsWords(summary.unquoted)],
+      }))}
+    />
   );
 }

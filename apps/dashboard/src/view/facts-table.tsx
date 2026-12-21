@@ -2,13 +2,14 @@
 
 import type { ReactNode } from 'react';
 import { Table } from '../anthing/components/table/table';
+import type { Narrow } from './narrow.ts';
 
 /** A column after the first, which names the row. */
 export interface FactColumn {
   readonly id: string;
   readonly name: string;
-  /** Where it goes on a phone: at the end of the first line, or under the name. */
-  readonly narrow: 'fact' | 'detail';
+  /** Where it goes on a phone: at the end of the first line, under the name, or left out. */
+  readonly narrow: Narrow;
   /** What a cell says of its column on a phone, where the table has no head. */
   readonly lead: string;
 }
@@ -40,7 +41,7 @@ export function FactsTable({ label, nameColumn, columns, rows }: { label: string
           narrow: column.narrow,
           cell: (row: FactRow) => (
             <>
-              <span className="narrow-lead">{column.lead}</span>
+              <span className="me-2 hidden text-ink-2 @max-[560px]/table:inline">{column.lead}</span>
               {row.cells[at]}
             </>
           ),

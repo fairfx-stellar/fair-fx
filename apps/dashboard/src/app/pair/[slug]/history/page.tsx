@@ -10,6 +10,7 @@ import { HistorySummary } from '../../../../view/history-summary.tsx';
 import { HistoryTable } from '../../../../view/history-table.tsx';
 import { LoadFailed } from '../../../../view/load-failed.tsx';
 import { PageHead } from '../../../../view/page-head.tsx';
+import { Page } from '../../../../view/page.tsx';
 import { readPairOf } from '../../../../view/pair-of.ts';
 import { directionParam, limitParam, rangeParam, sizeParam } from '../../../../view/params.ts';
 import type { PageQuery } from '../../../../view/view.types.ts';
@@ -51,7 +52,7 @@ export default async function HistoryPage({ params, searchParams }: { params: Pr
   const amount = `${formatAmount(size)} ${input}`;
 
   return (
-    <div className="page">
+    <Page>
       <PageHead title={`${pair.pair} over time`}>
         <Choice label="Range" param="range" options={rangeOptions()} value={range} />
         <Choice label="Size" param="size" options={sizeOptions(ladder, input)} value={size} menu />
@@ -65,6 +66,6 @@ export default async function HistoryPage({ params, searchParams }: { params: Pr
         <HistorySummary summaries={histories.map(({ venue, points }) => summarize(venue, points, limit))} limitBps={limit} />
       </Group>
       <HistoryTable chart={chart} />
-    </div>
+    </Page>
   );
 }

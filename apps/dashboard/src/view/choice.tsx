@@ -26,8 +26,11 @@ export function Choice({ label, param, options, value, menu = false }: ChoicePro
     router.replace(`${path}?${next}`, { scroll: false });
   };
 
+  // The menu is a row of the catalog, its name beside its value: it gets the room of one among the choices.
   return menu ? (
-    <Select label={label} options={[...options]} value={value} onChange={choose} />
+    <div className="w-56">
+      <Select label={label} options={[...options]} value={value} onChange={choose} />
+    </div>
   ) : (
     <Segmented label={label} options={[...options]} value={value} onChange={choose} />
   );

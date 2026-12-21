@@ -23,8 +23,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   ];
 
   return (
-    <html lang="en" data-look="plain">
-      <body>
+    <html lang="en" data-look="plain" className="h-full">
+      <body className="m-0 h-full bg-page font-sans text-body leading-body text-ink">
         <Shell pages={pages} more={[{ title: 'About', href: '/about' }]}>
           {children}
         </Shell>

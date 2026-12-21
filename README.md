@@ -276,9 +276,15 @@ pnpm --filter @fair-fx/dashboard dev           # the same, rebuilt on each chang
 - The server asks the API, not the browser, and keeps each answer: a minute for the latest run, 5
   minutes for a history. The API limits requests per address, and every visitor shares the server's.
   The CSV links go from the browser to the API, so each visitor's downloads count against their own address.
-- The parts under `src/anthing/` are copied as they are from the design catalog at design.anth.ing; the
-  lint rules for the rest of the repo do not apply to them. For them the dashboard's `tsconfig.json`
-  also turns off `exactOptionalPropertyTypes` and `noUncheckedIndexedAccess`.
+- Where the design catalog at design.anth.ing has a part for the job (the split layout, group, row,
+  table, segmented, select, badge, message), the page uses it. Everything else is styled with Tailwind,
+  whose theme in `src/app/app.css` is the catalog's tokens (`text-ink-2`, `gap-5`, `rounded-m`). Its
+  reset is left out, so the catalog's parts look as they came. No other CSS is written.
+- The parts under `src/anthing/` are copied as they are, with the catalog's `add.sh`; the lint rules for
+  the rest of the repo do not apply to them. For them the dashboard's `tsconfig.json` also turns off
+  `exactOptionalPropertyTypes` and `noUncheckedIndexedAccess`.
+- On a phone the catalog's table shows one fact and two details for each row, so a table with a column
+  per venue would leave a fourth venue out there. Three venues are quoted today.
 - Next is set not to write an `AGENTS.md` into the app (`agentRules`, `experimental.agentUpgrade`).
 
 ### The collector image
@@ -336,7 +342,7 @@ fair-fx/
 │   ├── api/                 the read-only REST API over the stored runs, private: `pnpm api`
 │   └── dashboard/           the Next.js pages over the API, private
 │       ├── src/app/         one folder per page
-│       ├── src/anthing/     parts copied from the design catalog
+│       ├── src/anthing/     parts copied from the design catalog; the rest is styled with Tailwind
 │       └── src/display/     how a number is said: shortfall, verdict, time, venue
 ├── packages/
 │   ├── core/                shared types and the rate math, no I/O in the main entry

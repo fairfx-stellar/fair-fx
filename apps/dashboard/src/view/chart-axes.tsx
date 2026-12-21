@@ -19,6 +19,9 @@ interface AxesProps {
   readonly y: (bps: number) => number;
 }
 
+/** The words of both axes: small, grey, the numbers in columns. */
+const AXIS_TEXT = 'fill-ink-2 text-[11px] tabular-nums';
+
 /** A value on the axis, signed as the reader reads it: "+0.5%", "0%", "−1%". */
 export function tickWords(bps: number): string {
   if (bps === 0) {
@@ -33,22 +36,22 @@ export function ChartAxes({ plot, valueTicks, timeTicks, hours, limitBps, x, y }
   const limitY = y(-limitBps);
 
   return (
-    <g className="chart-axes">
+    <g>
       {valueTicks.map((tick) => (
         <g key={tick}>
-          <line x1={plot.left} x2={plot.right} y1={y(tick)} y2={y(tick)} data-zero={tick === 0} />
-          <text x={plot.left - 8} y={y(tick)} dy="0.32em" textAnchor="end">
+          <line className="stroke-line" x1={plot.left} x2={plot.right} y1={y(tick)} y2={y(tick)} strokeWidth={1} shapeRendering="crispEdges" />
+          <text className={AXIS_TEXT} x={plot.left - 8} y={y(tick)} dy="0.32em" textAnchor="end">
             {tickWords(tick)}
           </text>
         </g>
       ))}
       {timeTicks.map((tick) => (
-        <text key={tick} x={x(tick)} y={plot.bottom + 20} textAnchor="middle">
+        <text key={tick} className={AXIS_TEXT} x={x(tick)} y={plot.bottom + 20} textAnchor="middle">
           {hours ? hourOf(tick) : dayOf(tick)}
         </text>
       ))}
-      <line className="chart-limit" x1={plot.left} x2={plot.right} y1={limitY} y2={limitY} />
-      <text className="chart-limit-name" x={plot.right} y={limitY - 6} textAnchor="end">
+      <line className="stroke-ink-2" x1={plot.left} x2={plot.right} y1={limitY} y2={limitY} strokeWidth={1.5} strokeDasharray="6 4" />
+      <text className={AXIS_TEXT} x={plot.right} y={limitY - 6} textAnchor="end">
         {percentOf(limitBps)} limit
       </text>
     </g>

@@ -5,7 +5,7 @@ import { HistoryRange } from '../api/index.ts';
 import { venueName, venueTone } from '../display/index.ts';
 import { linePath, nearestIndex, scaleOf, TICK_MS, timeTicks, VALUE_TICKS, valueDomain, valueTicks, type HistoryChart as Chart } from '../history/index.ts';
 import { ChartAxes, type Plot } from './chart-axes.tsx';
-import { ChartCrosshair, ChartReadout } from './chart-readout.tsx';
+import { ChartCrosshair, ChartReadout, LineKey } from './chart-readout.tsx';
 
 /** The width drawn before the chart is measured, and the widths below which it is shorter and the axis tighter. */
 const FIRST_WIDTH = 720;
@@ -66,20 +66,30 @@ export function HistoryChart({ chart, limitBps, range, label }: HistoryChartProp
   };
 
   return (
-    <div className="chart">
-      <ul className="chart-legend">
+    <div className="grid gap-3">
+      <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-2 p-0 text-caption text-ink">
         {chart.lines.map((line) => (
-          <li key={line.venue}>
-            <span className="chart-key" style={{ background: `var(--anth-data-${venueTone(line.venue)})` }} />
+          <li key={line.venue} className="inline-flex items-center gap-2">
+            <LineKey venue={line.venue} />
             {venueName(line.venue)}
           </li>
         ))}
       </ul>
-      <div className="chart-frame" ref={box}>
-        <svg width={width} height={height} role="img" aria-label={label} tabIndex={0} onPointerMove={point} onPointerLeave={() => setAt(null)} onKeyDown={key} onBlur={() => setAt(null)}>
+      <div className="relative min-w-0" ref={box}>
+        <svg
+          className="block touch-pan-y overflow-visible rounded-s focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+          width={width} height={height} role="img" aria-label={label} tabIndex={0} onPointerMove={point} onPointerLeave={() => setAt(null)} onKeyDown={key} onBlur={() => setAt(null)}>
           <ChartAxes plot={plot} valueTicks={ticks} timeTicks={timeTicks(first, last, step)} hours={range === HistoryRange.Day} limitBps={limitBps} x={x} y={y} />
           {chart.lines.map((line) => (
-            <path key={line.venue} className="chart-line" d={linePath(line.values, xAt, y)} style={{ stroke: `var(--anth-data-${venueTone(line.venue)})` }} />
+            <path
+              key={line.venue}
+              d={linePath(line.values, xAt, y)}
+              fill="none"
+              strokeWidth={2}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              style={{ stroke: `var(--anth-data-${venueTone(line.venue)})` }}
+            />
           ))}
           {at === null ? null : <ChartCrosshair plot={plot} lines={chart.lines} at={at} px={xAt(at)} y={y} />}
         </svg>

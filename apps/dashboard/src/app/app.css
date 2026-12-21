@@ -1,83 +1,45 @@
-/* The dashboard's own layout, on the design catalog's tokens. The catalog's files stay as they came. */
-html, body { height: 100%; margin: 0; }
-body { background: var(--anth-page); color: var(--anth-text); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: var(--anth-text-size); line-height: var(--anth-line-body); }
+/*
+ * Tailwind for the dashboard's own markup, on the design catalog's tokens. Its reset (preflight) is left
+ * out, so the catalog's parts look as they came; they keep their own CSS.
+ */
+@layer theme, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
 
-.shell-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--anth-space-5); }
-.shell-name { margin: 0 0 calc(var(--anth-space-3) * -1); padding: 0 var(--anth-space-3); font-size: var(--anth-title-size); font-weight: var(--anth-title-weight); line-height: 1.6; }
-.shell-note { width: 100%; max-width: 1240px; margin-inline: auto; padding: 0 var(--anth-space-6) var(--anth-space-6); box-sizing: border-box; color: var(--anth-text-2); font-size: var(--anth-small-size); line-height: 1.5; text-wrap: pretty; }
+@theme inline {
+  --color-*: initial;
+  --color-page: var(--anth-page);
+  --color-card: var(--anth-card);
+  --color-ink: var(--anth-text);
+  --color-ink-2: var(--anth-text-2);
+  --color-line: var(--anth-border);
+  --color-focus: var(--anth-focus);
+  --color-good: var(--anth-success);
+  --color-warning: var(--anth-warning);
+  --color-bad: var(--anth-danger);
+  --color-white: #ffffff;
+  --color-data-1: var(--anth-data-1);
+  --color-data-2: var(--anth-data-2);
+  --color-data-3: var(--anth-data-3);
+  --color-data-4: var(--anth-data-4);
+  --color-data-5: var(--anth-data-5);
 
-/* The number leads, so the name of the page is only a title. */
-.page { container: page / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--anth-space-5); width: 100%; max-width: 1240px; margin-inline: auto; padding: var(--anth-space-5) var(--anth-space-6) var(--anth-space-5); box-sizing: border-box; }
-.page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--anth-space-4); }
-.page-head h1 { margin: 0; font-size: var(--anth-title-size); font-weight: var(--anth-title-weight); line-height: 1.4; }
-.page-when { margin: 0; color: var(--anth-text-2); font-size: var(--anth-small-size); line-height: 1.5; }
-.page-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--anth-space-3); }
-.page-notice { margin: 0; padding: var(--anth-space-3) var(--anth-space-4); border-radius: var(--anth-radius-m); background: color-mix(in srgb, var(--anth-warning) 12%, var(--anth-card)); line-height: 1.5; text-wrap: pretty; }
-.page-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--anth-space-5); align-items: start; }
-.page-cards > .page-wide { grid-column: 1 / -1; }
-.page-text { max-width: 68ch; margin: 0; line-height: 1.6; text-wrap: pretty; }
-.page-text + .page-text { margin-top: var(--anth-space-3); }
+  --spacing-1: var(--anth-space-1);
+  --spacing-2: var(--anth-space-2);
+  --spacing-3: var(--anth-space-3);
+  --spacing-4: var(--anth-space-4);
+  --spacing-5: var(--anth-space-5);
+  --spacing-6: var(--anth-space-6);
 
-.figure { margin: 0; font-size: min(var(--anth-display-size), 8.5cqi); text-wrap: balance; font-weight: var(--anth-display-weight); line-height: 1.2; font-variant-numeric: tabular-nums; }
-.figure-note { margin: var(--anth-space-2) 0 0; color: var(--anth-text-2); line-height: 1.5; text-wrap: pretty; }
+  --text-caption: var(--anth-small-size);
+  --text-body: var(--anth-text-size);
+  --text-title: var(--anth-title-size);
+  --text-display: var(--anth-display-size);
+  --leading-body: var(--anth-line-body);
+  --font-weight-title: var(--anth-title-weight);
+  --font-weight-display: var(--anth-display-weight);
+  --font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-.judged { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.judged[data-tone="good"] { color: var(--anth-success); }
-.judged[data-tone="bad"] { color: var(--anth-danger); font-weight: 600; }
-.judged[data-tone="warning"] { color: var(--anth-warning); }
-.judged[data-tone="quiet"] { color: var(--anth-text-2); }
-.sentences { display: grid; gap: var(--anth-space-4); margin: 0; padding: 0; list-style: none; }
-.sentences li { display: flex; align-items: flex-start; gap: var(--anth-space-3); line-height: 1.5; text-wrap: pretty; }
-.sentences li[data-tone="bad"] { color: var(--anth-danger); }
-.sentences-mark { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: var(--anth-radius-s); }
-.venue-judged { display: inline-flex; flex-wrap: wrap; gap: 0 var(--anth-space-2); }
-.venue-mark { color: #FFF; font-weight: 700; line-height: 1; }
-
-@container split (max-width: 960px) {
-  .page, .shell-note { padding-inline: var(--anth-space-5); }
+  --radius-s: var(--anth-radius-s);
+  --radius-m: var(--anth-radius-m);
 }
-@container page (max-width: 800px) {
-  .page-cards { grid-template-columns: minmax(0, 1fr); }
-}
-@container split (max-width: 640px) {
-  .page { padding: var(--anth-space-2) var(--anth-space-4) var(--anth-space-5); }
-  .shell-note { padding-inline: var(--anth-space-4); }
-}
-.narrow-lead { display: none; }
-@container table (max-width: 560px) {
-  .narrow-lead { display: inline; margin-inline-end: var(--anth-space-2); color: var(--anth-text-2); }
-  /* A size is read whole: the venue beside it wraps instead. */
-  .anth-table td[data-narrow="fact"]:has(.venue-judged) { max-width: 55cqi; white-space: normal; }
-  .anth-table td[data-narrow="fact"] .venue-judged { justify-content: flex-end; }
-  /* Every venue at a size: one line each under the size, however many venues there are. */
-  .matrix .anth-table tbody tr td[data-narrow="detail"] { grid-row: auto; grid-column: name / end; font-size: var(--anth-text-size); }
-}
-
-.chart { display: grid; gap: var(--anth-space-3); }
-.chart-legend { display: flex; flex-wrap: wrap; gap: var(--anth-space-2) var(--anth-space-4); margin: 0; padding: 0; list-style: none; color: var(--anth-text); font-size: var(--anth-small-size); }
-.chart-legend li { display: inline-flex; align-items: center; gap: var(--anth-space-2); }
-.chart-key { display: inline-block; width: 14px; height: 2px; border-radius: 1px; vertical-align: middle; }
-.chart-frame { position: relative; min-width: 0; }
-.chart-frame svg { display: block; overflow: visible; touch-action: pan-y; }
-.chart-frame svg:focus-visible { outline: 2px solid var(--anth-focus); outline-offset: 4px; border-radius: var(--anth-radius-s); }
-.chart-axes line { stroke: var(--anth-border); stroke-width: 1; shape-rendering: crispEdges; }
-.chart-axes text { fill: var(--anth-text-2); font-size: 11px; font-variant-numeric: tabular-nums; }
-.chart-axes .chart-limit { stroke: var(--anth-text-2); stroke-width: 1.5; stroke-dasharray: 6 4; shape-rendering: auto; }
-.chart-axes .chart-limit-name { fill: var(--anth-text-2); font-size: 11px; }
-.chart-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.chart-crosshair line { stroke: var(--anth-text-2); stroke-width: 1; }
-.chart-crosshair circle { stroke: var(--anth-card); stroke-width: 2; }
-.chart-readout { position: absolute; top: 0; display: grid; gap: var(--anth-space-1); min-width: 150px; padding: var(--anth-space-2) var(--anth-space-3); border-radius: var(--anth-radius-m); background: var(--anth-card); box-shadow: 0 0 0 1px var(--anth-border), 0 4px 16px #0000001F; font-size: var(--anth-small-size); pointer-events: none; }
-.chart-readout p { margin: 0; display: flex; align-items: center; gap: var(--anth-space-2); white-space: nowrap; }
-.chart-readout p:first-child { color: var(--anth-text-2); }
-.chart-readout p span:last-child { color: var(--anth-text-2); }
-.chart-table > summary { cursor: pointer; color: var(--anth-text-2); font-size: var(--anth-small-size); }
-.chart-table[open] > summary { margin-bottom: var(--anth-space-3); }
-/* A menu among the page's choices reads like them: no row padding, its name only for a screen reader. */
-.page-controls .anth-select { padding: 0; }
-.page-controls .anth-select-box { max-width: none; }
-.page-controls .anth-select label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.page-narrow { max-width: 820px; }
-.page-list { display: grid; gap: var(--anth-space-2); max-width: 68ch; margin: 0; padding-left: var(--anth-space-5); line-height: 1.6; text-wrap: pretty; }
-.page-list + .page-text { margin-top: var(--anth-space-3); }
-.page-text a, .page-list a { color: var(--anth-text); text-decoration-thickness: 1px; text-underline-offset: 3px; }

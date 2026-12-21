@@ -11,6 +11,11 @@ interface ReadoutProps {
   readonly y: (bps: number) => number;
 }
 
+/** A short stroke in the venue's colour, as its line is drawn: the key of the legend and of the readout. */
+export function LineKey({ venue }: { venue: string }) {
+  return <span className="inline-block h-0.5 w-3.5 rounded-[1px] align-middle" style={{ background: `var(--anth-data-${venueTone(venue)})` }} />;
+}
+
 /** A value against the FX rate, in the words of the tables: "0.32% more", or why there is none. */
 export function readoutWords(value: number | null): string {
   return value === null ? 'No quote' : shortShortfall(-Math.round(value));
@@ -19,13 +24,13 @@ export function readoutWords(value: number | null): string {
 /** The crosshair at one time, a dot on each line there, and every venue's value, best first. */
 export function ChartCrosshair({ plot, lines, at, px, y }: Omit<ReadoutProps, 'time'>) {
   return (
-    <g className="chart-crosshair" aria-hidden="true">
-      <line x1={px} x2={px} y1={plot.top} y2={plot.bottom} />
+    <g aria-hidden="true">
+      <line className="stroke-ink-2" x1={px} x2={px} y1={plot.top} y2={plot.bottom} strokeWidth={1} />
       {lines.map((line) => {
         const value = line.values[at];
 
         return value === null || value === undefined ? null : (
-          <circle key={line.venue} cx={px} cy={y(value)} r={4} style={{ fill: `var(--anth-data-${venueTone(line.venue)})` }} />
+          <circle key={line.venue} className="stroke-card" cx={px} cy={y(value)} r={4} strokeWidth={2} style={{ fill: `var(--anth-data-${venueTone(line.venue)})` }} />
         );
       })}
     </g>
@@ -40,12 +45,14 @@ export function ChartReadout({ plot, lines, at, time, px }: Omit<ReadoutProps, '
   const onRight = px < (plot.left + plot.right) / 2;
 
   return (
-    <div className="chart-readout" style={onRight ? { left: px + 12 } : { right: `calc(100% - ${px - 12}px)` }} role="status">
-      <p>{dayAndClock(time)}</p>
+    <div
+      className="pointer-events-none absolute top-0 grid min-w-[150px] gap-1 rounded-m bg-card px-3 py-2 text-caption shadow-[0_0_0_1px_var(--anth-border),0_4px_16px_#0000001f] *:m-0 *:flex *:items-center *:gap-2 *:whitespace-nowrap"
+      style={onRight ? { left: px + 12 } : { right: `calc(100% - ${px - 12}px)` }} role="status">
+      <p className="text-ink-2">{dayAndClock(time)}</p>
       {rows.map((row) => (
         <p key={row.venue}>
-          <span className="chart-key" style={{ background: `var(--anth-data-${venueTone(row.venue)})` }} />
-          <strong>{readoutWords(row.value)}</strong> <span>{venueName(row.venue)}</span>
+          <LineKey venue={row.venue} />
+          <strong>{readoutWords(row.value)}</strong> <span className="text-ink-2">{venueName(row.venue)}</span>
         </p>
       ))}
     </div>

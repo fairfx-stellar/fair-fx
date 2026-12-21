@@ -9,6 +9,7 @@ import {
   pairOfSlug,
   PairState,
   pairStateOf,
+  safeSizeFact,
   safeSizeWords,
   shortfallBpsWords,
   shortfallWords,
@@ -77,8 +78,10 @@ describe('numbers and times', () => {
   });
 
   it('says the safe size with its time and limit, and a venue whose smallest rung failed', () => {
-    expect(safeSizeWords('10000', '100', 'USDC', 100, '04:21 UTC')).toBe('Up to 10,000 USDC stayed within 1% at 04:21 UTC');
-    expect(safeSizeWords('0', '100', 'USDC', 50, '04:21 UTC')).toBe('Not even 100 USDC stayed within 0.5% at 04:21 UTC');
+    expect(safeSizeWords('10000', '100', 'USDC', 100)).toBe('Up to 10,000 USDC stayed within 1%');
+    expect(safeSizeWords('0', '100', 'USDC', 50)).toBe('Not even 100 USDC stayed within 0.5%');
+    expect(safeSizeFact('100000')).toBe('100,000');
+    expect(safeSizeFact('0')).toBe('None');
   });
 });
 

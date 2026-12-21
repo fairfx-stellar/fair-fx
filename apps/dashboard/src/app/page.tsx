@@ -1,12 +1,13 @@
 import { Group } from '../anthing/components/group/group';
 import { readPairs, readRates, readSafeSize } from '../api/index.ts';
-import { bestAndWorst, formatAmount, OVERVIEW_SIZES, pairStateOf, swapTokens } from '../display/index.ts';
+import { bestAndWorst, formatAmount, OVERVIEW_SIZES, pairSlug, pairStateOf, swapTokens } from '../display/index.ts';
 import { directionOptions, limitOptions } from '../view/choices.ts';
 import { Choice } from '../view/choice.tsx';
 import { FactsTable } from '../view/facts-table.tsx';
 import { FxRate } from '../view/fx-rate.tsx';
 import { LoadFailed } from '../view/load-failed.tsx';
 import { PageHead } from '../view/page-head.tsx';
+import { Cards, Page, Wide } from '../view/page.tsx';
 import { PairNotice } from '../view/pair-notice.tsx';
 import { directionParam, limitParam } from '../view/params.ts';
 import { SafeSizes } from '../view/safe-sizes.tsx';
@@ -43,16 +44,16 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pag
   const { input, output } = swapTokens(pair, direction);
 
   return (
-    <div className="page">
+    <Page>
       <PageHead title={pair.pair} runTime={safeSize.run_time}>
         <Choice label="Direction" param="direction" options={directionOptions(pair)} value={direction} />
         <Choice label="Limit" param="limit" options={limitOptions()} value={String(limit)} />
       </PageHead>
       <PairNotice state={state} />
-      <div className="page-cards">
-        <div className="page-wide">
+      <Cards>
+        <Wide>
           <FxRate reference={first?.reference ?? null} />
-        </div>
+        </Wide>
         <Group title="By size" note={`Who pays the most and the least for ${input}, against the FX rate`}>
           <FactsTable
             label="Best and worst venue by size"
@@ -75,8 +76,14 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pag
             })}
           />
         </Group>
-        <SafeSizes answer={safeSize} pair={state} token={input} smallest={ladder[0] ?? '0'} />
-      </div>
-    </div>
+        <SafeSizes
+          answer={safeSize}
+          pair={state}
+          token={input}
+          smallest={ladder[0] ?? '0'}
+          historyOf={(size) => `/pair/${pairSlug(pair.pair)}/history?${new URLSearchParams({ size, direction, limit: String(limit) })}`}
+        />
+      </Cards>
+    </Page>
   );
 }

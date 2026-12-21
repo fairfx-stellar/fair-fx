@@ -7,6 +7,7 @@ import { Choice } from '../../../view/choice.tsx';
 import { FxRate } from '../../../view/fx-rate.tsx';
 import { LoadFailed } from '../../../view/load-failed.tsx';
 import { PageHead } from '../../../view/page-head.tsx';
+import { Page } from '../../../view/page.tsx';
 import { PairNotice } from '../../../view/pair-notice.tsx';
 import { readPairOf } from '../../../view/pair-of.ts';
 import { directionParam, limitParam } from '../../../view/params.ts';
@@ -34,7 +35,7 @@ export default async function PairPage({ params, searchParams }: { params: Promi
   const { input, output } = swapTokens(found.pair, direction);
 
   return (
-    <div className="page">
+    <Page>
       <PageHead title={found.pair.pair} runTime={first?.run_time}>
         <Choice label="Direction" param="direction" options={directionOptions(found.pair)} value={direction} />
         <Choice label="Limit" param="limit" options={limitOptions()} value={String(limit)} />
@@ -44,6 +45,6 @@ export default async function PairPage({ params, searchParams }: { params: Promi
       <Group title="Every venue, every size" note={`What each venue pays for ${input}, against the FX rate, coloured at ${percentOf(limit)}`}>
         <VenueMatrix answers={answers} limitBps={limit} pair={state} input={input} output={output} />
       </Group>
-    </div>
+    </Page>
   );
 }
