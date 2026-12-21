@@ -31,10 +31,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [core, venues, db, api-schema, sdk, cli, collector, api, e2e]
+        package: [core, venues, db, api-schema, sdk, cli, collector, api, dashboard, e2e]
     uses: ./.github/workflows/pnpm.yml
     with:
       run: pnpm --filter @fair-fx/${{ matrix.package }} test
+
+  dashboard:
+    name: dashboard build
+    uses: ./.github/workflows/pnpm.yml
+    with:
+      # Next reads the workspace packages from dist, so they are built first.
+      run: pnpm --filter "@fair-fx/dashboard..." build
 
   contracts:
     name: ${{ matrix.check }}
@@ -76,7 +83,7 @@ jobs:
 
   ci:
     if: always()
-    needs: [secrets, repo, test, contracts, image]
+    needs: [secrets, repo, test, dashboard, contracts, image]
     uses: ./.github/workflows/gate.yml
     with:
       results: ${{ toJSON(needs) }}
