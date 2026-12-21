@@ -1,7 +1,7 @@
 import process, { stderr, stdout } from 'node:process';
 import { errorMessageWithCause } from '@fair-fx/core';
 import { readEnv } from '@fair-fx/core/node';
-import { ensureReadOnlyLogin, openDatabase } from '@fair-fx/db';
+import { ensureReadOnlyLogin, loginOf, openDatabase } from '@fair-fx/db';
 import { parseApiEnv } from './env/index.ts';
 
 // Makes the login the API reads through, or sets its password again, and lets it read the tables and
@@ -15,8 +15,7 @@ try {
     throw new Error('Set API_DATABASE_URL to the URL the API connects with');
   }
 
-  const { username, password } = new URL(apiUrl);
-  const login = { name: decodeURIComponent(username), password: decodeURIComponent(password) };
+  const login = loginOf(apiUrl);
   const database = openDatabase(parseApiEnv(process.env).databaseUrl);
   try {
     await ensureReadOnlyLogin(database, login);
