@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Puts the API of the commit that is checked out on Google Cloud, as a public Cloud Run service over the
-# collector's database. It reads through a login of its own that may only read. It creates only what is
-# missing, so it is safe to run again: it never replaces the login's password.
+# collector's database. It reads through a login of its own that may only read, made by the owner of the
+# tables and not by gcloud: a login gcloud makes is a member of cloudsqlsuperuser, which owns the database.
+# It creates only what is missing, so it is safe to run again: it never replaces the login's password.
 #
 #   FAIRFX_GCP_PROJECT=my-project deploy/api/deploy.sh
 #
@@ -61,16 +62,11 @@ fi
 COMMIT="$(git -C "$REPO_ROOT" rev-parse --short HEAD)"
 IMAGE="${REGISTRY}/${PROJECT}/${IMAGE_REPOSITORY}/api:${COMMIT}"
 
-say "Database login $API_LOGIN and the secret $API_URL_SECRET"
+say "The secret $API_URL_SECRET, with the URL and password of the login $API_LOGIN"
 if exists gcloud secrets describe "$API_URL_SECRET"; then
-  echo "The secret exists, so the login and its password are left as they are."
+  echo "The secret exists, so the password is left as it is."
 else
   password="$(openssl rand -hex 24)"
-  if gcloud sql users list --instance="$SQL_INSTANCE" --format='value(name)' | grep --quiet --line-regexp "$API_LOGIN"; then
-    gcloud sql users set-password "$API_LOGIN" --instance="$SQL_INSTANCE" --password="$password"
-  else
-    gcloud sql users create "$API_LOGIN" --instance="$SQL_INSTANCE" --password="$password"
-  fi
   printf 'postgresql://%s:%s@/%s?host=/cloudsql/%s&%s' "$API_LOGIN" "$password" "$DATABASE" "$SQL_CONNECTION" "$READ_ONLY_OPTIONS" \
     | gcloud secrets create "$API_URL_SECRET" --replication-policy=automatic --data-file=-
   unset password
@@ -83,21 +79,24 @@ gcloud projects add-iam-policy-binding "$PROJECT" \
   --member="serviceAccount:${API_ACCOUNT}" --role=roles/cloudsql.client --condition=None > /dev/null
 gcloud secrets add-iam-policy-binding "$API_URL_SECRET" \
   --member="serviceAccount:${API_ACCOUNT}" --role=roles/secretmanager.secretAccessor > /dev/null
+# The owner's account reads it too, to make the login with that password.
+gcloud secrets add-iam-policy-binding "$API_URL_SECRET" \
+  --member="serviceAccount:${OWNER_ACCOUNT}" --role=roles/secretmanager.secretAccessor > /dev/null
 
 say "Build $IMAGE"
 docker build --platform linux/amd64 --file "$REPO_ROOT/deploy/collector/Dockerfile" --tag "$IMAGE" "$REPO_ROOT"
 gcloud auth configure-docker "$REGISTRY" --quiet
 docker push "$IMAGE"
 
-say "Let $API_LOGIN read the tables, as their owner"
+say "Make $API_LOGIN a login that only reads, as the owner of the tables"
 gcloud run jobs deploy "$GRANT_JOB" \
   --image="$IMAGE" \
   --region="$REGION" \
   --service-account="$OWNER_ACCOUNT" \
   --set-cloudsql-instances="$SQL_CONNECTION" \
-  --set-secrets="DATABASE_URL=${OWNER_URL_SECRET}:latest" \
+  --set-secrets="DATABASE_URL=${OWNER_URL_SECRET}:latest,API_DATABASE_URL=${API_URL_SECRET}:latest" \
   --command=node \
-  --args="apps/api/dist/grant-main.js,${API_LOGIN}" \
+  --args=apps/api/dist/grant-main.js \
   --max-retries=0 \
   --task-timeout=120s \
   --cpu=1 \

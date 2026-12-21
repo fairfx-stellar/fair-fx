@@ -282,11 +282,15 @@ FAIRFX_GCP_PROJECT=my-project deploy/api/deploy.sh
 - It needs what the collector's setup made: the project, the image repository `fairfx`, the database
   `fairfx` on `fairfx-db` and the secret `collector-database-url` with the URL of the login that owns the
   tables. `gcloud` signed in as an owner of the project, Docker and `openssl`.
-- The API reads through a login of its own, `api`, created on the first run with a random password that
-  only the secret `api-database-url` keeps. Its URL starts every session read-only. The job `api-grant`
-  runs `node apps/api/dist/grant-main.js api` as the owner, which lets `api` read every table, and every
-  table a later migration makes, and write none. A second run leaves the login and its password as they
-  are.
+- The API reads through a login of its own, `api`, with a random password that only the secret
+  `api-database-url` keeps, made on the first run. Its URL starts every session read-only. The job
+  `api-grant` runs `node apps/api/dist/grant-main.js` as the owner of the tables: it creates the login
+  by SQL, or sets its password again, lets it read every table, and every table a later migration makes,
+  and fails when the login can still do more than read. A second run leaves the password as it is.
+- The login is never made with `gcloud sql users create`: Cloud SQL makes such a login a member of
+  `cloudsqlsuperuser`, which owns the database, so it could create objects and drop the tables, and no
+  grant takes that back. To replace one, take back what it was granted, then delete it with `gcloud sql
+  users delete`.
 - The service runs as `api-run`, which may only connect to the database and read its secret. It has at
   most one instance, because the rate limit is counted in memory, and none while nobody calls it.
 - `TRUSTED_PROXIES` is `169.254.0.0/16`, the range Cloud Run's front end connects from (checked on
