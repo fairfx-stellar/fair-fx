@@ -1,6 +1,6 @@
 {
   "name": "@fair-fx/core",
-  "version": "0.1.0",
+  "version": "0.2.0-beta.1",
   "description": "Pairs, fixed point math, formatting and freshness. Main entry has no I/O; /stellar reads the network through the Stellar SDK; /node reads files and the environment.",
   "license": "Apache-2.0",
   "type": "module",
