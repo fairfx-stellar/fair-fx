@@ -1,6 +1,6 @@
 {
   "name": "@fair-fx/api-schema",
-  "version": "0.1.0",
+  "version": "0.2.0-beta.1",
   "description": "What the FairFX API answers: the paths, the shape of each response and the schema that checks it. Runs anywhere.",
   "license": "Apache-2.0",
   "type": "module",
