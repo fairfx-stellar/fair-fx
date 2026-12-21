@@ -2,14 +2,14 @@ name: smoke
 
 # .github/workflows/smoke.yml for git.anth.ing, which reads .gitea/workflows only and runs a schedule
 # from the default branch (`dev`). Reads the live networks once a night. Nothing here signs or submits a
-# transaction. A pull request that changes this file runs it too, so a change to the smoke run is tried
-# before it merges.
+# transaction. A pull request that changes this file or a smoke test runs it too, so a change to the
+# smoke run is tried before it merges.
 on:
   schedule:
     - cron: '23 2 * * *'
   workflow_dispatch:
   pull_request:
-    paths: [.gitea/workflows/smoke.yml]
+    paths: [.gitea/workflows/smoke.yml, '**/*.smoke.test.ts']
 
 permissions:
   contents: read

@@ -13,7 +13,7 @@
     "typecheck": "tsc -p tsconfig.tools.json && pnpm -r run typecheck",
     "build": "pnpm -r run build",
     "test": "pnpm -r run test",
-    "test:smoke": "FAIRFX_SMOKE=1 pnpm --filter @fair-fx/core --filter @fair-fx/venues run test smoke",
+    "test:smoke": "FAIRFX_SMOKE=1 pnpm --filter @fair-fx/core --filter @fair-fx/venues --filter @fair-fx/api-schema run test smoke",
     "db:migrate": "pnpm --filter @fair-fx/db run migrate",
     "collect": "node --env-file-if-exists=.env apps/collector/dist/main.js",
     "export:csv": "node --env-file-if-exists=.env apps/collector/dist/export-main.js",

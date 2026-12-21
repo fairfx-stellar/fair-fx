@@ -35,7 +35,8 @@
   "dependencies": {
     "@fair-fx/core": "workspace:*",
     "node-pg-migrate": "9.0.0",
-    "pg": "8.23.1"
+    "pg": "8.23.1",
+    "pg-connection-string": "2.14.1"
   },
   "devDependencies": {
     "@testcontainers/postgresql": "12.2.2",
