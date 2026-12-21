@@ -18,8 +18,9 @@ reference), and expressing the gap in basis points (the shortfall).
 ## Status
 
 Early. The collector runs on mainnet every 5 minutes: Cloud Scheduler starts it as a Cloud Run job, set up
-outside this repo. The API that reads the stored measurements is built and runs by hand (`pnpm api`); it
-is not deployed anywhere yet.
+outside this repo. The API that reads the stored measurements is public at
+https://api-453742152970.us-east4.run.app, with its reference at [`/v1/docs`](https://api-453742152970.us-east4.run.app/v1/docs): a Cloud Run service
+over the same database, put there by `deploy/api/deploy.sh`.
 
 | Part | What it does | State |
 | --- | --- | --- |
@@ -30,7 +31,7 @@ is not deployed anywhere yet.
 | Collector | Takes the quotes and the reference of one 5 minute slot and stores them as a run | Built; runs every 5 minutes on Cloud Run, or once by hand |
 | Guard | The `fx_guard` Soroban contract, which makes a swap fail past a limit | Started: the oracle is fixed at deployment, an owner sets and removes one policy per direction, `floor` and `check` read the FX rate against it, and `guarded_swap` undoes a swap that paid under the floor; deployed on testnet by `pnpm deploy:testnet`, where `fairfx swap` and the rule matrix (`pnpm e2e:testnet`) run against it |
 | SDK, CLI | `fairfx quote`: what each venue would pay for one swap now, compared with the FX rate. `fairfx policy set`, `policy show`, `floor`, `check`: set an `fx_guard` policy and see what it allows. `fairfx swap`: swap through `guarded_swap` (Soroswap), or as an SDEX path payment with the floor as `destMin` | `quote`; the guard reads run against testnet by simulation; `policy set` and `swap` sign with `FAIRFX_SECRET_KEY` and send on testnet only; `swap` goes through Soroswap (Mode A) and SDEX (Mode B), not yet through Aquarius |
-| API | Read-only REST over the stored runs: what each venue paid for a size, the largest size inside a limit, a history, a health check and the stored quotes as CSV, with a limit on requests per address. It describes itself as a page and as an OpenAPI document | Built, not deployed |
+| API | Read-only REST over the stored runs: what each venue paid for a size, the largest size inside a limit, a history, a health check and the stored quotes as CSV, with a limit on requests per address. It describes itself as a page and as an OpenAPI document | Built; live on Cloud Run |
 | Dashboard | How a person reads the stored measurements | Not built |
 
 ## Try it with Docker only
@@ -124,7 +125,7 @@ stellar contract build                         # wasm in target/wasm32v1-none/re
 Add `--reporter=verbose` to a test command to see each test by name. The smoke tests call public
 third-party endpoints, so one failure can mean an endpoint is down: run them again before trusting it.
 The `smoke` workflow runs them every night at 02:23 UTC, with one collector run on mainnet from the
-image into a throwaway database.
+image into a throwaway database. They include the live API, which answers from the production database.
 [`packages/db/README.md`](packages/db/README.md) has the steps for a local database.
 
 ### One collector run
@@ -163,6 +164,9 @@ pnpm --silent export:csv --pair USDC/EURC --from 2026-11-26 --to 2026-11-27 > qu
 - It reads only, and pages through the runs one day at a time, so a long range does not fill memory.
 
 ### The API
+
+It is live at https://api-453742152970.us-east4.run.app: the reference page is [`/v1/docs`](https://api-453742152970.us-east4.run.app/v1/docs).
+To run it on this machine:
 
 ```sh
 export DATABASE_URL=postgres://postgres:local@127.0.0.1:5433/fairfx   # a migrated database with runs in it
@@ -214,6 +218,10 @@ curl 'http://127.0.0.1:8080/v1/rates?pair=USDC/EURC&direction=base_to_quote&amou
   `X-Forwarded-For`. Left unset, no header is believed and every client behind the proxy shares one
   count. Never name an address a client can connect from: it could then give itself any address. A
   value that is not an address stops the start with an `api_failed` line that repeats it.
+- A page on any site may read every answer, errors and 429s included, with `retry-after` and the
+  `x-ratelimit-*` headers: each answer carries `access-control-allow-origin: *`, and a preflight gets a
+  204 for GET and HEAD with any header. The API takes no cookie and no key, so a page reads nothing it
+  could not fetch itself.
 - `HOST` (default `127.0.0.1`) and `PORT` (default `8080`) say where it listens. `DATABASE_URL`,
   `FAIRFX_NETWORK` and `FAIRFX_CONFIG_DIR` are read as the collector reads them.
 - [`packages/api-schema`](packages/api-schema) has the shape of every response, as types and as schemas
@@ -262,6 +270,32 @@ docker run --rm -e DATABASE_URL=postgres://... fairfx-collector
 - Build it from the repo root. `.dockerignore` lets in only the files it names.
 - It does not apply migrations. Run `pnpm db:migrate` against the database first.
 
+### The API on Google Cloud
+
+```sh
+FAIRFX_GCP_PROJECT=my-project deploy/api/deploy.sh
+```
+
+- It puts the API of the checked out commit on Cloud Run as the public service `api`, over the
+  collector's database, and can be run again for each new commit. It refuses a working tree with changes,
+  because the image is tagged `api:<commit>`.
+- It needs what the collector's setup made: the project, the image repository `fairfx`, the database
+  `fairfx` on `fairfx-db` and the secret `collector-database-url` with the URL of the login that owns the
+  tables. `gcloud` signed in as an owner of the project, Docker and `openssl`.
+- The API reads through a login of its own, `api`, created on the first run with a random password that
+  only the secret `api-database-url` keeps. Its URL starts every session read-only. The job `api-grant`
+  runs `node apps/api/dist/grant-main.js api` as the owner, which lets `api` read every table, and every
+  table a later migration makes, and write none. A second run leaves the login and its password as they
+  are.
+- The service runs as `api-run`, which may only connect to the database and read its secret. It has at
+  most one instance, because the rate limit is counted in memory, and none while nobody calls it.
+- `TRUSTED_PROXIES` is `169.254.0.0/16`, the range Cloud Run's front end connects from (checked on
+  2026-12-21: the API sees the caller's address, and an `X-Forwarded-For` the caller sends does not
+  change its count). `FAIRFX_API_TRUSTED_PROXIES` changes it; the script lists every other name it reads.
+- The smoke run checks the live API every night (`packages/api-schema/src/live-api.smoke.test.ts`):
+  each endpoint answers in its schema, to a page on another site, from a run under 15 minutes old.
+  `FAIRFX_API_URL` points it at another deployment.
+
 ## Layout
 
 ```text
@@ -285,7 +319,8 @@ fair-fx/
 │       ├── src/writes/      the write of one collector run
 │       └── src/reads/       the reads of stored runs: the export and its CSV columns, the latest run and a history
 ├── deploy/
-│   └── collector/           the Dockerfile of the collector image
+│   ├── collector/           the Dockerfile of the image, which holds the collector and the API
+│   └── api/                 `deploy.sh`: the API as a public Cloud Run service
 ├── contracts/               Soroban contracts, a Cargo workspace of their own
 │   ├── fx-guard/            the `fx_guard` contract
 │   ├── test-oracle/         a feed whose prices a test sets, for tests only
