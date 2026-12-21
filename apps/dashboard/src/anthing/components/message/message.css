@@ -1,0 +1,8 @@
+.anth-message {
+  display: grid; justify-items: center; align-content: center; gap: var(--anth-space-2); max-width: 360px; min-height: 100%; margin: 0 auto;
+  padding: var(--anth-space-6) var(--anth-space-5); color: var(--anth-text); text-align: center; overflow-wrap: anywhere;
+  animation: anth-rise var(--anth-screen) var(--anth-ease);
+}
+.anth-message-icon { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: var(--anth-space-2); color: var(--anth-text-2); }
+.anth-message h2 { margin: 0; font-family: var(--anth-title-font, inherit); font-size: var(--anth-title-size); font-weight: var(--anth-title-weight); line-height: 1.4; text-wrap: balance; }
+.anth-message p { margin: 0 0 var(--anth-space-3); color: var(--anth-text-2); font-size: var(--anth-text-size); line-height: 1.5; text-wrap: pretty; }

@@ -1,0 +1,63 @@
+.anth-checkbox, .anth-checkboxes { --box: 18px; }
+@media (pointer: coarse) {
+  .anth-checkbox, .anth-checkboxes { --box: 22px; }
+}
+
+/* The label is part of the target, so a thumb does not have to find the box. */
+.anth-checkbox {
+  display: flex; align-items: flex-start; gap: var(--anth-space-3); min-height: var(--anth-control-size); color: var(--anth-text);
+  font-size: var(--anth-text-size); line-height: 1.4; cursor: pointer; overflow-wrap: anywhere; user-select: none; -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.anth-checkbox:has(:disabled) { cursor: not-allowed; }
+.anth-checkbox:has(:disabled) > * { opacity: 0.45; }
+.anth-checkbox[data-bare="true"] { justify-content: center; min-width: var(--anth-control-size); }
+/* As high as the target, so the box stays level with the first line when the label has more. */
+.anth-checkbox-box { position: relative; flex: none; display: grid; place-items: center; width: var(--box); height: var(--anth-control-size); }
+.anth-checkbox-text { display: grid; gap: 2px; min-width: 0; padding: calc((var(--anth-control-size) - 1.4em) / 2) 0; }
+.anth-checkbox-help { color: var(--anth-text-2); font-size: var(--anth-small-size); }
+
+.anth-checkbox input {
+  grid-area: 1 / 1; width: var(--box); height: var(--box); margin: 0; border-radius: min(var(--anth-radius-s), 6px); appearance: none; cursor: inherit;
+  background: transparent; box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--anth-text) 50%, transparent);
+  transition: background-color var(--anth-press), box-shadow var(--anth-press), transform var(--anth-press) var(--anth-ease);
+}
+.anth-checkbox input:is(:checked, :indeterminate) { background: var(--anth-accent); box-shadow: inset 0 0 0 1.5px transparent; }
+@media (hover: hover) {
+  .anth-checkbox:hover input:not(:checked, :indeterminate, :disabled) { box-shadow: inset 0 0 0 1.5px var(--anth-text); }
+}
+.anth-checkbox:active input:not(:disabled) { transform: scale(0.9); }
+.anth-checkbox input:focus-visible { outline: 2px solid transparent; background: var(--anth-focus); }
+.anth-checkbox input:is(:checked, :indeterminate):focus-visible { background: var(--anth-focus-main); }
+.anth-checkbox:has(:focus-visible) .anth-checkbox-label { text-decoration-line: underline; text-decoration-thickness: var(--anth-focus-line); text-underline-offset: 4px; }
+
+.anth-checkbox svg { grid-area: 1 / 1; width: calc(var(--box) - 2px); height: calc(var(--box) - 2px); color: var(--anth-on-accent); pointer-events: none; }
+.anth-checkbox path {
+  fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset var(--anth-change) var(--anth-ease), opacity var(--anth-press);
+}
+.anth-checkbox input:checked:not(:indeterminate) ~ svg .anth-checkbox-check,
+.anth-checkbox input:indeterminate ~ svg .anth-checkbox-dash { stroke-dashoffset: 0; opacity: 1; }
+
+.anth-checkboxes { min-width: 0; margin: 0; padding: 0; border: 0; color: var(--anth-text); font-size: var(--anth-text-size); overflow-wrap: anywhere; }
+.anth-checkboxes legend { padding: 0 0 var(--anth-space-1); color: var(--anth-text-2); font-size: var(--anth-small-size); font-weight: 600; }
+/* What the first box stands for sits under its label, on a line that runs from that box to the last one.
+   The line is opaque, so it does not darken where a branch leaves the trunk. */
+.anth-checkboxes[data-all="true"] > label:not(:first-of-type) {
+  --reach: calc(var(--box) / 2 + var(--anth-space-3)); --tree: 1.5px solid color-mix(in oklab, var(--anth-text) 20%, var(--anth-solid));
+  position: relative; margin-inline-start: calc(var(--box) + var(--anth-space-3));
+}
+.anth-checkboxes[data-all="true"] > label:not(:first-of-type)::before,
+.anth-checkboxes[data-all="true"] > label:not(:first-of-type, :last-of-type)::after {
+  content: ""; position: absolute; inset-inline-start: calc(-1 * var(--reach) - 0.75px); top: 0; border-inline-start: var(--tree); pointer-events: none;
+}
+.anth-checkboxes[data-all="true"] > label:not(:first-of-type)::before {
+  box-sizing: border-box; width: calc(var(--reach) - var(--anth-space-1)); height: calc(var(--anth-control-size) / 2 + 0.75px);
+  border-bottom: var(--tree); border-end-start-radius: 6px;
+}
+.anth-checkboxes[data-all="true"] > label:not(:first-of-type, :last-of-type)::after { bottom: 0; }
+/* It starts space-1 under the first box. */
+.anth-checkboxes[data-all="true"] > label:nth-of-type(2)::before {
+  --up: calc((var(--anth-control-size) - var(--box)) / 2 - var(--anth-space-1));
+  top: calc(-1 * var(--up)); height: calc(var(--anth-control-size) / 2 + 0.75px + var(--up));
+}

@@ -1,0 +1,48 @@
+.anth-button {
+  --fill: var(--anth-accent);
+  --ink: var(--anth-on-accent);
+  position: relative; display: inline-grid; align-items: center; justify-items: center;
+  min-width: var(--anth-control-size); max-width: 100%; min-height: var(--anth-control-size); padding: var(--anth-space-1) var(--anth-space-4);
+  border: 0; border-radius: var(--anth-radius-control); background: var(--fill); color: var(--ink);
+  font-family: var(--anth-font, inherit); font-size: var(--anth-text-size); font-weight: 600; line-height: 1.2; text-wrap: balance; overflow-wrap: break-word;
+  cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  transition: transform var(--anth-press) var(--anth-ease), background-color var(--anth-press), opacity var(--anth-press);
+}
+.anth-button[data-kind="quiet"] { --fill: var(--anth-surface-2); --ink: var(--anth-text); }
+.anth-button[data-kind="danger"] { --fill: var(--anth-danger); }
+.anth-button[data-wide="true"] { width: 100%; }
+@media (hover: hover) {
+  .anth-button:hover { background: color-mix(in oklab, var(--fill) 90%, var(--ink)); }
+}
+.anth-button:active:not([aria-busy="true"], :disabled) { transform: scale(0.97); }
+/* The outline is clear: it only shows where the system draws its own colours. */
+.anth-button:focus-visible { outline: 2px solid transparent; background: var(--anth-focus-main); }
+.anth-button[data-kind="quiet"]:focus-visible { background: var(--anth-focus); }
+.anth-button[data-kind="danger"]:focus-visible { background: color-mix(in oklab, var(--fill) 88%, var(--ink)); }
+.anth-button:focus-visible .anth-button-label { text-decoration-line: underline; text-decoration-thickness: var(--anth-focus-line); text-underline-offset: 4px; }
+.anth-button:disabled { opacity: 0.45; cursor: not-allowed; }
+.anth-button[aria-busy="true"] { cursor: progress; }
+
+.anth-button-label {
+  grid-area: 1 / 1; display: inline-flex; align-items: center; gap: var(--anth-space-2);
+  opacity: 0; transform: translateY(0.4em); visibility: hidden;
+  transition: opacity var(--anth-change) var(--anth-ease), transform var(--anth-change) var(--anth-ease), visibility 0s var(--anth-change);
+}
+.anth-button[data-phase="idle"] [data-for="idle"],
+.anth-button[data-phase="busy"] [data-for="busy"],
+.anth-button[data-phase="done"] [data-for="done"] { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
+/* Work that ends at once never shows the spinner: the label waits a moment before it turns. */
+.anth-button[data-phase="busy"] [data-for] { transition-delay: var(--anth-wait); }
+
+.anth-button-spinner {
+  width: 1em; height: 1em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+  animation: anth-spin var(--anth-loop) linear infinite paused;
+}
+.anth-button[data-phase="busy"] .anth-button-spinner { animation-play-state: running; }
+@keyframes anth-spin { to { rotate: 1turn; } }
+
+.anth-button-label path {
+  fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--anth-change) var(--anth-ease);
+}
+.anth-button[data-phase="done"] path { stroke-dashoffset: 0; }

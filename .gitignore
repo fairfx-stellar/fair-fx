@@ -10,3 +10,5 @@ target/
 # local agent notes, not published
 CLAUDE.md
 .claude/
+.next/
+next-env.d.ts
