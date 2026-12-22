@@ -32,7 +32,7 @@ over the same database, put there by `deploy/api/deploy.sh`.
 | Guard | The `fx_guard` Soroban contract, which makes a swap fail past a limit | Started: the oracle is fixed at deployment, an owner sets and removes one policy per direction, `floor` and `check` read the FX rate against it, and `guarded_swap` undoes a swap that paid under the floor; deployed on testnet by `pnpm deploy:testnet`, where `fairfx swap` and the rule matrix (`pnpm e2e:testnet`) run against it |
 | SDK, CLI | `fairfx quote`: what each venue would pay for one swap now, compared with the FX rate. `fairfx policy set`, `policy show`, `floor`, `check`: set an `fx_guard` policy and see what it allows. `fairfx swap`: swap through `guarded_swap` (Soroswap), or as an SDEX path payment with the floor as `destMin` | `quote`; the guard reads run against testnet by simulation; `policy set` and `swap` sign with `FAIRFX_SECRET_KEY` and send on testnet only; `swap` goes through Soroswap (Mode A) and SDEX (Mode B), not yet through Aquarius |
 | API | Read-only REST over the stored runs: what each venue paid for a size, the largest size inside a limit, a history, a health check and the stored quotes as CSV, with a limit on requests per address. It describes itself as a page and as an OpenAPI document | Built; live on Cloud Run |
-| Dashboard | How a person reads the stored measurements: the overview, every venue at every size, a history with a chart, and what FairFX measures with the CSV | Built; runs on this machine, not deployed |
+| Dashboard | How a person reads the stored measurements: the overview, every venue at every size, a history with a chart, and what FairFX measures with the CSV | Built; live at https://dashboard-453742152970.us-east4.run.app |
 
 ## Try it with Docker only
 
@@ -264,6 +264,8 @@ pnpm --filter @fair-fx/dashboard start         # http://localhost:3000
 pnpm --filter @fair-fx/dashboard dev           # the same, rebuilt on each change
 ```
 
+- Live at https://dashboard-453742152970.us-east4.run.app, put there by `deploy/dashboard/deploy.sh`
+  (below).
 - A Next.js app over the public API: it reads no database. `FAIRFX_API_URL` points it at another API,
   such as `pnpm api` on this machine.
 - Four pages. `/`: the most one swap gets and on which venue, what the others pay for it, and how each
@@ -301,6 +303,21 @@ docker run --rm -e DATABASE_URL=postgres://... fairfx-collector
   `HOST=0.0.0.0` so that it is reached from outside the container.
 - Build it from the repo root. `.dockerignore` lets in only the files it names.
 - It does not apply migrations. Run `pnpm db:migrate` against the database first.
+
+### The dashboard on Google Cloud
+
+```sh
+FAIRFX_GCP_PROJECT=my-project deploy/dashboard/deploy.sh
+```
+
+- It builds the dashboard of the checked out commit into an image of its own (`deploy/dashboard/Dockerfile`),
+  pushes it as `dashboard:<commit>` to the image repository `fairfx` and serves it as the public Cloud Run
+  service `dashboard`. It refuses a working tree with changes, and can be run again for each new commit.
+- The image runs Next's standalone server as `node`. `Dockerfile.dockerignore` beside it lets in only
+  `core`, `api-schema` and the dashboard.
+- The service runs as `dashboard-run`, which is granted nothing: the dashboard reads the public API only.
+  It has at most one instance, which keeps the API's answers in its cache, and none while nobody visits.
+  `FAIRFX_API_URL` points it at another API.
 
 ### The API on Google Cloud
 
@@ -360,7 +377,8 @@ fair-fx/
 │       └── src/reads/       the reads of stored runs: the export and its CSV columns, the latest run and a history
 ├── deploy/
 │   ├── collector/           the Dockerfile of the image, which holds the collector and the API
-│   └── api/                 `deploy.sh`: the API as a public Cloud Run service
+│   ├── api/                 `deploy.sh`: the API as a public Cloud Run service
+│   └── dashboard/           the dashboard's Dockerfile and `deploy.sh`: the dashboard as a public Cloud Run service
 ├── contracts/               Soroban contracts, a Cargo workspace of their own
 │   ├── fx-guard/            the `fx_guard` contract
 │   ├── test-oracle/         a feed whose prices a test sets, for tests only

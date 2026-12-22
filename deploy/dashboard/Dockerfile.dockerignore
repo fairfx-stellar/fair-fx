@@ -1,0 +1,21 @@
+# The dashboard's build context: the packages it reads and the dashboard. Nothing else is let in, so a
+# .env file or a local note never reaches the image.
+*
+
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!tsconfig.base.json
+!packages/core
+!packages/api-schema
+!apps/dashboard
+
+**/node_modules
+**/dist
+**/coverage
+**/.next
+**/next-env.d.ts
+**/.env
+**/.env.*
+**/CLAUDE.md
+**/*.tsbuildinfo
