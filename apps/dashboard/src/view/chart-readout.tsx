@@ -1,6 +1,7 @@
 import { dayAndClock, venueName } from '../display/index.ts';
 import type { Line } from '../history/index.ts';
 import type { Plot } from './less-axis.tsx';
+import { APPEAR } from './motion.constants.ts';
 import { readoutWords } from './readout-words.ts';
 import { VenueMark } from './venue-mark.tsx';
 
@@ -19,7 +20,7 @@ export function ChartReadout({ plot, lines, at, time, px }: ChartReadoutProps) {
   return (
     <div
       role="status"
-      className="pointer-events-none absolute top-[112px] z-1 grid w-[180px] gap-2 rounded-box bg-surface-3 p-[14px] shadow-float"
+      className={`pointer-events-none absolute top-[112px] z-1 grid w-[180px] gap-2 rounded-box bg-surface-3 p-[14px] shadow-float ${APPEAR}`}
       style={onRight ? { left: px + 16 } : { right: `calc(100% - ${px - 16}px)` }}>
       <p className="m-0 text-caption text-ink-2">{dayAndClock(time)}</p>
       {lines.map((line) => (

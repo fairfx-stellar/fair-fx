@@ -1,5 +1,6 @@
 import type { RatesResponse } from '@fair-fx/api-schema';
 import { bestOf, formatAmount, formatPaid, PairState, pairStateOf, shortfallWords, type SwapTokens, venueLook, VenueLook, venueName } from '../display/index.ts';
+import { APPEAR, NUMBERS } from './motion.constants.ts';
 import { VenueMark } from './venue-mark.tsx';
 
 /** The light of the figure that answers, in the colour of the venue that pays it. */
@@ -28,9 +29,9 @@ export function BestAnswer({ answer, tokens }: { answer: RatesResponse; tokens: 
   const fair = judged ? `, ${shortfallWords(best.shortfall_bps ?? 0)}` : answer.stale ? '. Too old to say if it is fair.' : '. No FX rate to say if it is fair.';
 
   return (
-    <div className="@container min-w-0">
+    <div className={`@container min-w-0 ${NUMBERS}`}>
       <p className="m-0 text-lead text-ink-2">{judged ? `${size} gets you at most` : `For ${size}, the last run said`}</p>
-      <p className="mt-1 mb-0 flex items-baseline gap-3 font-neon whitespace-nowrap">
+      <p key={best.amount_out} className={`mt-1 mb-0 flex items-baseline gap-3 font-neon whitespace-nowrap ${APPEAR}`}>
         <span className={`text-[length:min(var(--text-display),16cqi)] leading-[1.08] ${judged ? FIGURE_LIT[venueLook(best.venue)] : ''}`}>{formatPaid(best.amount_out)}</span>
         <span className="text-title text-ink-2">{tokens.output}</span>
       </p>

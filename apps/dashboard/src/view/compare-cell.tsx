@@ -23,7 +23,7 @@ export function CompareCell({ rate, limitBps, pair, largest }: CompareCellProps)
 
   return (
     <div
-      className={`box-border flex min-h-[48px] items-center justify-between gap-x-3 rounded-chip border-[1.5px] px-[10.5px] whitespace-nowrap @max-[760px]/card:flex-col @max-[760px]/card:items-start @max-[760px]/card:justify-center @max-[760px]/card:px-1 ${ring ? 'border-ink' : 'border-transparent'} ${over ? 'bg-danger-low bg-clip-border' : ''}`}>
+      className={`box-border flex min-h-[48px] items-center justify-between gap-x-3 rounded-chip border-[1.5px] px-[10.5px] whitespace-nowrap transition-colors duration-(--anth-change) @max-[760px]/card:flex-col @max-[760px]/card:items-start @max-[760px]/card:justify-center @max-[760px]/card:px-1 ${ring ? 'border-ink' : 'border-transparent'} ${over ? 'bg-danger-low bg-clip-border' : ''}`}>
       {rate.amount_out === null ? null : <span>{formatPaid(rate.amount_out)}</span>}
       <span className={`flex items-center gap-1 text-[13px] @max-[760px]/card:text-caption ${over ? 'text-ink' : 'text-ink-2'}`}>
         {over ? <Icon name="arrow_downward" size={16} className="text-danger @max-[760px]/card:hidden" /> : null}

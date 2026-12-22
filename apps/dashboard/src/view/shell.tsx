@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { PageMain } from './page-main.tsx';
 import { RailItem } from './rail-item.tsx';
 import { Sign } from './sign.tsx';
 import type { NavPage } from './view.types.ts';
@@ -25,7 +26,7 @@ export function Shell({ pages, more, children }: { pages: readonly NavPage[]; mo
         </div>
         <div className="flex flex-col gap-2 max-md:contents">{items(more)}</div>
       </nav>
-      <main className="flex min-w-0 flex-1 flex-col">{children}</main>
+      <PageMain>{children}</PageMain>
     </div>
   );
 }

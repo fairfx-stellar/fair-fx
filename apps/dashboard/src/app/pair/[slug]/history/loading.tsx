@@ -1,5 +1,5 @@
-import { LoadingPage } from '../../../../view/loading-page.tsx';
+import { LoadingHistory } from '../../../../view/loading-history.tsx';
 
 export default function HistoryLoading() {
-  return <LoadingPage title="History" cards={[540, 124]} />;
+  return <LoadingHistory />;
 }

@@ -276,6 +276,11 @@ pnpm --filter @fair-fx/dashboard dev           # the same, rebuilt on each chang
 - The green line is always the FX rate, a venue under it pays less, and the dashed line is the limit. A
   run that cannot be judged, or a page that could not load, has its lines unlit. A venue has a shape and
   a name beside its colour: a circle for SDEX, a square for Aquarius, a triangle for Soroswap.
+- A page that loads already has its headings, its choices and the names of the venues, and a current runs
+  along the unlit FX line. With the numbers the light comes on and the lines are drawn. A new choice shows
+  at once, and the numbers before it are dimmed until its own are there. No amount or line is shown on its
+  way to another, since those in between were not measured. At rest nothing moves, and with reduced motion
+  everything is there at once. The timings are in `src/app/app.css`, the classes in `src/view/motion.constants.ts`.
 - The choices of a page (direction, limit, size, range) are kept in its address, so a link shows what
   its sender saw.
 - The server asks the API, not the browser, and keeps each answer: a minute for the latest run, 5
