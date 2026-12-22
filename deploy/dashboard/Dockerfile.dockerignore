@@ -8,6 +8,9 @@
 !tsconfig.base.json
 !packages/core
 !packages/api-schema
+!packages/venues
+!packages/sdk
+!config
 !apps/dashboard
 
 **/node_modules

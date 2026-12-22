@@ -1,7 +1,7 @@
 export { DEFAULT_LIMIT_BPS, DEFAULT_SIZE, LIMITS_BPS, RATE_DIGITS } from './display.constants.ts';
 export { type PairCodes, PairState, Verdict, VenueLook } from './display.types.ts';
 export { FIRST_LADDER, FIRST_PAIR, FIRST_VENUES } from './first-look.constants.ts';
-export { ageWords, clockTime, countWords, dayAndClock, dayOf, formatAmount, formatPaid, hourOf, rangeWords, weekDayOf } from './format.ts';
+export { ageWords, clockTime, countWords, dayAndClock, dayOf, formatAmount, formatPaid, formatReceived, hourOf, rangeWords, weekDayOf } from './format.ts';
 export { fxAmount } from './fx-amount.ts';
 export { reopeningWords } from './market.ts';
 export { pairStateOf } from './pair-state.ts';

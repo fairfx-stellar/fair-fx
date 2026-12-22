@@ -23,6 +23,27 @@
     },
     "./testing": {
       "@fair-fx/source": "./src/testing/index.ts"
+    },
+    "./chain": {
+      "@fair-fx/source": "./src/chain/index.ts"
+    },
+    "./wallet": {
+      "@fair-fx/source": "./src/wallet/index.ts"
+    },
+    "./activity": {
+      "@fair-fx/source": "./src/activity/index.ts"
+    },
+    "./limits": {
+      "@fair-fx/source": "./src/limits/index.ts"
+    },
+    "./docs": {
+      "@fair-fx/source": "./src/docs/index.ts"
+    },
+    "./landing": {
+      "@fair-fx/source": "./src/landing/index.ts"
+    },
+    "./swap": {
+      "@fair-fx/source": "./src/swap/index.ts"
     }
   },
   "scripts": {
@@ -33,11 +54,17 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@albedo-link/intent": "0.13.0",
+    "@creit.tech/xbull-wallet-connect": "0.4.0",
     "@fair-fx/api-schema": "workspace:*",
     "@fair-fx/core": "workspace:*",
+    "@fair-fx/sdk": "workspace:*",
+    "@stellar/stellar-sdk": "catalog:",
+    "@stellar/varial-sdk": "7.0.0",
     "next": "16.5.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.5",

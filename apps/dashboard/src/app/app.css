@@ -26,6 +26,9 @@ html[data-look='fairfx'] {
   --anth-danger: #ff7a93;
   --anth-success: #b8ff2e;
   --anth-warning: #ffd166;
+  --anth-title-font: var(--font-tilt), var(--font-roboto), sans-serif;
+  --anth-title-size: 1.5rem;
+  --anth-title-weight: 400;
   --anth-space-6: 32px;
   --anth-control: 40px;
   --anth-radius-control: 999px;
@@ -56,13 +59,17 @@ html[data-look='fairfx'] {
   --color-outline-low: var(--anth-border);
   --color-outline: #8f8a9c;
   --color-inverse: #ece8f4;
+  --color-inverse-accent: #466800;
   --color-on-inverse: #1d1a24;
   --color-ink: var(--anth-text);
   --color-ink-2: var(--anth-text-2);
   --color-accent: var(--anth-accent);
   --color-accent-core: #fbfff0;
+  --color-accent-low: #223308;
+  --color-on-accent: var(--anth-on-accent);
   --color-danger: var(--anth-danger);
   --color-danger-low: #451525;
+  --color-on-danger: #3b0412;
   --color-warning: var(--anth-warning);
   --color-warning-low: #3a2e10;
   --color-sdex: #2bd9f5;
@@ -80,6 +87,10 @@ html[data-look='fairfx'] {
   --color-undone: #ff7a932e;
   --color-undone-low: #ff7a9308;
   --color-weekend: #ffffff08;
+  --color-code-name: #a9c7ff;
+  --color-code-value: #f7c6e4;
+  --color-wall: #b8ff2e24;
+  --color-wall-clear: #b8ff2e00;
 
   /* Light is information: the FX rate always, a venue where it is the one looked at. */
   --drop-shadow-lit-accent: 0 0 8px #b8ff2e80, 0 0 28px #b8ff2e80;
@@ -102,6 +113,8 @@ html[data-look='fairfx'] {
 
   --text-caption: 0.75rem;
   --text-caption--line-height: 1.34;
+  --text-code: 0.8125rem;
+  --text-code--line-height: 1.6;
   --text-body: 0.875rem;
   --text-body--line-height: 1.43;
   --text-lead: 1rem;
@@ -116,6 +129,7 @@ html[data-look='fairfx'] {
   --text-display: 4.5rem;
   --text-display--line-height: 1.08;
   --font-sans: var(--font-roboto), system-ui, sans-serif;
+  --font-mono: var(--font-roboto-mono), ui-monospace, monospace;
   --font-neon: var(--font-tilt), var(--font-roboto), sans-serif;
 
   /* What waits before it shows, so that a quick answer does not flash, and the current in a line that waits. */

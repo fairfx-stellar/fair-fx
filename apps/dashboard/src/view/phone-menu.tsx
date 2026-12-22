@@ -4,12 +4,12 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Dialog } from '../anthing/components/dialog/dialog';
 import { Icon } from './icon.tsx';
-import type { MenuLink } from './view.types.ts';
+import { MENU_LINKS } from './pages.constants.ts';
 
 const ROW = '-mx-2 flex min-h-[68px] items-center gap-4 rounded-box px-2 text-body text-ink no-underline hover:bg-layer-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink';
 
 /** What a phone keeps behind the button on top: the pages that are not tabs, and what leaves the dashboard. */
-export function PhoneMenu({ links }: { links: readonly MenuLink[] }) {
+export function PhoneMenu() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
@@ -23,9 +23,9 @@ export function PhoneMenu({ links }: { links: readonly MenuLink[] }) {
         onClick={() => setOpen(true)}>
         <Icon name="menu" size={24} />
       </button>
-      <Dialog open={open} onClose={close} title="More" actions={<p className="m-0 px-2 text-caption text-ink-2">Quotes, not executed trades.</p>}>
+      <Dialog open={open} onClose={close} title="More" actions={<p className="m-0 px-2 text-caption text-ink-2">Quotes, not executed trades. Swaps and limits run on Testnet for now.</p>}>
         <ul className="m-0 list-none p-0">
-          {links.map(({ title, text, href, icon, page = false }) => {
+          {MENU_LINKS.map(({ title, text, href, icon, page = false }) => {
             const row = (
               <>
                 <Icon name={icon} size={24} />
@@ -33,7 +33,7 @@ export function PhoneMenu({ links }: { links: readonly MenuLink[] }) {
                   <span className="font-medium">{title}</span>
                   <span className="text-ink-2">{text}</span>
                 </span>
-                <Icon name="keyboard_arrow_right" size={24} />
+                <Icon name="chevron_right" size={24} />
               </>
             );
 

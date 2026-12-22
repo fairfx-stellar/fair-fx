@@ -1,0 +1,41 @@
+.anth-switch { color: var(--anth-text); font-size: var(--anth-text-size); overflow-wrap: anywhere; }
+/* The whole row is the target, so a thumb does not have to find the switch. */
+.anth-switch label {
+  display: flex; align-items: center; gap: var(--anth-space-5); min-height: var(--anth-control-size);
+  padding: var(--anth-space-3) 0; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.anth-switch-text { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.anth-switch-label { font-weight: 500; }
+.anth-switch-help { color: var(--anth-text-2); font-size: var(--anth-small-size); }
+
+.anth-switch input {
+  --track: 24px; --knob: 18px; --inset: 3px;
+  position: relative; flex: none; width: 42px; height: var(--track); margin: 0; border-radius: var(--anth-radius-full);
+  appearance: none; background: color-mix(in oklab, var(--anth-text) 22%, transparent); cursor: inherit;
+  transition: background-color var(--anth-change);
+}
+@media (pointer: coarse) {
+  .anth-switch input { --track: 31px; --knob: 25px; width: 51px; }
+}
+.anth-switch input::before {
+  content: ""; position: absolute; top: var(--inset); left: var(--inset); width: var(--knob); height: var(--knob);
+  border-radius: var(--anth-radius-full); background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+  transition: left var(--anth-change) var(--anth-ease), width var(--anth-press) var(--anth-ease), background-color var(--anth-change);
+}
+.anth-switch input:checked { background: var(--anth-accent); }
+.anth-switch input:checked::before { left: calc(100% - var(--knob) - var(--inset)); background: var(--anth-on-accent); }
+/* A pressed knob stretches toward where it will go. */
+.anth-switch label:active input:not(:disabled)::before { width: calc(var(--knob) + 5px); }
+.anth-switch label:active input:checked:not(:disabled)::before { left: calc(100% - var(--knob) - 5px - var(--inset)); }
+.anth-switch input:focus-visible { outline: 2px solid transparent; }
+.anth-switch label:has(:focus-visible) .anth-switch-label { text-decoration-line: underline; text-decoration-thickness: var(--anth-focus-line); text-underline-offset: 4px; }
+.anth-switch label:has(:disabled) { opacity: 0.45; cursor: not-allowed; }
+
+.anth-switch-lost { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--anth-change) var(--anth-ease); }
+.anth-switch-lost[data-open="true"] { grid-template-rows: 1fr; }
+.anth-switch-lost > div { display: flex; align-items: center; gap: var(--anth-space-3); overflow: hidden; color: var(--anth-danger); font-size: var(--anth-small-size); }
+.anth-switch-lost button {
+  min-height: var(--anth-control-size); padding: 0; border: 0; background: none; color: inherit; font: inherit;
+  font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer;
+}
+.anth-switch-lost button:focus-visible { outline: 2px solid transparent; border-radius: var(--anth-radius-s); background: var(--anth-focus); text-decoration-thickness: var(--anth-focus-line); }

@@ -1,0 +1,32 @@
+.anth-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--anth-space-1); font-size: var(--anth-text-size); color: var(--anth-text); overflow-wrap: anywhere; }
+.anth-field label { font-weight: 500; }
+.anth-field label span { color: var(--anth-text-2); font-weight: 400; }
+.anth-field-box {
+  display: flex; align-items: center; gap: var(--anth-space-2);
+  min-height: var(--anth-control-size); padding: 0 var(--anth-space-3);
+  border-radius: var(--anth-radius-control); background: var(--anth-surface-2);
+  box-shadow: inset 0 0 0 1px transparent; cursor: text;
+  transition: box-shadow var(--anth-press), background-color var(--anth-press);
+}
+.anth-field-box > svg { flex: none; color: var(--anth-text-2); }
+@media (hover: hover) {
+  .anth-field-box:hover:not(:focus-within) { background: color-mix(in oklab, var(--anth-surface-2) 50%, var(--anth-focus)); }
+}
+/* The caret says where the text goes, so the box only fills a shade deeper. */
+.anth-field-box:focus-within { background: var(--anth-focus); }
+.anth-field[data-wrong="true"] .anth-field-box { box-shadow: inset 0 0 0 2px var(--anth-danger); }
+.anth-field input {
+  flex: 1; min-width: 0; align-self: stretch; padding: 0; border: 0; background: none;
+  color: inherit; caret-color: var(--anth-accent); font: inherit; outline: none; text-overflow: ellipsis;
+}
+.anth-field input::placeholder { color: var(--anth-text-2); opacity: 1; }
+
+.anth-field-note {
+  display: grid; grid-template-rows: 0fr; font-size: var(--anth-small-size); color: var(--anth-text-2);
+  transition: grid-template-rows var(--anth-change) var(--anth-ease);
+}
+.anth-field-note[data-open="true"] { grid-template-rows: 1fr; }
+.anth-field-note > div { display: flex; justify-content: space-between; gap: var(--anth-space-3); overflow: hidden; }
+.anth-field-note span { animation: anth-rise var(--anth-change) var(--anth-ease); }
+.anth-field[data-wrong="true"] .anth-field-note { color: var(--anth-danger); }
+.anth-field-count { flex: none; margin-left: auto; font-variant-numeric: tabular-nums; animation: none; }

@@ -24,6 +24,11 @@ export function formatPaid(decimal: string): string {
   return Number(decimal).toLocaleString(NUMBER_LOCALE, { minimumFractionDigits: AMOUNT_DIGITS, maximumFractionDigits: AMOUNT_DIGITS });
 }
 
+/** What reached a wallet, cut to cents and never rounded up: "9331.2284" is "9,331.22". */
+export function formatReceived(decimal: string): string {
+  return Number(decimal).toLocaleString(NUMBER_LOCALE, { minimumFractionDigits: AMOUNT_DIGITS, maximumFractionDigits: AMOUNT_DIGITS, roundingMode: 'trunc' });
+}
+
 /** A time the way every number on the dashboard carries it: "04:21 UTC". */
 export function clockTime(iso: string): string {
   return `${CLOCK.format(new Date(iso))} UTC`;

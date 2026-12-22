@@ -11,11 +11,17 @@ RUN npm install --global pnpm@12.23.0
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY packages/core/package.json packages/core/
 COPY packages/api-schema/package.json packages/api-schema/
+COPY packages/venues/package.json packages/venues/
+COPY packages/sdk/package.json packages/sdk/
 COPY apps/dashboard/package.json apps/dashboard/
 RUN pnpm install --frozen-lockfile --filter "@fair-fx/dashboard..."
 
 COPY packages/core packages/core
 COPY packages/api-schema packages/api-schema
+COPY packages/venues packages/venues
+COPY packages/sdk packages/sdk
+# The Testnet addresses the swap and limit pages use are built in.
+COPY config config
 COPY apps/dashboard apps/dashboard
 RUN pnpm --filter "@fair-fx/dashboard..." build
 

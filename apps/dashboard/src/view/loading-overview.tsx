@@ -16,6 +16,7 @@ import { PageFrame } from './page-frame.tsx';
 import type { Asked } from './params.ts';
 import { SizeKey } from './size-key.tsx';
 import { SlowNote } from './slow-note.tsx';
+import { SwapLink } from './swap-link.tsx';
 import { UnlitChart } from './unlit-chart.tsx';
 import { VenueMark } from './venue-mark.tsx';
 
@@ -37,6 +38,7 @@ export function OverviewShapes({ direction, limit, size, tokens: { input } }: As
               <Skeleton width={220} />
             </div>
           </div>
+          <SwapLink />
           <div className={ANSWER_PICTURE}>
             <div className={`relative min-w-0 pl-(--scale) ${SCALE}`} style={{ height: END_Y }}>
               <p className={`${SCALE_WORDS} text-caption font-medium text-ink-2`} style={{ top: FX_Y - 8 }}>FX rate</p>

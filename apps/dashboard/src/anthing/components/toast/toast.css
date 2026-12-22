@@ -1,0 +1,20 @@
+.anth-toasts {
+  position: fixed; left: 50%; bottom: max(var(--anth-space-5), env(safe-area-inset-bottom)); z-index: 20;
+  display: grid; justify-items: center; width: min(440px, 100vw - 32px); translate: -50%; pointer-events: none;
+}
+.anth-toast {
+  display: flex; align-items: center; gap: var(--anth-space-4); max-width: 100%; min-height: 44px; margin-top: var(--anth-space-2);
+  padding: var(--anth-space-1) var(--anth-space-4); border-radius: calc(var(--anth-radius-s) + var(--anth-space-1));
+  background: var(--anth-text); color: var(--anth-bg); box-shadow: 0 8px 24px var(--anth-shadow);
+  font-size: var(--anth-text-size); line-height: 1.4; overflow-wrap: anywhere; pointer-events: auto;
+  animation: anth-toast-in var(--anth-screen) var(--anth-spring);
+}
+.anth-toast > span { padding-block: var(--anth-space-2); }
+.anth-toast button {
+  flex: none; max-width: 40%; min-height: 36px; margin-right: calc(-1 * var(--anth-space-2)); padding: 0 var(--anth-space-2); border: 0; background: none; color: inherit;
+  font: inherit; font-weight: 600; text-align: start; text-decoration: underline; text-underline-offset: 4px; cursor: pointer;
+}
+.anth-toast button:focus-visible { outline: 2px solid transparent; border-radius: var(--anth-radius-s); background: color-mix(in oklab, currentColor 28%, transparent); text-decoration-thickness: var(--anth-focus-line); }
+.anth-toast[data-leaving="true"] { animation: anth-toast-out var(--anth-change) var(--anth-ease) forwards; }
+@keyframes anth-toast-in { from { opacity: 0; transform: translateY(100%) scale(0.95); } }
+@keyframes anth-toast-out { to { opacity: 0; transform: translateY(40%) scale(0.97); } }
