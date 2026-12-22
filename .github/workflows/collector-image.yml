@@ -1,0 +1,59 @@
+name: collector-image
+
+# Runs when something the image is built from changes: every package and app but the dashboard, which
+# .dockerignore keeps out.
+on:
+  pull_request:
+    paths:
+      - packages/**
+      - apps/api/**
+      - apps/collector/**
+      - config/**
+      - deploy/collector/**
+      - compose.yaml
+      - .dockerignore
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - tsconfig.base.json
+      - .github/workflows/collector-image.yml
+  push:
+    branches: [dev, prod]
+    paths:
+      - packages/**
+      - apps/api/**
+      - apps/collector/**
+      - config/**
+      - deploy/collector/**
+      - compose.yaml
+      - .dockerignore
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - tsconfig.base.json
+      - .github/workflows/collector-image.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: collector-image-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - run: docker build --file deploy/collector/Dockerfile --tag fairfx-collector .
+
+      - name: the image starts and refuses to run without a database
+        run: |
+          docker run --rm fairfx-collector 2> run.log || true
+          cat run.log
+          grep --quiet '"event":"run_failed".*DATABASE_URL' run.log
+
+      - name: compose.yaml is valid
+        run: docker compose config --quiet
