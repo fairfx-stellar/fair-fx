@@ -19,7 +19,7 @@ export function UnlitChart({ ladder, size }: { ladder: readonly string[]; size: 
   return (
     <div className={`relative min-h-[322px] flex-1 text-caption text-ink-2 ${ROOM}`} aria-hidden="true">
       <span className="absolute left-0 -translate-y-1/2 font-medium" style={{ top: FX_Y }}>FX rate</span>
-      <FxLine lit={false} y={FX_Y} className="right-(--right) left-(--left)" />
+      <FxLine lit={false} loading y={FX_Y} className="right-(--right) left-(--left)" />
       {LESS.map((percent) => (
         <div key={percent} className="absolute inset-x-0" style={{ top: `calc(${FX_Y}px + (100% - ${FX_Y + FOOT}px) * ${percent / DEEPEST})` }}>
           <span className="absolute left-0 -translate-y-1/2 whitespace-nowrap">{percent}% less</span>

@@ -1,6 +1,6 @@
 import { Direction } from '@fair-fx/core';
 import { HistoryRange } from '@fair-fx/dashboard/api';
-import { directionParam, firstValue, limitParam, rangeParam, sizeParam } from '@fair-fx/dashboard/view';
+import { askedOf, directionParam, firstValue, limitParam, rangeParam, sizeParam } from '@fair-fx/dashboard/view';
 
 const LADDER = ['100', '1000', '10000'];
 
@@ -29,5 +29,17 @@ describe('the choices kept in the address', () => {
   it('reads the range, 7 days unless it names another', () => {
     expect(rangeParam('30d')).toBe(HistoryRange.Month);
     expect(rangeParam('1y')).toBe(HistoryRange.Week);
+  });
+});
+
+describe('what a page that still loads is asked for', () => {
+  it('takes the choices of the address', () => {
+    const asked = askedOf(new URLSearchParams('direction=quote_to_base&limit=200&range=24h&size=500'));
+
+    expect(asked).toEqual({ direction: 'quote_to_base', limit: 200, range: '24h', size: '500', tokens: { input: 'EURC', output: 'USDC' } });
+  });
+
+  it('starts where a page starts when the address says nothing', () => {
+    expect(askedOf(new URLSearchParams())).toEqual({ direction: 'base_to_quote', limit: 100, range: '7d', size: '10000', tokens: { input: 'USDC', output: 'EURC' } });
   });
 });

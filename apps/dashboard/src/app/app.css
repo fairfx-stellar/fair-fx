@@ -31,6 +31,14 @@ html[data-look='fairfx'] {
   --anth-radius-control: 999px;
   --anth-radius-m: 12px;
   --anth-font: var(--font-roboto), system-ui, sans-serif;
+  --fx-draw: 900ms;
+}
+
+/* With less motion a line is there at once, as the catalog's own times are. */
+@media (prefers-reduced-motion: reduce) {
+  html[data-look='fairfx'] {
+    --fx-draw: 1ms;
+  }
 }
 
 @theme inline {
@@ -105,6 +113,27 @@ html[data-look='fairfx'] {
   --text-display--line-height: 1.08;
   --font-sans: var(--font-roboto), system-ui, sans-serif;
   --font-neon: var(--font-tilt), var(--font-roboto), sans-serif;
+
+  /* What waits before it shows, so that a quick answer does not flash, and the current in a line that waits. */
+  --ease-settle: var(--anth-ease);
+  --animate-late: late var(--anth-change) ease-out var(--anth-wait) both;
+  --animate-slow: late var(--anth-screen) ease-out 4s both;
+  --animate-marks: late var(--anth-change) ease-out calc(var(--fx-draw) * 0.6) both;
+  --animate-current: current calc(var(--anth-loop) * 2) linear infinite;
+  @keyframes late {
+    from {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+  @keyframes current {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(400%);
+    }
+  }
 
   /* By what they round: `rounded-s` and `rounded-l` are the start and the left side in Tailwind. */
   --radius-chip: var(--anth-radius-s);

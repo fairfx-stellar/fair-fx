@@ -5,7 +5,7 @@ const DOTS: Record<FreshnessTone, string> = {
   fresh: 'bg-accent',
   closed: 'bg-ink-2',
   stale: 'bg-warning',
-  loading: 'box-border border-2 border-outline',
+  loading: 'box-border animate-pulse border-2 border-outline motion-reduce:animate-none',
   failed: 'bg-danger',
 };
 

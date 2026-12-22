@@ -2,15 +2,19 @@
 
 import { useId } from 'react';
 import { type Box, placeLabels, runsOf, smoothPath } from '../curve/index.ts';
-import { formatAmount, venueLook, venueName } from '../display/index.ts';
+import { venueLook } from '../display/index.ts';
 import { DEEPEST_BPS, scaleOf } from '../history/index.ts';
+import { Current } from './current.tsx';
 import { LessAxis } from './less-axis.tsx';
+import { LitLine } from './lit-line.tsx';
+import { DRAWN, FOLLOWS } from './motion.constants.ts';
 import { SizeAxis } from './size-axis.tsx';
-import { labelsOf, lineBoxes, REACH_WIDTH, sizeLines, type SizeRow } from './size-lines.ts';
+import { labelsOf, lineBoxes, sizeLines, type SizeRow } from './size-lines.ts';
+import { SizeMarks } from './size-marks.tsx';
 import { Tube } from './tube.tsx';
+import { useChoice } from './use-choice.ts';
 import { useSize } from './use-size.ts';
-import { FX_CLASS, UNLIT_CLASS, VENUE_CLASS } from './venue.constants.ts';
-import { VenueMark } from './venue-mark.tsx';
+import { UNLIT_CLASS, VENUE_CLASS } from './venue.constants.ts';
 
 /** The size drawn before the chart is measured, that of the drawing. */
 const FIRST = { width: 1240, height: 404 };
@@ -34,61 +38,45 @@ interface SizeChartProps {
 /** What each venue pays as the swap grows, against the FX rate. The bright column is the size picked under it. */
 export function SizeChart({ rows, ladder, size, limitBps, lit, best }: SizeChartProps) {
   const [box, { width, height }] = useSize(FIRST);
+  // Every size is in `rows` already, so the column goes to the one picked before the server answers.
+  const [shown, choose] = useChoice('size', size);
   const clip = useId();
   const narrow = width < NARROW;
   const plot = { left: narrow ? 56 : 72, right: width - (narrow ? 12 : 36), top: 16, bottom: height - 48 };
   const over = Math.min(OVER[1], Math.max(OVER[0], ...rows.flatMap((row) => row.gaps.map((gap) => -(gap ?? 0)))));
   const y = scaleOf([over, -DEEPEST_BPS], [plot.top + 14, plot.bottom]);
-  const lines = sizeLines(rows, ladder, size, { plot, y });
+  const lines = sizeLines(rows, ladder, shown, { plot, y });
   const labels = narrow ? new Map<string, Box>() : placeLabels(labelsOf(lines, lit), { x: plot.left, y: 0, width: width - plot.left, height: plot.bottom + 4 }, lineBoxes(lines, plot, y(0)));
   const column = lines.columnX;
   const columnWidth = narrow ? 24 : 72;
+  // New numbers are other lines, so they are drawn anew; a new size or limit leaves them as they are.
+  const drawing = rows.map(({ venue, gaps }) => `${venue} ${gaps.join()}`).join(' ');
 
   return (
     <div className="relative min-h-[322px] flex-1 overflow-x-clip" ref={box}>
-      {lit ? <div className="absolute bg-linear-to-t from-column to-column-low" style={{ left: column - columnWidth / 2, width: columnWidth, top: plot.top, bottom: 32 }} /> : null}
+      {lit ? <div className={`absolute left-0 bg-linear-to-t from-column to-column-low transition-transform ${FOLLOWS}`} style={{ transform: `translateX(${column - columnWidth / 2}px)`, width: columnWidth, top: plot.top, bottom: 32 }} /> : null}
       <svg className="absolute inset-0 overflow-visible" width={width} height={height} role="img" aria-label="What each venue pays as the swap grows, against the FX rate. The Compare page has every number.">
-        <clipPath id={clip}>
-          <rect x={0} y={0} width={width} height={plot.bottom} />
-        </clipPath>
         <LessAxis plot={plot} ticks={TICKS} limitBps={limitBps} y={y} lit={lit} />
-        <Tube d={`M${plot.left},${y(0)}H${plot.right}`} look={lit ? FX_CLASS : UNLIT_CLASS} widths={[5, 1.8]} />
-        {lines.venues.map((line) => (
-          <Tube
-            key={line.venue}
-            d={runsOf(line.points).map(smoothPath).join('')}
-            look={lit ? VENUE_CLASS[venueLook(line.venue)] : UNLIT_CLASS}
-            widths={[4, 1.4]}
-            bright={line.venue === best}
-            clip={clip}
-          />
-        ))}
-        {lit
-          ? lines.venues.map((line) => (
-              <g key={line.venue} className="stroke-surface-1">
-                {line.chosen && line.chosen.y <= plot.bottom ? <circle className={VENUE_CLASS[venueLook(line.venue)].fill} cx={line.chosen.x} cy={line.chosen.y} r={5} strokeWidth={2} /> : null}
-                {line.reach ? <circle className={`fill-surface-1 ${VENUE_CLASS[venueLook(line.venue)].tube}`} cx={line.reach.x} cy={line.reach.y} r={7} strokeWidth={3} /> : null}
-              </g>
-            ))
-          : null}
-        {narrow ? lines.venues.map(({ venue, end }) => (end ? <VenueMark key={venue} venue={venue} faded={!lit} at={end} /> : null)) : null}
-        {lines.venues.map((line) => {
-          const [name, reach] = [labels.get(line.venue), labels.get(`${line.venue} reach`)];
-
-          return (
-            <g key={line.venue} className="fill-ink font-medium">
-              {name ? <text className="text-[13px]" x={name.x} y={name.y + name.height / 2} dy="0.35em">{venueName(line.venue)}</text> : null}
-              {reach ? (
-                <>
-                  <rect className="fill-surface-1" {...reach} rx={6} />
-                  <text className="text-caption tabular-nums" x={reach.x + REACH_WIDTH / 2} y={reach.y + reach.height / 2} dy="0.35em" textAnchor="middle">Safe to {formatAmount(line.safeSize)}</text>
-                </>
-              ) : null}
-            </g>
-          );
-        })}
+        <LitLine plot={plot} y={y(0)} lit={lit} widths={[5, 1.8]} />
+        <g key={drawing} className="transition-opacity duration-(--anth-change) group-data-[busy~=direction]/page:opacity-50 group-data-[busy~=direction]/page:delay-(--anth-wait)">
+          <clipPath id={clip}>
+            <rect className={DRAWN} x={0} y={0} width={width} height={plot.bottom} />
+          </clipPath>
+          {lines.venues.map((line) => (
+            <Tube
+              key={line.venue}
+              d={runsOf(line.points).map(smoothPath).join('')}
+              look={lit ? VENUE_CLASS[venueLook(line.venue)] : UNLIT_CLASS}
+              widths={[4, 1.4]}
+              bright={line.venue === best}
+              clip={clip}
+            />
+          ))}
+          <SizeMarks venues={lines.venues} labels={labels} lit={lit} narrow={narrow} bottom={plot.bottom} />
+        </g>
       </svg>
-      <SizeAxis ladder={ladder} size={size} narrow={narrow} plot={plot} />
+      {lit ? <Current whenBusy className="h-[5px]" style={{ left: plot.left, width: plot.right - plot.left, top: y(0) - 2.5 }} /> : null}
+      <SizeAxis ladder={ladder} shown={shown} onChoose={choose} narrow={narrow} plot={plot} />
     </div>
   );
 }

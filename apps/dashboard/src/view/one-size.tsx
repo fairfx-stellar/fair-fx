@@ -35,8 +35,8 @@ export function OneSize({ answer, limitBps, fair, best }: OneSizeProps) {
     <div className="relative min-w-0 pl-[92px] @max-[960px]/card:pl-0" style={{ height: END_Y }}>
       {judged ? (
         <>
-          <div className="absolute right-0 bottom-0 left-[92px] rounded-b-box bg-linear-to-b from-undone to-undone-low @max-[960px]/card:left-0" style={{ top: limitY }} />
-          <div className="absolute right-0 left-[92px] h-[1.5px] bg-[repeating-linear-gradient(90deg,var(--color-danger)_0_6px,transparent_6px_12px)] @max-[960px]/card:left-0" style={{ top: limitY }} />
+          <div className="absolute right-0 bottom-0 left-[92px] rounded-b-box bg-linear-to-b from-undone to-undone-low transition-[top] duration-(--anth-screen) ease-settle @max-[960px]/card:left-0" style={{ top: limitY }} />
+          <div className="absolute right-0 left-[92px] h-[1.5px] bg-[repeating-linear-gradient(90deg,var(--color-danger)_0_6px,transparent_6px_12px)] transition-[top] duration-(--anth-screen) ease-settle @max-[960px]/card:left-0" style={{ top: limitY }} />
           <p className="absolute bottom-[10px] left-[104px] m-0 text-caption text-danger @max-[960px]/card:left-3">Past your limit</p>
           <p className="absolute left-0 m-0 text-caption font-medium text-danger @max-[960px]/card:hidden" style={{ top: Math.max(LIMIT_LABEL_FROM, limitY - 9) }}>
             {percentOf(limitBps)} less

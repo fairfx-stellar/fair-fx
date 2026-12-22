@@ -1,5 +1,5 @@
-import { LoadingPage } from '../../../../view/loading-page.tsx';
+import { LoadingCompare } from '../../../../view/loading-compare.tsx';
 
 export default function CompareLoading() {
-  return <LoadingPage title="Compare" cards={[732]} />;
+  return <LoadingCompare />;
 }

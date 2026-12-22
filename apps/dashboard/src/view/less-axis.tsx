@@ -1,3 +1,4 @@
+import { FOLLOWS } from './motion.constants.ts';
 import { shortPercent } from './tick-words.ts';
 
 /** Where the plot of a chart sits, in pixels. */
@@ -41,7 +42,7 @@ export function LessAxis({ plot, ticks, limitBps, y, lit }: LessAxisProps) {
       <text className={`font-medium ${lit ? 'fill-accent' : 'fill-ink-2'} ${LABEL}`} x={0} y={fxY} dy="0.35em">
         FX rate
       </text>
-      {lit ? <line className="stroke-danger" x1={plot.left} x2={plot.right} y1={limitY} y2={limitY} strokeWidth={1.5} strokeDasharray="6 6" /> : null}
+      {lit ? <line className={`stroke-danger transition-transform ${FOLLOWS}`} style={{ transform: `translateY(${limitY}px)` }} x1={plot.left} x2={plot.right} strokeWidth={1.5} strokeDasharray="6 6" /> : null}
       <text className={`font-medium ${lit ? 'fill-danger' : 'fill-ink-2'} ${LABEL}`} x={0} y={limitLabelY} dy="0.35em">
         {shortPercent(-limitBps)}
       </text>

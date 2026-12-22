@@ -1,6 +1,6 @@
 import { Direction } from '@fair-fx/core';
 import { HistoryRange } from '../api/index.ts';
-import { DEFAULT_LIMIT_BPS, LIMITS_BPS } from '../display/index.ts';
+import { DEFAULT_LIMIT_BPS, DEFAULT_SIZE, FIRST_LADDER, FIRST_PAIR, LIMITS_BPS, swapTokens } from '../display/index.ts';
 
 /** The first value of a query parameter, if any. */
 export function firstValue(value: string | string[] | undefined): string | undefined {
@@ -31,4 +31,20 @@ export function rangeParam(value: string | string[] | undefined): HistoryRange {
   const asked = firstValue(value);
 
   return Object.values(HistoryRange).find((range) => range === asked) ?? HistoryRange.Week;
+}
+
+/** What the address asks for, for a page that has no answer yet. */
+export type Asked = ReturnType<typeof askedOf>;
+
+/** The choices in `query`, each at its first value where the address says nothing. */
+export function askedOf(query: Pick<URLSearchParams, 'get'>) {
+  const direction = directionParam(query.get('direction') ?? undefined);
+
+  return {
+    direction,
+    limit: limitParam(query.get('limit') ?? undefined),
+    range: rangeParam(query.get('range') ?? undefined),
+    size: sizeParam(query.get('size') ?? undefined, FIRST_LADDER, DEFAULT_SIZE),
+    tokens: swapTokens(FIRST_PAIR, direction),
+  };
 }
