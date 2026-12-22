@@ -115,6 +115,8 @@ export interface GuardContract {
 export interface GuardWriter {
   /** Sets the owner's policy for the direction of `key`, replacing any. Rejects with a GuardRefusalError when the guard refuses. */
   setPolicy(key: GuardKey, policy: GuardPolicy): Promise<SentTransaction>;
+  /** Removes the owner's policy for the direction of `key`. Rejects with a GuardRefusalError, `NoPolicy` when there is none. */
+  removePolicy(key: GuardKey): Promise<SentTransaction>;
 }
 
 /** `guarded_swap` of one deployed `fx_guard` over one venue, signed by the user and sent. */

@@ -63,6 +63,11 @@ export function writeGuardPolicy(
   return refusalOutcome(() => writer.setPolicy(key, policy));
 }
 
+/** Removes the owner's policy for the direction of `key`, or the refusal, `NoPolicy` when there is none. Other failures are thrown. */
+export function removeGuardPolicy(writer: GuardWriter, key: GuardKey): Promise<GuardOutcome<SentTransaction>> {
+  return refusalOutcome(() => writer.removePolicy(key));
+}
+
 /** Swaps through `guarded_swap` and gives what it measured, or the guard's refusal. Other failures are thrown. */
 export async function swapThroughGuard(swapper: GuardSwapper, swap: GuardSwap): Promise<GuardOutcome<SwapReceipt>> {
   const outcome = await refusalOutcome(() => swapper.swap(swap));

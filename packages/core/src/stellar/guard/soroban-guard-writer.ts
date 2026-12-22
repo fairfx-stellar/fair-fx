@@ -10,5 +10,6 @@ export function sorobanGuardWriter(network: GuardWriterNetwork, guardId: string,
   return {
     setPolicy: async (key, policy) =>
       (await send(key.owner, 'set_policy', ...guardKeyArgs(key), policyToScVal(policy))).transaction,
+    removePolicy: async (key) => (await send(key.owner, 'remove_policy', ...guardKeyArgs(key))).transaction,
   };
 }

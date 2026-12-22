@@ -5,5 +5,4 @@ export { sendAndPoll, type AppliedTransaction, type TransactionSubmitter } from 
 export { sendOperation, type OperationServer } from './send-operation.ts';
 export { submitAndWait } from './submit-and-wait.ts';
 export { SignerError } from './signer.error.ts';
-export { TRANSACTION_TIMEOUT_SECONDS } from './transaction.constants.ts';
 export { TransactionError } from './transaction.error.ts';
