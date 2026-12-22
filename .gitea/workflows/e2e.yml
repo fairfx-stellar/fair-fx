@@ -10,6 +10,7 @@ name: e2e
 on:
   push:
     branches: [dev]
+    paths: [tests/e2e/**, packages/core/**, packages/sdk/**, packages/venues/**, config/**, pnpm-lock.yaml, .gitea/workflows/e2e.yml]
   pull_request:
     paths: [tests/e2e/**, config/networks.json, .gitea/workflows/e2e.yml]
   workflow_dispatch:

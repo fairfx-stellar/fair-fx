@@ -1,5 +1,7 @@
 name: ci
 
+# The checks are steps of one job: each takes seconds, and a job of its own would spend longer installing.
+# What only some changes can break has a workflow of its own: contracts, collector-image and e2e.
 on:
   pull_request:
   push:
@@ -13,77 +15,48 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  secrets:
-    uses: ./.github/workflows/gitleaks.yml
-
-  repo:
-    name: ${{ matrix.check }}
-    strategy:
-      fail-fast: false
-      matrix:
-        check: [audit, lint, typecheck, deps]
-    uses: ./.github/workflows/pnpm.yml
-    with:
-      run: pnpm run ${{ matrix.check }}
-
-  test:
-    name: ${{ matrix.package }}
-    strategy:
-      fail-fast: false
-      matrix:
-        package: [core, venues, db, api-schema, sdk, cli, collector, api, dashboard, e2e]
-    uses: ./.github/workflows/pnpm.yml
-    with:
-      run: pnpm --filter @fair-fx/${{ matrix.package }} test
-
-  dashboard:
-    name: dashboard build
-    uses: ./.github/workflows/pnpm.yml
-    with:
-      # Next reads the workspace packages from dist, so they are built first.
-      run: pnpm --filter "@fair-fx/dashboard..." build
-
-  contracts:
-    name: ${{ matrix.check }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - check: fmt
-            run: cargo fmt --all --check
-          - check: clippy
-            run: cargo clippy --all-targets -- -D warnings
-          - check: test
-            run: cargo test
-          - check: build
-            run: stellar contract build
-            stellar-cli: true
-    uses: ./.github/workflows/cargo.yml
-    with:
-      run: ${{ matrix.run }}
-      stellar-cli: ${{ matrix.stellar-cli || false }}
-
-  image:
-    name: collector image
+  checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
 
-      - run: docker build --file deploy/collector/Dockerfile --tag fairfx-collector .
+      - uses: pnpm/action-setup@v6
 
-      - name: the image starts and refuses to run without a database
-        run: |
-          docker run --rm fairfx-collector 2> run.log || true
-          cat run.log
-          grep --quiet '"event":"run_failed".*DATABASE_URL' run.log
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
 
-      - name: compose.yaml is valid
-        run: docker compose config --quiet
+      - run: pnpm install --frozen-lockfile
+        id: install
 
-  ci:
-    if: always()
-    needs: [secrets, repo, test, dashboard, contracts, image]
-    uses: ./.github/workflows/gate.yml
-    with:
-      results: ${{ toJSON(needs) }}
+      # Each check runs even when one before it failed, so one run shows everything there is to fix.
+      - run: pnpm run audit
+      - run: pnpm lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+      - run: pnpm typecheck
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+      - run: pnpm deps
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+      - run: pnpm -r --no-bail run test
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+
+      # Next reads the workspace packages from dist, so they are built first.
+      - name: dashboard build
+        run: pnpm --filter "@fair-fx/dashboard..." build
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # HEAD only: by default gitleaks scans every fetched branch, so one unmerged branch would fail every run.
+      - name: scan the history of the commit under test
+        run: >-
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1
+          git /repo --config /repo/.gitleaks.toml --log-opts=HEAD --redact --verbose --no-banner --exit-code 1

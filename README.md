@@ -76,13 +76,20 @@ pnpm check
 `pnpm check` runs audit, lint, typecheck, the dependency rules and the tests. The tests of `packages/db`,
 `apps/collector` and `apps/api` start a Postgres server in a container, so Docker has to be running.
 
-CI runs on git.anth.ing, which reads `.gitea/workflows` only. The `ci` workflow runs on every pull
-request and every push to `dev`: one job per repo check, one test job per package and the contract
-checks (format, clippy, tests, wasm build), a scan for secrets and a build of the collector image.
-Each job gets the Docker daemon that runs inside the runner's container, not the host's. The `e2e`
-workflow runs the rule matrix on testnet (`pnpm e2e:testnet`) on every push to `dev`, on a pull request
-that changes `tests/e2e`, and by hand, and writes its table to the run's summary. The `smoke` workflow
-runs every night (see Commands). `.github/workflows` holds the same workflows for GitHub Actions.
+CI runs on git.anth.ing, which reads `.gitea/workflows` only. A pull request and a push to `dev` run the
+`ci` workflow, in two jobs: `checks` (audit, lint, typecheck, the dependency rules, every test and the
+dashboard build) and `secrets` (a scan for secrets). The other workflows run only when something they
+cover changes:
+
+| Workflow | Runs when a change touches | What it does |
+| --- | --- | --- |
+| `contracts` | `contracts/`, `spec/vectors/` | format, clippy, tests, wasm build |
+| `collector-image` | a package, the API, the collector, `config/` | builds the collector image and starts it |
+| `e2e` | `tests/e2e/`, `config/networks.json`; on `dev` also `core`, `sdk`, `venues` and the rest of `config/` | the rule matrix on testnet (`pnpm e2e:testnet`), its table in the run's summary |
+
+`e2e` also runs by hand. Each job gets the Docker daemon that runs inside the runner's container, not the
+host's. The `smoke` workflow runs every night (see Commands). `.github/workflows` holds the same workflows
+for GitHub Actions.
 
 ## Commands
 
@@ -394,7 +401,7 @@ fair-fx/
 │   └── fixtures/            answers recorded from the real venues, replayed by the unit tests
 ├── .gitea/
 │   ├── scripts/             installs a pinned stellar-cli for CI
-│   └── workflows/           CI on git.anth.ing: repo checks, one test job per package, the dashboard build, the contract checks, the collector image and a scan for secrets; the rule matrix on testnet; a nightly smoke run
+│   └── workflows/           CI on git.anth.ing: the checks and a scan for secrets on every change; the contracts, the collector image and the rule matrix on testnet when they change; a nightly smoke run
 └── .github/
     └── workflows/           CI on GitHub Actions: the same workflows
 ```

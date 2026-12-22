@@ -1,8 +1,8 @@
 name: ci
 
-# .github/workflows/ci.yml for git.anth.ing, which reads .gitea/workflows only. Its runner hands each job
-# the Docker daemon inside the runner container, so the secret scan, the collector image and the db and
-# collector tests (each starts its own Postgres) run here too.
+# .github/workflows/ci.yml for git.anth.ing, which reads .gitea/workflows only. Its runner takes one job
+# at a time and each job spends about 20 seconds installing, so the checks are steps of one job.
+# What only some changes can break has a workflow of its own: contracts, collector-image and e2e.
 on:
   pull_request:
   push:
@@ -16,79 +16,55 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  secrets:
-    uses: ./.gitea/workflows/gitleaks.yml
-
-  repo:
-    name: ${{ matrix.check }}
-    strategy:
-      fail-fast: false
-      matrix:
-        check: [audit, lint, typecheck, deps]
-    uses: ./.gitea/workflows/pnpm.yml
-    with:
-      run: pnpm run ${{ matrix.check }}
-
-  test:
-    name: ${{ matrix.package }}
-    strategy:
-      fail-fast: false
-      matrix:
-        package: [core, venues, db, api-schema, sdk, cli, collector, api, dashboard, e2e]
-    uses: ./.gitea/workflows/pnpm.yml
-    with:
-      run: pnpm --filter @fair-fx/${{ matrix.package }} test
-
-  dashboard:
-    name: dashboard build
-    uses: ./.gitea/workflows/pnpm.yml
-    with:
-      # Next reads the workspace packages from dist, so they are built first.
-      run: pnpm --filter "@fair-fx/dashboard..." build
-
-  contracts:
-    name: ${{ matrix.check }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - check: fmt
-            run: cargo fmt --all --check
-          - check: clippy
-            run: cargo clippy --all-targets -- -D warnings
-          - check: test
-            run: cargo test
-          - check: build
-            run: stellar contract build
-    uses: ./.gitea/workflows/cargo.yml
-    with:
-      run: ${{ matrix.run }}
-
-  image:
-    name: collector image
+  checks:
     runs-on: ubuntu-latest
-    # The runner's own copy of its default image is damaged: files in it are empty, the buildx and compose
-    # plugins among them, so `docker compose` does not run. This image shares no layer with that one.
-    container:
-      image: docker.gitea.com/runner-images:ubuntu-24.04-v26.12.16
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: https://github.com/actions/checkout@v7
 
-      - run: docker build --file deploy/collector/Dockerfile --tag fairfx-collector .
+      - uses: https://github.com/pnpm/action-setup@v6
 
-      - name: the image starts and refuses to run without a database
+      - uses: https://github.com/actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+        id: install
+
+      # Each check runs even when one before it failed, so one run shows everything there is to fix.
+      - run: pnpm run audit
+      - run: pnpm lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+      - run: pnpm typecheck
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+      - run: pnpm deps
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+      - run: pnpm -r --no-bail run test
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+
+      # Next reads the workspace packages from dist, so they are built first.
+      - name: dashboard build
+        run: pnpm --filter "@fair-fx/dashboard..." build
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: https://github.com/actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # HEAD only: by default gitleaks scans every fetched branch, so one unmerged branch would fail every run.
+      # The job's Docker is a daemon inside the runner container, so `docker run -v "$PWD:/repo"` would mount
+      # that daemon's empty folder, not the checkout. The checkout is copied into the container instead.
+      - name: scan the history of the commit under test
+        shell: bash
         run: |
-          docker run --rm fairfx-collector 2> run.log || true
-          cat run.log
-          grep --quiet '"event":"run_failed".*DATABASE_URL' run.log
-
-      - name: compose.yaml is valid
-        run: docker compose config --quiet
-
-  ci:
-    if: always()
-    needs: [secrets, repo, test, dashboard, contracts, image]
-    uses: ./.gitea/workflows/gate.yml
-    with:
-      results: ${{ toJSON(needs) }}
+          scan=$(docker create ghcr.io/gitleaks/gitleaks:v8.30.1 \
+            git /repo --config /repo/.gitleaks.toml --log-opts=HEAD --redact --verbose --no-banner --exit-code 1)
+          trap 'docker rm "$scan" > /dev/null' EXIT
+          docker cp . "$scan:/repo"
+          docker start --attach "$scan"
+          exit "$(docker inspect "$scan" --format '{{.State.ExitCode}}')"
