@@ -5,7 +5,7 @@ export function Notice({ kind, title, text }: { kind: 'info' | 'warning'; title:
   const warning = kind === 'warning';
 
   return (
-    <div role="status" className={`flex items-center gap-4 rounded-card px-[20px] py-3 ${warning ? 'bg-warning-low' : 'bg-surface-2'}`}>
+    <div role="status" className={`flex items-center gap-4 rounded-card px-[20px] py-3 max-md:-order-1 max-md:px-4 ${warning ? 'bg-warning-low' : 'bg-surface-2'}`}>
       <Icon name={kind} size={24} className={warning ? 'text-warning' : ''} />
       <div className="grid gap-[2px]">
         <p className="m-0 font-medium">{title}</p>

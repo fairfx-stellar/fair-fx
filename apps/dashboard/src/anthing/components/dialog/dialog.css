@@ -1,0 +1,47 @@
+html:has(.anth-dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
+/* The buttons sit space-4 from its corners: its radius is theirs plus that. */
+.anth-dialog {
+  --round: calc(var(--anth-control-round) + var(--anth-space-4));
+  position: fixed; inset: 0; z-index: 10; width: min(440px, 100vw - 48px); max-width: none; max-height: min(640px, 100dvh - 48px);
+  margin: auto; padding: 0; border: 0; border-radius: var(--round); overflow: hidden;
+  background: var(--anth-solid); color: var(--anth-text); box-shadow: 0 24px 64px var(--anth-shadow);
+  opacity: 0; transform: scale(0.96);
+  transition: opacity var(--anth-change) var(--anth-ease), transform var(--anth-change) var(--anth-ease), display var(--anth-change) allow-discrete, overlay var(--anth-change) allow-discrete;
+}
+.anth-dialog[open] { opacity: 1; transform: none; }
+@starting-style {
+  .anth-dialog[open] { opacity: 0; transform: scale(0.96); }
+}
+.anth-dialog::backdrop {
+  background: rgb(0 0 0 / 0.4); opacity: 0;
+  transition: opacity var(--anth-change), display var(--anth-change) allow-discrete, overlay var(--anth-change) allow-discrete;
+}
+.anth-dialog[open]::backdrop { opacity: 1; }
+@starting-style {
+  .anth-dialog[open]::backdrop { opacity: 0; }
+}
+
+.anth-dialog-body { display: flex; flex-direction: column; max-height: inherit; overflow-wrap: anywhere; }
+.anth-dialog header { flex: none; padding: var(--anth-space-5) var(--anth-space-5) var(--anth-space-2); }
+.anth-dialog h2 { margin: 0; font-family: var(--anth-title-font, inherit); font-size: var(--anth-title-size); font-weight: var(--anth-title-weight); line-height: 1.4; text-wrap: balance; }
+.anth-dialog-content { overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--anth-space-5); color: var(--anth-text-2); font-size: var(--anth-text-size); line-height: 1.5; }
+.anth-dialog footer { flex: none; display: flex; justify-content: flex-end; gap: var(--anth-space-2); padding: var(--anth-space-5) var(--anth-space-4) var(--anth-space-4); }
+.anth-dialog-grip { display: none; }
+
+/* A phone: the sheet comes from the thumb, and the main action is on top, the widest thing in reach. */
+@media (max-width: 640px) {
+  .anth-dialog {
+    width: 100%; max-height: calc(100dvh - 48px); margin: auto 0 0; border-radius: var(--round) var(--round) 0 0;
+    opacity: 1; transform: translateY(100%); transition-duration: var(--anth-screen);
+  }
+  .anth-dialog[open] { transform: translateY(var(--pull, 0px)); }
+  .anth-dialog[data-pulled="true"] { transition: none; }
+  @starting-style {
+    .anth-dialog[open] { opacity: 1; transform: translateY(100%); }
+  }
+  .anth-dialog header { touch-action: none; padding-top: var(--anth-space-3); }
+  .anth-dialog-grip { display: block; width: 36px; height: 5px; margin: 0 auto var(--anth-space-4); border-radius: var(--anth-radius-full); background: var(--anth-border); }
+  .anth-dialog header h2:first-child { padding-top: var(--anth-space-3); }
+  .anth-dialog footer { flex-direction: column-reverse; padding-bottom: max(var(--anth-space-4), env(safe-area-inset-bottom)); }
+  .anth-dialog footer > * { width: 100%; }
+}

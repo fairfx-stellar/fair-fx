@@ -32,10 +32,10 @@ export function BestAnswer({ answer, tokens }: { answer: RatesResponse; tokens: 
     <div className={`@container min-w-0 ${NUMBERS}`}>
       <p className="m-0 text-lead text-ink-2">{judged ? `${size} gets you at most` : `For ${size}, the last run said`}</p>
       <p key={best.amount_out} className={`mt-1 mb-0 flex items-baseline gap-3 font-neon whitespace-nowrap ${APPEAR}`}>
-        <span className={`text-[length:min(var(--text-display),16cqi)] leading-[1.08] ${judged ? FIGURE_LIT[venueLook(best.venue)] : ''}`}>{formatPaid(best.amount_out)}</span>
-        <span className="text-title text-ink-2">{tokens.output}</span>
+        <span className={`text-[length:min(var(--text-display),16cqi)] leading-[1.08] max-md:text-[length:min(var(--text-display-phone),16cqi)] ${judged ? FIGURE_LIT[venueLook(best.venue)] : ''}`}>{formatPaid(best.amount_out)}</span>
+        <span className="text-title text-ink-2 max-md:text-[22px]">{tokens.output}</span>
       </p>
-      <p className="mt-1 mb-0 flex items-center gap-2 text-lead font-medium">
+      <p className="mt-1 mb-0 flex items-center gap-2 text-lead font-medium max-md:items-baseline">
         <VenueMark venue={best.venue} />
         <span className="text-pretty">
           on {venueName(best.venue)}

@@ -9,7 +9,7 @@ interface SizeMarksProps {
   readonly venues: readonly SizeLine[];
   readonly labels: ReadonlyMap<string, Box>;
   readonly lit: boolean;
-  /** With no room for words each line ends in the mark of its venue. */
+  /** With no room for words each line ends in the mark of its venue, and how far it is safe is said under the chart. */
   readonly narrow: boolean;
   /** The end of the plot, in pixels from the top: a point under it is not shown. */
   readonly bottom: number;
@@ -30,7 +30,7 @@ export function SizeMarks({ venues, labels, lit, narrow, bottom }: SizeMarksProp
         return (
           <g key={venue}>
             {lit && chosen && chosen.y <= bottom ? <circle key={`size ${chosen.x}`} className={`stroke-surface-1 ${look.fill} ${APPEAR}`} cx={chosen.x} cy={chosen.y} r={5} strokeWidth={2} /> : null}
-            {lit && reach ? <circle key={`reach ${safeSize}`} className={`fill-surface-1 ${look.tube} ${APPEAR}`} cx={reach.x} cy={reach.y} r={7} strokeWidth={3} /> : null}
+            {lit && reach && !narrow ? <circle key={`reach ${safeSize}`} className={`fill-surface-1 ${look.tube} ${APPEAR}`} cx={reach.x} cy={reach.y} r={7} strokeWidth={3} /> : null}
             {narrow && end ? <VenueMark venue={venue} faded={!lit} at={end} /> : null}
             {name ? <text className="fill-ink text-[13px] font-medium" x={name.x} y={name.y + name.height / 2} dy="0.35em">{venueName(venue)}</text> : null}
             {reachWords ? (

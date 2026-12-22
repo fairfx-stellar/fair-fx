@@ -276,6 +276,12 @@ pnpm --filter @fair-fx/dashboard dev           # the same, rebuilt on each chang
 - The green line is always the FX rate, a venue under it pays less, and the dashed line is the limit. A
   run that cannot be judged, or a page that could not load, has its lines unlit. A venue has a shape and
   a name beside its colour: a circle for SDEX, a square for Aquarius, a triangle for Soroswap.
+- Under 840 pixels a page has the drawing of a phone: the name and the menu on top, the pages as tabs that
+  stay while the page scrolls, and the choices as wide as the screen. The menu holds About, the API
+  reference, the source code and the CSV. The answer stands over its picture, the sizes slide under the
+  chart, the comparison keeps every venue in view with the FX rate under each size, and a finger on the
+  history moves the reading over it. Every control takes a finger of 48 pixels. A part that needs room
+  follows the width of its card instead, so it fits a narrow window too.
 - A page that loads already has its headings, its choices and the names of the venues, and a current runs
   along the unlit FX line. With the numbers the light comes on and the lines are drawn. A new choice shows
   at once, and the numbers before it are dimmed until its own are there. No amount or line is shown on its
@@ -285,11 +291,12 @@ pnpm --filter @fair-fx/dashboard dev           # the same, rebuilt on each chang
   its sender saw.
 - The server asks the API, not the browser, and keeps each answer: a minute for the latest run, 5
   minutes for a history. The API limits requests per address, and every visitor shares the server's.
-  The CSV link goes from the browser to the API, so each visitor's downloads count against their own address.
+  The CSV link goes from the browser to the API (`/csv` leads there), so each visitor's downloads count
+  against their own address.
 - The page is styled with Tailwind, whose theme in `src/app/app.css` holds the look's colours, type,
   spacing and radii (`text-ink-2`, `gap-5`, `rounded-card`); there is a dark look only. The button, the
-  table, the checkbox and the loading shapes are the design catalog's, from design.anth.ing. Tailwind's
-  reset is left out, so those parts look as they came. No other CSS is written.
+  table, the checkbox, the dialog and the loading shapes are the design catalog's, from design.anth.ing.
+  Tailwind's reset is left out, so those parts look as they came. No other CSS is written.
 - The parts under `src/anthing/` are copied as they are, with the catalog's `add.sh`; the lint rules for
   the rest of the repo do not apply to them. For them the dashboard's `tsconfig.json` also turns off
   `exactOptionalPropertyTypes` and `noUncheckedIndexedAccess`.

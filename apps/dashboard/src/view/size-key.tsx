@@ -1,20 +1,29 @@
-import { formatAmount, venueName } from '../display/index.ts';
-import type { SizeRow } from './size-lines.ts';
+import type { ReactNode } from 'react';
+import { venueName } from '../display/index.ts';
+import { LimitChoice } from './limit-choice.tsx';
 import { VenueMark } from './venue-mark.tsx';
 
-/** Under a narrow chart, whose lines leave no room for words: whose mark is whose, and how far each venue is safe. */
-export function SizeKey({ rows, lit }: { rows: readonly SizeRow[]; lit: boolean }) {
+interface SizeKeyProps {
+  /** What each venue says beside its name: the largest size inside the limit. */
+  readonly venues: readonly { readonly venue: string; readonly size: ReactNode }[];
+  readonly limitBps: number;
+  readonly faded?: boolean;
+}
+
+/** Under a narrow chart, whose lines leave no room for words: the limit, whose mark is whose, and how far each venue is safe. */
+export function SizeKey({ venues, limitBps, faded = false }: SizeKeyProps) {
   return (
-    <ul className="m-0 hidden list-none grid-cols-3 gap-3 p-0 @max-[760px]/card:grid">
-      {rows.map(({ venue, safeSize }) => (
-        <li key={venue}>
-          <span className="flex items-center gap-2 text-body font-medium">
-            <VenueMark venue={venue} faded={!lit} />
+    <div className="mt-1 hidden gap-3 border-0 border-t border-solid border-outline-low pt-4 @max-[780px]/card:grid">
+      <LimitChoice limitBps={limitBps} title="The largest swap inside your limit" />
+      <ul className="m-0 grid list-none gap-[10px] p-0">
+        {venues.map(({ venue, size }) => (
+          <li key={venue} className="flex items-center gap-2">
+            <VenueMark venue={venue} faded={faded} />
             {venueName(venue)}
-          </span>
-          {lit ? <span className="text-caption text-ink-2 tabular-nums">{safeSize === '0' ? 'No safe size' : `Safe to ${formatAmount(safeSize)}`}</span> : null}
-        </li>
-      ))}
-    </ul>
+            <span className="ml-auto font-medium tabular-nums">{size}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
