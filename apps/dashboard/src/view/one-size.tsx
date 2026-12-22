@@ -8,6 +8,9 @@ import { VenueFall } from './venue-fall.tsx';
 export const FX_Y = 84;
 const DEEP_Y = 182;
 export const END_Y = 200;
+/** The room for the words of its scale, left of the picture. The smallest phones have none. */
+export const SCALE = '[--scale:92px] @max-[960px]/card:[--scale:62px] @max-[304px]/card:[--scale:0px]';
+export const SCALE_WORDS = 'absolute left-0 m-0 @max-[304px]/card:hidden';
 /** The room over the FX rate for a venue that pays more, under the words. */
 const ROOM_ABOVE = 14;
 /** The label of the limit is as high as its line, but stays under the label of the FX rate. */
@@ -32,19 +35,19 @@ export function OneSize({ answer, limitBps, fair, best }: OneSizeProps) {
   const limitY = Math.round(FX_Y + limitBps * perBps);
 
   return (
-    <div className="relative min-w-0 pl-[92px] @max-[960px]/card:pl-0" style={{ height: END_Y }}>
+    <div className={`relative min-w-0 pl-(--scale) ${SCALE}`} style={{ height: END_Y }}>
       {judged ? (
         <>
-          <div className="absolute right-0 bottom-0 left-[92px] rounded-b-box bg-linear-to-b from-undone to-undone-low transition-[top] duration-(--anth-screen) ease-settle @max-[960px]/card:left-0" style={{ top: limitY }} />
-          <div className="absolute right-0 left-[92px] h-[1.5px] bg-[repeating-linear-gradient(90deg,var(--color-danger)_0_6px,transparent_6px_12px)] transition-[top] duration-(--anth-screen) ease-settle @max-[960px]/card:left-0" style={{ top: limitY }} />
-          <p className="absolute bottom-[10px] left-[104px] m-0 text-caption text-danger @max-[960px]/card:left-3">Past your limit</p>
-          <p className="absolute left-0 m-0 text-caption font-medium text-danger @max-[960px]/card:hidden" style={{ top: Math.max(LIMIT_LABEL_FROM, limitY - 9) }}>
+          <div className="absolute right-0 bottom-0 left-(--scale) rounded-b-box bg-linear-to-b from-undone to-undone-low transition-[top] duration-(--anth-screen) ease-settle" style={{ top: limitY }} />
+          <div className="absolute right-0 left-(--scale) h-[1.5px] bg-[repeating-linear-gradient(90deg,var(--color-danger)_0_6px,transparent_6px_12px)] transition-[top] duration-(--anth-screen) ease-settle" style={{ top: limitY }} />
+          <p className="absolute bottom-[10px] left-[calc(var(--scale)+16px)] m-0 text-caption text-danger @max-[340px]/card:w-[56px]">Past your limit</p>
+          <p className={`${SCALE_WORDS} text-caption font-medium text-danger`} style={{ top: Math.max(LIMIT_LABEL_FROM, limitY - 9) }}>
             {percentOf(limitBps)} less
           </p>
         </>
       ) : null}
-      <div className="absolute left-0 @max-[960px]/card:hidden" style={{ top: judged ? FX_Y - 28 : FX_Y - 8 }}>
-        {judged && fair !== null ? <p className="m-0 font-medium tabular-nums">{formatPaid(fair)}</p> : null}
+      <div className={SCALE_WORDS} style={{ top: judged ? FX_Y - 28 : FX_Y - 8 }}>
+        {judged && fair !== null ? <p className="m-0 font-medium tabular-nums @max-[960px]/card:text-[13px]">{formatPaid(fair)}</p> : null}
         <p className={`m-0 text-caption font-medium ${judged ? 'text-accent' : 'text-ink-2'}`}>FX rate</p>
       </div>
       <div className="relative grid h-full" style={{ gridTemplateColumns: `repeat(${venues.length}, minmax(0, 1fr))` }}>
@@ -52,7 +55,7 @@ export function OneSize({ answer, limitBps, fair, best }: OneSizeProps) {
           <VenueFall key={rate.venue} rate={rate} limitBps={limitBps} pair={pair} fxY={FX_Y} endY={END_Y} deepY={DEEP_Y} perBps={perBps} best={rate.venue === best} />
         ))}
       </div>
-      <FxLine lit={judged} y={FX_Y} className="right-0 left-[92px] @max-[960px]/card:left-0" />
+      <FxLine lit={judged} y={FX_Y} className="right-0 left-(--scale)" />
     </div>
   );
 }

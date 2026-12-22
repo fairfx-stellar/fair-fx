@@ -4,7 +4,7 @@ export type IconName = keyof typeof ICON_PATHS;
 
 interface IconProps {
   readonly name: IconName;
-  /** The side of its square, in pixels: 24 in the rail and a notice, 20 in a button, 18 in a segment, 16 in a cell. */
+  /** The side of its square, in pixels: 24 in the rail, a menu and a notice, 20 in a button, 18 in a segment, 16 in a cell. */
   readonly size?: 16 | 18 | 20 | 24;
   /** Heavier, for the page that is open. */
   readonly strong?: boolean;

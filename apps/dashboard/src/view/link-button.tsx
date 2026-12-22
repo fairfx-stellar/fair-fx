@@ -18,7 +18,7 @@ export function LinkButton({ href, icon, kind = 'tonal', download, children }: L
     <a
       href={href}
       download={download}
-      className={`flex h-[40px] items-center gap-2 rounded-full text-body font-medium whitespace-nowrap no-underline focus-visible:outline-2 focus-visible:outline-ink ${KINDS[kind]}`}>
+      className={`flex h-[40px] items-center justify-center gap-2 max-md:h-[48px] rounded-full text-body font-medium whitespace-nowrap no-underline focus-visible:outline-2 focus-visible:outline-ink ${KINDS[kind]}`}>
       <Icon name={icon} />
       {children}
     </a>

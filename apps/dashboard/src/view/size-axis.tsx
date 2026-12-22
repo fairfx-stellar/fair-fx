@@ -15,6 +15,7 @@ interface SizeAxisProps {
 }
 
 const SIZE = 'absolute bottom-0 box-border flex h-[32px] -translate-x-1/2 items-center justify-center rounded-full text-[13px] tabular-nums';
+const TICK = 'absolute bottom-0 -translate-x-1/2 text-caption text-ink-2 tabular-nums';
 
 /** The sizes under the chart. Picking one moves the bright column and the answer over the chart. */
 export function SizeAxis({ ladder, shown, onChoose, narrow, plot }: SizeAxisProps) {
@@ -24,7 +25,7 @@ export function SizeAxis({ ladder, shown, onChoose, narrow, plot }: SizeAxisProp
     return ladder
       .filter((rung) => /^10+$/.test(rung))
       .map((rung) => (
-        <span key={rung} className={`${SIZE} text-ink-2 last:translate-x-[-80%]`} style={{ left: leftOf(rung) }} aria-hidden="true">
+        <span key={rung} className={TICK} style={{ left: leftOf(rung) }} aria-hidden="true">
           {formatAmount(rung)}
         </span>
       ));

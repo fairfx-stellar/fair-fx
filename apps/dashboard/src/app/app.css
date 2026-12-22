@@ -42,6 +42,9 @@ html[data-look='fairfx'] {
 }
 
 @theme inline {
+  /* Where the phone ends: under it a page has the drawing of the phone, from it that of the desktop. */
+  --breakpoint-md: 52.5rem;
+
   --color-*: initial;
   --color-transparent: transparent;
   --color-bg: var(--anth-bg);
@@ -109,6 +112,7 @@ html[data-look='fairfx'] {
   --text-title--line-height: 1.28;
   --text-figure: 2.25rem;
   --text-figure--line-height: 1.22;
+  --text-display-phone: 3.5rem;
   --text-display: 4.5rem;
   --text-display--line-height: 1.08;
   --font-sans: var(--font-roboto), system-ui, sans-serif;

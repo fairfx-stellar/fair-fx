@@ -35,17 +35,17 @@ export function VenueFall({ rate, limitBps, pair, fxY, deepY, endY, perBps, best
   const end = off ? endY : (y ?? fxY);
 
   return (
-    <div className="relative min-w-0 pl-[20px] @max-[960px]/card:pl-3">
-      <p className="m-0 flex items-center gap-2 font-medium">
+    <div className="relative min-w-0 pl-[20px] @max-[960px]/card:pl-1">
+      <p className="m-0 flex items-center gap-2 font-medium max-md:gap-1.5 max-md:text-[length:min(0.875rem,3.7vw)]">
         <VenueMark venue={rate.venue} faded={!judged} />
         {venueName(rate.venue)}
       </p>
       <div className={NUMBERS}>
-        {rate.amount_out === null ? null : <p className="m-0 text-lead leading-[1.375] font-medium tabular-nums">{formatPaid(rate.amount_out)}</p>}
-        <p className={`m-0 whitespace-nowrap transition-colors duration-(--anth-change) ${over ? 'text-danger' : 'text-ink-2'}`}>{gapWords(rate, limitBps, pair)}</p>
+        {rate.amount_out === null ? null : <p className="m-0 text-lead leading-[1.375] font-medium tabular-nums max-md:text-[length:min(1rem,4.1vw)]">{formatPaid(rate.amount_out)}</p>}
+        <p className={`m-0 whitespace-nowrap transition-colors max-md:text-[length:min(0.875rem,3.6vw)] duration-(--anth-change) ${over ? 'text-danger' : 'text-ink-2'}`}>{gapWords(rate, limitBps, pair)}</p>
       </div>
       {y === null ? null : (
-        <div className="absolute top-0 left-[28px] @max-[960px]/card:left-[17px]" style={{ '--fall': `${end - fxY}px` } as CSSProperties} aria-hidden="true">
+        <div className="absolute top-0 left-[28px] @max-[960px]/card:left-[9px]" style={{ '--fall': `${end - fxY}px` } as CSSProperties} aria-hidden="true">
           {end > fxY ? (
             <div className={`absolute -left-[2px] h-(--fall) w-[4px] transition-[height] ${FALLS} starting:h-0 ${look.background}`} style={{ top: fxY }}>
               <div className={`absolute inset-y-0 left-[1.3px] w-[1.4px] ${look.coreBackground}`} />

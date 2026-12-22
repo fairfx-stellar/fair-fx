@@ -44,7 +44,7 @@ export function TimeAxis({ plot, from, to, x, range, closed }: TimeAxisProps) {
           <g key={span.fromMs}>
             <rect className="fill-weekend" x={left} y={plot.top} width={right - left} height={plot.bottom - plot.top} />
             {right - left < CLOSED_ROOM_STACKED ? null : (
-              <text className={TEXT} x={wordsX} y={plot.top + (plot.bottom - plot.top) * 0.44}>
+              <text className={`${TEXT} stroke-surface-1 [paint-order:stroke]`} strokeWidth={6} x={wordsX} y={plot.top + (plot.bottom - plot.top) * 0.44}>
                 FX market <tspan {...(stacked ? { x: wordsX, dy: CLOSED_LINE } : {})}>closed</tspan>
               </text>
             )}

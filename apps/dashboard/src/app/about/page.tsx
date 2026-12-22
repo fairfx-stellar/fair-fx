@@ -5,8 +5,7 @@ import { LinkButton } from '../../view/link-button.tsx';
 import { PageFrame } from '../../view/page-frame.tsx';
 import { SignList } from '../../view/sign-list.tsx';
 import { TextCard } from '../../view/text-card.tsx';
-
-const REPOSITORY = 'https://github.com/fairfx-stellar/fair-fx';
+import { REPOSITORY } from '../app.constants.ts';
 
 /** What FairFX measures, how, what it does not say, and the measurements themselves as CSV. */
 export default async function AboutPage() {
@@ -16,9 +15,9 @@ export default async function AboutPage() {
   const sizes = ladder.length < 2 ? 'a ladder of sizes' : `${ladder.length} sizes from ${formatAmount(ladder[0])} to ${formatAmount(ladder[ladder.length - 1])}`;
 
   return (
-    <PageFrame title="About FairFX" status={<p className="m-0 text-ink-2">What it measures, and what it does not say</p>}>
-      <div className="grid grid-cols-2 gap-4 max-lg:grid-cols-1">
-        <div className="flex flex-col gap-4">
+    <PageFrame title="About FairFX" back status={<p className="m-0 text-ink-2">What it measures, and what it does not say</p>}>
+      <div className="grid grid-cols-2 gap-4 max-lg:grid-cols-1 max-md:gap-3">
+        <div className="flex flex-col gap-4 max-lg:contents">
           <TextCard title="What it measures">
             <p>
               A wallet that swaps USDC for EURC on Stellar gets the rate of whatever liquidity sits in one pool or order book at that moment. That is not the
@@ -33,19 +32,19 @@ export default async function AboutPage() {
             </p>
             <p>The gap between the two is how much less, or more, the venue pays than the FX rate.</p>
           </TextCard>
-          <TextCard title="The data" grow>
+          <TextCard title="The data" grow last>
             <p>
               Every stored quote is open, as CSV or through the{' '}
               <a className="rounded-[2px] text-ink underline-offset-3 focus-visible:outline-2 focus-visible:outline-ink" href={apiUrl(ReferencePath.Page, {}).toString()}>public API</a>. The code is
               open too, under Apache 2.0.
             </p>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 max-md:flex-col max-md:items-stretch">
               {pair === undefined ? null : <LinkButton href={exportHref(pair, new Date())} icon="download" download>Last {EXPORT_DAYS} days, CSV</LinkButton>}
               <LinkButton href={REPOSITORY} icon="open_in_new" kind="text">Source code</LinkButton>
             </div>
           </TextCard>
         </div>
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 max-lg:contents">
           <TextCard title="What a quote can also say">
             <SignList
               items={[

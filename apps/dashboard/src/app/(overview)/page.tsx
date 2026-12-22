@@ -1,9 +1,10 @@
 import { readPairs, readRates, readSafeSize } from '../../api/index.ts';
 import { bestOf, byVenue, clockTime, DEFAULT_SIZE, formatAmount, fxAmount, PairState, pairStateOf, RATE_DIGITS, swapTokens } from '../../display/index.ts';
+import { ANSWER, ANSWER_PARTS, ANSWER_PICTURE } from '../../view/answer.constants.ts';
 import { BestAnswer } from '../../view/best-answer.tsx';
 import { Card } from '../../view/card.tsx';
 import { CardHead } from '../../view/card-head.tsx';
-import { directionOptions, sizeOptions } from '../../view/choices.ts';
+import { directionOptions } from '../../view/choices.ts';
 import { Choice } from '../../view/choice.tsx';
 import { LimitChoice } from '../../view/limit-choice.tsx';
 import { OneSize } from '../../view/one-size.tsx';
@@ -44,28 +45,33 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pag
     safeSize: safeSize.venues.find((candidate) => candidate.venue === venue)?.safe_size ?? '0',
   }));
   const rate = answer.reference === null ? '' : `, 1 ${answer.reference.symbol} = ${formatAmount(answer.reference.rate, RATE_DIGITS)} USD`;
+  const safeWords = (size: string) => {
+    if (!lit) {
+      return 'Not judged';
+    }
+
+    return size === '0' ? 'No safe size' : `${formatAmount(size)} ${tokens.input}`;
+  };
+
   const note = lit ? `The green line is the FX rate${rate}. Pick a size to see it above.` : `The last run, at ${clockTime(answer.run_time)}. Its lines are not lit, since it cannot be judged.`;
 
   return (
     <PageFrame title="Overview" status={<RunFreshness stamp={answer} />} choices={<Choice label="Direction" param="direction" options={directionOptions(pair)} value={direction} />}>
       <PairNotice stamp={answer} />
-      <Card label="The most you get" className="px-6 py-5">
-        <div className="grid grid-cols-[430px_minmax(0,1fr)] items-center gap-x-[40px] gap-y-5 @max-[960px]/card:grid-cols-1">
+      <Card label="The most you get" className={ANSWER}>
+        <div className={ANSWER_PARTS}>
           <BestAnswer answer={answer} tokens={tokens} />
-          <OneSize answer={answer} limitBps={limit} fair={fxAmount(pair, direction, answer.amount, answer.reference)} best={best} />
+          <div className={ANSWER_PICTURE}>
+            <OneSize answer={answer} limitBps={limit} fair={fxAmount(pair, direction, answer.amount, answer.reference)} best={best} />
+          </div>
         </div>
       </Card>
-      <Card className="flex flex-1 flex-col gap-3 px-6 pt-[20px] pb-5">
+      <Card className="flex flex-1 flex-col gap-3 px-6 pt-[20px] pb-5 max-md:p-4">
         <CardHead title="The larger the swap, the less you get" note={note}>
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="hidden @max-[760px]/card:inline">
-              <Choice label="Size of the swap" param="size" options={sizeOptions(ladder, tokens.input)} value={answer.amount} menu />
-            </span>
-            <LimitChoice limitBps={limit} />
-          </div>
+          <div className="@max-[780px]/card:hidden"><LimitChoice limitBps={limit} /></div>
         </CardHead>
         <SizeChart rows={rows} ladder={ladder} size={answer.amount} limitBps={limit} lit={lit} best={best} />
-        <SizeKey rows={rows} lit={lit} />
+        <SizeKey venues={rows.map(({ venue, safeSize: size }) => ({ venue, size: safeWords(size) }))} limitBps={limit} faded={!lit} />
       </Card>
     </PageFrame>
   );

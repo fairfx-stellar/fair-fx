@@ -5,6 +5,7 @@ import { CardHead } from '../../../../view/card-head.tsx';
 import { directionOptions } from '../../../../view/choices.ts';
 import { Choice } from '../../../../view/choice.tsx';
 import { CompareTable } from '../../../../view/compare-table.tsx';
+import { COMPARE } from '../../../../view/table.constants.ts';
 import { LimitChoice } from '../../../../view/limit-choice.tsx';
 import { PageFailed } from '../../../../view/page-failed.tsx';
 import { PageFrame } from '../../../../view/page-frame.tsx';
@@ -39,10 +40,15 @@ export default async function ComparePage({ params, searchParams }: { params: Pr
   const { pair, safeSize, answers } = loaded;
 
   return (
-    <PageFrame title="Compare" status={<RunFreshness stamp={first} />} choices={<Choice label="Direction" param="direction" options={directionOptions(pair)} value={direction} />}>
+    <PageFrame title="Compare" status={<RunFreshness stamp={first} />} choices={
+        <>
+          <Choice label="Direction" param="direction" options={directionOptions(pair)} value={direction} />
+          <div className="pt-1 md:hidden"><LimitChoice limitBps={limit} title="Your limit" /></div>
+        </>
+      }>
       <PairNotice stamp={first} />
-      <Card className="px-6 pt-4 pb-[20px]">
-        <div className="grid min-h-[56px] items-center">
+      <Card className={COMPARE}>
+        <div className="grid min-h-[56px] items-center max-md:hidden">
           <CardHead title="What every venue pays, at every size">
             <LimitChoice limitBps={limit} />
           </CardHead>

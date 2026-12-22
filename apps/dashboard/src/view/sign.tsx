@@ -1,7 +1,7 @@
 /** The sign of FairFX: the FX rate as a lit tube, and a venue that falls away from it. */
-export function Sign() {
+export function Sign({ className = '' }: { className?: string }) {
   return (
-    <svg className="overflow-visible fill-none" width={38.4} height={32} viewBox="0 0 38.4 32" strokeLinecap="round" aria-hidden="true">
+    <svg className={`overflow-visible fill-none ${className}`} width={38.4} height={32} viewBox="0 0 38.4 32" strokeLinecap="round" aria-hidden="true">
       <g className="drop-shadow-lit-accent">
         <path className="stroke-accent" strokeWidth={4} d="M2 10.2h34.4" />
       </g>

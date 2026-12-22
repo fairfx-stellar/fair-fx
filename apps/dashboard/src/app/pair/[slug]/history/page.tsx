@@ -7,9 +7,10 @@ import { directionOptions, rangeOptions, sizeOptions } from '../../../../view/ch
 import { Choice } from '../../../../view/choice.tsx';
 import { Freshness } from '../../../../view/freshness.tsx';
 import { HistoryChart } from '../../../../view/history-chart.tsx';
-import { HistorySummary } from '../../../../view/history-summary.tsx';
+import { HistorySummary, SUMMARIES, SummariesTitle } from '../../../../view/history-summary.tsx';
 import { HistoryTable } from '../../../../view/history-table.tsx';
 import { LimitChoice } from '../../../../view/limit-choice.tsx';
+import { OVER_TIME, OverTimeFoot, OverTimeTitle } from '../../../../view/over-time.tsx';
 import { PageFailed } from '../../../../view/page-failed.tsx';
 import { PageFrame } from '../../../../view/page-frame.tsx';
 import { readPairOf } from '../../../../view/pair-of.ts';
@@ -60,13 +61,16 @@ export default async function HistoryPage({ params, searchParams }: { params: Pr
       choices={
         <>
           <Choice label="Direction" param="direction" options={directionOptions(pair)} value={direction} />
-          <Choice label="Size of the swap" param="size" options={sizeOptions(ladder, input)} value={size} menu />
+          <div className="max-md:hidden"><Choice label="Size of the swap" param="size" options={sizeOptions(ladder, input)} value={size} menu /></div>
           <Choice label="Range" param="range" options={rangeOptions()} value={range} />
         </>
       }>
-      <Card className="flex flex-col gap-4 px-6 pt-[20px] pb-4">
-        <CardHead title={`Each venue against the FX rate, for ${amount}`} note={`${BUCKET_WORDS[range]} Above the green line a venue paid more than the FX rate.${cut}`}>
-          <LimitChoice limitBps={limit} />
+      <Card className={OVER_TIME}>
+        <CardHead
+          title={<OverTimeTitle amount={amount} />}
+          note={<span className="max-md:hidden">{`${BUCKET_WORDS[range]} Above the green line a venue paid more than the FX rate.${cut}`}</span>}>
+          <div className="max-md:hidden"><LimitChoice limitBps={limit} /></div>
+          <div className="md:hidden"><Choice label="Size of the swap" param="size" options={sizeOptions(ladder, input)} value={size} menu /></div>
         </CardHead>
         <HistoryChart
           chart={chart}
@@ -76,8 +80,10 @@ export default async function HistoryPage({ params, searchParams }: { params: Pr
           range={range}
           label={`What each venue paid for ${amount} against the FX rate, over the range. The table at the end of the page has every point.`}
         />
+        <OverTimeFoot limitBps={limit}>{`Slide a finger over the lines to read them. ${BUCKET_WORDS[range]}${cut}`}</OverTimeFoot>
       </Card>
-      <div className="grid auto-cols-fr grid-flow-col gap-4 max-lg:grid-flow-row">
+      <div className={SUMMARIES}>
+        <SummariesTitle limitBps={limit} />
         {histories.map(({ venue, points }) => (
           <HistorySummary key={venue} summary={summarize(venue, points, limit)} limitBps={limit} />
         ))}

@@ -10,7 +10,7 @@ interface CardProps {
 /** What belongs together, on one card. */
 export function Card({ label, className = 'px-6 py-5', children }: CardProps) {
   return (
-    <section className={`@container/card box-border min-w-0 rounded-card bg-surface-1 max-md:px-4 ${className}`} aria-label={label}>
+    <section className={`@container/card box-border min-w-0 rounded-card bg-surface-1 ${className}`} aria-label={label}>
       {children}
     </section>
   );
