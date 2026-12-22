@@ -18,6 +18,7 @@ export {
   readGuardCheck,
   readGuardFloor,
   readGuardPolicy,
+  removeGuardPolicy,
   swapThroughGuard,
   writeGuardPolicy,
   type ClosedHours,
@@ -95,7 +96,7 @@ export {
   unixSecondsOf,
 } from './shared/index.ts';
 export { UnderDestMinError, type PaidPath, type PathPayer, type PathPayment } from './payment/index.ts';
-export type { SentCall, SentTransaction, Signer } from './transaction/index.ts';
+export { TRANSACTION_TIMEOUT_SECONDS, type SentCall, type SentTransaction, type Signer } from './transaction/index.ts';
 export {
   GuardMode,
   NoRouteCause,

@@ -11,7 +11,7 @@ const allowed: Record<string, string[]> = {
   'packages/cli': ['packages/sdk'],
   'apps/collector': ['packages/core', 'packages/venues', 'packages/db'],
   'apps/api': ['packages/core', 'packages/db', 'packages/api-schema'],
-  'apps/dashboard': ['packages/api-schema', 'packages/core', 'packages/ui'],
+  'apps/dashboard': ['packages/api-schema', 'packages/core', 'packages/sdk', 'packages/ui'],
   'tests/e2e': ['packages/core', 'packages/sdk'],
 };
 
@@ -107,7 +107,7 @@ const config: IConfiguration = {
     },
     {
       name: 'dashboard-core-main-only',
-      comment: 'The dashboard reads the API over HTTP: of core it may only import the main entry',
+      comment: 'The dashboard reads the API over HTTP and the network through the SDK: of core it may only import the main entry',
       severity: 'error',
       from: { path: '^apps/dashboard/' },
       to: { path: '^packages/core/src/(stellar|node)/' },

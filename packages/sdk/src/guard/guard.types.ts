@@ -103,7 +103,7 @@ export interface CheckReport extends GuardSubject {
   readonly shortfallBps: bigint | null;
 }
 
-/** What `setPolicy` changes: one deployed `fx_guard`, through transactions the owner signs. */
+/** What `setPolicy` and `removePolicy` change: one deployed `fx_guard`, through transactions the owner signs. */
 export interface GuardWritePorts {
   readonly writer: GuardWriter;
 }
@@ -126,6 +126,14 @@ export interface SetPolicyReport extends GuardSubject {
   readonly policy: GuardPolicy;
   /**
    * The applied transaction, or why the guard refused the policy: before anything was signed, or with `sent`
+   * in a transaction the network applied and failed.
+   */
+  readonly outcome: GuardOutcome<SentTransaction>;
+}
+
+export interface RemovePolicyReport extends GuardSubject {
+  /**
+   * The applied transaction, or why the guard refused: `NoPolicy` before anything was signed, or with `sent`
    * in a transaction the network applied and failed.
    */
   readonly outcome: GuardOutcome<SentTransaction>;

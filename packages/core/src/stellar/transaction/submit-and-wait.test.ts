@@ -60,7 +60,7 @@ describe('submitAndWait', () => {
     {
       what: 'it is not seen in time',
       server: { sendTransaction: sent('PENDING'), pollTransaction: got({ ...LEDGERS, status: 'NOT_FOUND', txHash: HASH }) },
-      says: `transaction ${HASH} was not seen within 30 s; look it up before sending again`,
+      says: `transaction ${HASH} was not seen within 60 s; look it up before sending again`,
     },
   ])('throws a TransactionError with the hash when $what', async ({ server, says }) => {
     const submitting = submitAndWait(server, transaction);

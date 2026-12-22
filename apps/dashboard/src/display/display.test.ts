@@ -8,6 +8,7 @@ import {
   directionWords,
   formatAmount,
   formatPaid,
+  formatReceived,
   fxAmount,
   pairOfSlug,
   PairState,
@@ -76,6 +77,8 @@ describe('numbers and times', () => {
   it('writes an amount paid with both cents, so a column lines up', () => {
     expect(formatPaid('9352')).toBe('9,352.00');
     expect(formatPaid('93.519985')).toBe('93.52');
+    expect(formatReceived('9331.2284')).toBe('9,331.22');
+    expect(formatReceived('93.519985')).toBe('93.51');
   });
 
   it('says the days a range covers, with the month once when it is the same', () => {

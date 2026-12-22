@@ -41,6 +41,7 @@ export {
   guardFloor,
   liveGuardPorts,
   liveGuardWritePorts,
+  removePolicy,
   setPolicy,
   showPolicy,
   type CheckReport,
@@ -54,6 +55,7 @@ export {
   type GuardSubject,
   type GuardWritePorts,
   type PolicyReport,
+  type RemovePolicyReport,
   type SetPolicyReport,
   type SetPolicyRequest,
 } from './guard/index.ts';

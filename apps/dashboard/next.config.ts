@@ -11,6 +11,9 @@ const config: NextConfig = {
   // next dev would otherwise write an AGENTS.md into the app on every run.
   agentRules: false,
   experimental: { agentUpgrade: false },
+  // The overview was the first page once. A link to it with its choices still leads there.
+  redirects: () =>
+    Promise.resolve(['size', 'direction', 'limit'].map((key) => ({ source: '/', has: [{ type: 'query' as const, key }], destination: '/overview', permanent: false }))),
 };
 
 export default config;

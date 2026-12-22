@@ -1,9 +1,8 @@
 import { BASE_FEE, rpc, TransactionBuilder, type xdr } from '@stellar/stellar-sdk';
-import type { SentCall, Signer } from '../../index.ts';
+import { TRANSACTION_TIMEOUT_SECONDS, type SentCall, type Signer } from '../../index.ts';
 import { simulationErrorOf } from '../simulation/index.ts';
 import { signedCopy } from './signed-copy.ts';
 import { submitAndWait } from './submit-and-wait.ts';
-import { TRANSACTION_TIMEOUT_SECONDS } from './transaction.constants.ts';
 
 /**
  * Builds one contract call from `source`, simulates it, adds the footprint, fee and authorizations

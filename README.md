@@ -32,7 +32,7 @@ over the same database, put there by `deploy/api/deploy.sh`.
 | Guard | The `fx_guard` Soroban contract, which makes a swap fail past a limit | Started: the oracle is fixed at deployment, an owner sets and removes one policy per direction, `floor` and `check` read the FX rate against it, and `guarded_swap` undoes a swap that paid under the floor; deployed on testnet by `pnpm deploy:testnet`, where `fairfx swap` and the rule matrix (`pnpm e2e:testnet`) run against it |
 | SDK, CLI | `fairfx quote`: what each venue would pay for one swap now, compared with the FX rate. `fairfx policy set`, `policy show`, `floor`, `check`: set an `fx_guard` policy and see what it allows. `fairfx swap`: swap through `guarded_swap` (Soroswap), or as an SDEX path payment with the floor as `destMin` | `quote`; the guard reads run against testnet by simulation; `policy set` and `swap` sign with `FAIRFX_SECRET_KEY` and send on testnet only; `swap` goes through Soroswap (Mode A) and SDEX (Mode B), not yet through Aquarius |
 | API | Read-only REST over the stored runs: what each venue paid for a size, the largest size inside a limit, a history, a health check and the stored quotes as CSV, with a limit on requests per address. It describes itself as a page and as an OpenAPI document | Built; live on Cloud Run |
-| Dashboard | How a person reads the stored measurements: the overview, every venue at every size, a history with a chart, and what FairFX measures with the CSV | Built; live at https://dashboard-453742152970.us-east4.run.app |
+| Dashboard | How a person reads the stored measurements, and swaps under a limit with their own wallet: the rates pages, the swap, the limits, what was done, the documentation and a landing page | Built; swaps and limits on testnet only. Live, without the newest pages until the next deploy, at https://dashboard-453742152970.us-east4.run.app |
 
 ## Try it with Docker only
 
@@ -273,22 +273,33 @@ pnpm --filter @fair-fx/dashboard dev           # the same, rebuilt on each chang
 
 - Live at https://dashboard-453742152970.us-east4.run.app, put there by `deploy/dashboard/deploy.sh`
   (below).
-- A Next.js app over the public API: it reads no database. `FAIRFX_API_URL` points it at another API,
+- A Next.js app over the public API: it reads no database and holds no key. `FAIRFX_API_URL` points it at another API,
   such as `pnpm api` on this machine.
-- Four pages. `/`: the most one swap gets and on which venue, what the others pay for it, and how each
-  venue pays less as the swap grows, with the largest size inside the limit. `/pair/usdc-eurc`: every
-  venue at every size of the ladder. `/pair/usdc-eurc/history`: each venue against the FX rate over 24
-  hours, 7 days or 30 days, with how often it stayed inside the limit, and every point as a table.
-  `/about`: the method, what a number does not say, and the last 31 days as CSV.
+- `/` says what FairFX is for, with the numbers of the latest run. `/docs` has the CLI, the SDK and the API,
+  and `/about` the method, what a number does not say, and the last 31 days as CSV.
+- The rates are on three pages. `/overview`: the most one swap gets and on which venue, what the others pay
+  for it, and how each venue pays less as the swap grows, with the largest size inside the limit.
+  `/pair/usdc-eurc`: every venue at every size of the ladder. `/pair/usdc-eurc/history`: each venue against
+  the FX rate over 24 hours, 7 days or 30 days, with how often it stayed inside the limit, and every point
+  as a table. The overview was at `/`: an old link with a choice in it still leads there.
+- Three pages need a wallet, and work on testnet. `/swap`: an amount, the venue, the least it may pay, and
+  each step until the receipt. `/limits`: the policy of each direction in `fx_guard`, to set, change and
+  remove. `/activity`: what this account did from this browser. That list is in the browser's own storage
+  and nowhere else.
+- What needs a wallet runs in the browser, through the SDK: the server never sees an address or a
+  transaction. It signs with Varial (called Freighter before October 2026), xBull or Albedo. LOBSTR is not
+  offered, since its extension cannot be told to sign for testnet. xBull and Albedo can sign in a window of
+  their own, which a browser only opens right after a click, so the page can ask for one more.
 - The green line is always the FX rate, a venue under it pays less, and the dashed line is the limit. A
   run that cannot be judged, or a page that could not load, has its lines unlit. A venue has a shape and
   a name beside its colour: a circle for SDEX, a square for Aquarius, a triangle for Soroswap.
-- Under 840 pixels a page has the drawing of a phone: the name and the menu on top, the pages as tabs that
-  stay while the page scrolls, and the choices as wide as the screen. The menu holds About, the API
-  reference, the source code and the CSV. The answer stands over its picture, the sizes slide under the
-  chart, the comparison keeps every venue in view with the FX rate under each size, and a finger on the
-  history moves the reading over it. Every control takes a finger of 48 pixels. A part that needs room
-  follows the width of its card instead, so it fits a narrow window too.
+- Under 840 pixels a page has the drawing of a phone: Rates, Swap, Limits and Activity at the bottom, the
+  three rates pages as tabs that stay while the page scrolls, the choices as wide as the screen, the rest
+  behind the menu button, and dialogs as sheets. A step of a swap or of a limit has the screen to itself,
+  with a way back. The answer stands over its picture, the sizes slide under the chart, the comparison
+  keeps every venue in view with the FX rate under each size, and a finger on the history moves the reading
+  over it. Every control takes a finger of 48 pixels. A part that needs room follows the width of its card
+  instead, so it fits a narrow window too.
 - A page that loads already has its headings, its choices and the names of the venues, and a current runs
   along the unlit FX line. With the numbers the light comes on and the lines are drawn. A new choice shows
   at once, and the numbers before it are dimmed until its own are there. No amount or line is shown on its
@@ -302,8 +313,9 @@ pnpm --filter @fair-fx/dashboard dev           # the same, rebuilt on each chang
   against their own address.
 - The page is styled with Tailwind, whose theme in `src/app/app.css` holds the look's colours, type,
   spacing and radii (`text-ink-2`, `gap-5`, `rounded-card`); there is a dark look only. The button, the
-  table, the checkbox, the dialog and the loading shapes are the design catalog's, from design.anth.ing.
-  Tailwind's reset is left out, so those parts look as they came. No other CSS is written.
+  table, the checkbox, the switch, the field, the dialog, the messages and the loading shapes are the
+  design catalog's, from design.anth.ing. Tailwind's
+  reset is left out, so those parts look as they came. No other CSS is written.
 - The parts under `src/anthing/` are copied as they are, with the catalog's `add.sh`; the lint rules for
   the rest of the repo do not apply to them. For them the dashboard's `tsconfig.json` also turns off
   `exactOptionalPropertyTypes` and `noUncheckedIndexedAccess`.
@@ -333,7 +345,7 @@ FAIRFX_GCP_PROJECT=my-project deploy/dashboard/deploy.sh
   pushes it as `dashboard:<commit>` to the image repository `fairfx` and serves it as the public Cloud Run
   service `dashboard`. It refuses a working tree with changes, and can be run again for each new commit.
 - The image runs Next's standalone server as `node`. `Dockerfile.dockerignore` beside it lets in only
-  `core`, `api-schema` and the dashboard.
+  `core`, `venues`, `sdk`, `api-schema`, `config/` and the dashboard.
 - The service runs as `dashboard-run`, which is granted nothing: the dashboard reads the public API only.
   It has at most one instance, which keeps the API's answers in its cache, and none while nobody visits.
   `FAIRFX_API_URL` points it at another API.
@@ -380,7 +392,9 @@ fair-fx/
 │   └── dashboard/           the Next.js pages over the API, private
 │       ├── src/app/         one folder per page
 │       ├── src/anthing/     parts copied from the design catalog; the rest is styled with Tailwind
-│       └── src/display/     how a number is said: shortfall, verdict, time, venue
+│       ├── src/display/     how a number is said: shortfall, verdict, time, venue
+│       ├── src/wallet/      the wallets it can ask to sign; `src/chain/` reads the account on testnet
+│       └── src/swap/        the swap; `limits/`, `activity/`, `docs/` and `landing/` beside it are a page each
 ├── packages/
 │   ├── core/                shared types and the rate math, no I/O in the main entry
 │   │   ├── src/stellar/     entry that reads the network through the Stellar SDK: the reference and latest ledger readers
@@ -416,7 +430,7 @@ fair-fx/
 Packages may only import in the allowed direction: `venues` and `db` use `core`, and `core` uses
 neither. `api-schema` uses `core`. `sdk` uses `core` and `venues`, and `cli` uses `sdk` only. The
 collector may use `core`, `venues` and `db`; the API may use `core`, `db` and `api-schema`; the
-dashboard may use the main entry of `core` and `api-schema`; and no package may use any of them. The rules are in `.dependency-cruiser.ts` (`pnpm deps`).
+dashboard may use the main entry of `core`, `api-schema` and `sdk`; and no package may use any of them. The rules are in `.dependency-cruiser.ts` (`pnpm deps`).
 
 ## License
 

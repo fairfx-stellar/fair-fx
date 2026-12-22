@@ -1,4 +1,4 @@
-export { EXPORT_DAYS } from './api.constants.ts';
+export { DEFAULT_API_URL, EXPORT_DAYS } from './api.constants.ts';
 export { ApiReadError } from './api.error.ts';
 export { HistoryRange } from './api.types.ts';
 export { dayParam, exportHref } from './export-href.ts';

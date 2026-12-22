@@ -15,10 +15,12 @@ export type {
   GuardSubject,
   GuardWritePorts,
   PolicyReport,
+  RemovePolicyReport,
   SetPolicyReport,
   SetPolicyRequest,
 } from './guard.types.ts';
 export { liveGuardPorts, liveGuardWritePorts } from './live-guard-ports.ts';
+export { removePolicy } from './remove-policy.ts';
 export { resolveGuardRequest } from './resolve-guard-request.ts';
 export { setPolicy } from './set-policy.ts';
 export { showPolicy } from './show-policy.ts';

@@ -7,11 +7,12 @@ export function buildGuardPorts(overrides: Partial<GuardPorts> = {}): GuardPorts
   return { guard: buildGuardContract(), ...overrides };
 }
 
-/** A writer whose `setPolicy` is applied in testnet ledger 1,234,567. */
+/** A writer whose `setPolicy` and `removePolicy` are applied in testnet ledger 1,234,567. */
 export function buildGuardWritePorts(overrides: Partial<GuardWriter> = {}): GuardWritePorts {
   return {
     writer: {
       setPolicy: () => Promise.resolve({ hash: 'a'.repeat(64), ledger: 1_234_567 }),
+      removePolicy: () => Promise.resolve({ hash: 'b'.repeat(64), ledger: 1_234_567 }),
       ...overrides,
     },
   };

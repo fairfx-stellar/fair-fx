@@ -23,10 +23,12 @@ interface OneSizeProps {
   readonly fair: string | null;
   /** The venue that pays the most: its point is lit. */
   readonly best?: string;
+  /** What the part under the limit is called, where the limit is not the reader's own. */
+  readonly past?: string;
 }
 
 /** Every venue at one size: the green line is the FX rate, and each venue hangs under it by what it pays less. */
-export function OneSize({ answer, limitBps, fair, best }: OneSizeProps) {
+export function OneSize({ answer, limitBps, fair, best, past = 'Past your limit' }: OneSizeProps) {
   const pair = pairStateOf(answer);
   const judged = pair !== PairState.Unknown;
   const venues = answer.venues.toSorted((a, b) => byVenue(a.venue, b.venue));
@@ -40,7 +42,7 @@ export function OneSize({ answer, limitBps, fair, best }: OneSizeProps) {
         <>
           <div className="absolute right-0 bottom-0 left-(--scale) rounded-b-box bg-linear-to-b from-undone to-undone-low transition-[top] duration-(--anth-screen) ease-settle" style={{ top: limitY }} />
           <div className="absolute right-0 left-(--scale) h-[1.5px] bg-[repeating-linear-gradient(90deg,var(--color-danger)_0_6px,transparent_6px_12px)] transition-[top] duration-(--anth-screen) ease-settle" style={{ top: limitY }} />
-          <p className="absolute bottom-[10px] left-[calc(var(--scale)+16px)] m-0 text-caption text-danger @max-[340px]/card:w-[56px]">Past your limit</p>
+          <p className="absolute bottom-[10px] left-[calc(var(--scale)+16px)] m-0 text-caption text-danger @max-[340px]/card:w-[56px]">{past}</p>
           <p className={`${SCALE_WORDS} text-caption font-medium text-danger`} style={{ top: Math.max(LIMIT_LABEL_FROM, limitY - 9) }}>
             {percentOf(limitBps)} less
           </p>

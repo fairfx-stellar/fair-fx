@@ -36,7 +36,7 @@ describe('pathPayerOn', () => {
     expect(paid).toEqual({ transaction: SENT, received: 18_370_989n });
   });
 
-  it('signs a transaction that expires 30 s after now', async () => {
+  it('signs a transaction that expires 60 s after now', async () => {
     const signed: string[] = [];
     const recording: Signer = (transactionXdr, passphrase) => {
       signed.push(transactionXdr);
@@ -49,7 +49,7 @@ describe('pathPayerOn', () => {
     await payer.pay(PAYMENT);
 
     expect(signed.map((transaction) => new Transaction(transaction, PASSPHRASE).timeBounds)).toEqual([
-      { minTime: '0', maxTime: '1796785230' },
+      { minTime: '0', maxTime: '1796785260' },
     ]);
   });
 
