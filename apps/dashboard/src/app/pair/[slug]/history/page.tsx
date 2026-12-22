@@ -1,16 +1,17 @@
-import { notFound } from 'next/navigation';
-import { Group } from '../../../../anthing/components/group/group';
 import { historyWindows, readHistory, readRates } from '../../../../api/index.ts';
-import { byVenue, formatAmount, percentOf, swapTokens } from '../../../../display/index.ts';
-import { BUCKET_WORDS, DEFAULT_HISTORY_SIZE, historyChart, RANGE_MS, summarize } from '../../../../history/index.ts';
-import { directionOptions, limitOptions, rangeOptions, sizeOptions } from '../../../../view/choices.ts';
+import { byVenue, DEFAULT_SIZE, formatAmount, percentOf, rangeWords, swapTokens } from '../../../../display/index.ts';
+import { BUCKET_WORDS, closedSpans, historyChart, RANGE_MS, shownDomain, summarize, valueDomain } from '../../../../history/index.ts';
+import { Card } from '../../../../view/card.tsx';
+import { CardHead } from '../../../../view/card-head.tsx';
+import { directionOptions, rangeOptions, sizeOptions } from '../../../../view/choices.ts';
 import { Choice } from '../../../../view/choice.tsx';
+import { Freshness } from '../../../../view/freshness.tsx';
 import { HistoryChart } from '../../../../view/history-chart.tsx';
 import { HistorySummary } from '../../../../view/history-summary.tsx';
 import { HistoryTable } from '../../../../view/history-table.tsx';
-import { LoadFailed } from '../../../../view/load-failed.tsx';
-import { PageHead } from '../../../../view/page-head.tsx';
-import { Page } from '../../../../view/page.tsx';
+import { LimitChoice } from '../../../../view/limit-choice.tsx';
+import { PageFailed } from '../../../../view/page-failed.tsx';
+import { PageFrame } from '../../../../view/page-frame.tsx';
 import { readPairOf } from '../../../../view/pair-of.ts';
 import { directionParam, limitParam, rangeParam, sizeParam } from '../../../../view/params.ts';
 import type { PageQuery } from '../../../../view/view.types.ts';
@@ -21,51 +22,67 @@ export default async function HistoryPage({ params, searchParams }: { params: Pr
   const direction = directionParam(query['direction']);
   const limit = limitParam(query['limit']);
   const range = rangeParam(query['range']);
-  const found = await readPairOf(slug).catch(() => null);
-  if (found === undefined) {
-    notFound();
-  }
-
-  if (found === null) {
-    return <LoadFailed what="This history" />;
-  }
-
-  const { pair, ladder } = found;
-  const size = sizeParam(query['size'], ladder, DEFAULT_HISTORY_SIZE);
   const now = new Date();
-  const windows = historyWindows(now, RANGE_MS[range]);
-  const histories = await readRates(pair.pair, direction, size)
-    .then((latest) => {
-      const venues = latest.venues.map((rate) => rate.venue).toSorted(byVenue);
+  const loaded = await readPairOf(slug)
+    .then(async (found) => {
+      if (found === undefined) {
+        return undefined;
+      }
 
-      return Promise.all(venues.map(async (venue) => ({ venue, points: await readHistory({ pair: pair.pair, direction, venue, amount: size }, RANGE_MS[range], now) })));
+      const { pair, ladder } = found;
+      const size = sizeParam(query['size'], ladder, DEFAULT_SIZE);
+      const latest = await readRates(pair.pair, direction, size);
+      const venues = latest.venues.map((rate) => rate.venue).toSorted(byVenue);
+      const histories = await Promise.all(
+        venues.map(async (venue) => ({ venue, points: await readHistory({ pair: pair.pair, direction, venue, amount: size }, RANGE_MS[range], now) })),
+      );
+
+      return { pair, ladder, size, histories };
     })
-    .catch(() => null);
-  if (histories === null) {
-    return <LoadFailed what="This history" />;
+    .catch(() => undefined);
+  if (loaded === undefined) {
+    return <PageFailed title="History" what="This history" />;
   }
 
-  const fromMs = Date.parse(windows[0]?.from ?? now.toISOString());
-  const toMs = Date.parse(windows.at(-1)?.to ?? now.toISOString());
+  const { pair, ladder, size, histories } = loaded;
+  const windows = historyWindows(now, RANGE_MS[range]);
+  const [fromMs, toMs] = [Date.parse(windows[0].from), Date.parse(windows[windows.length - 1].to)];
   const chart = historyChart(range, fromMs, toMs, histories);
+  const domain = shownDomain(chart.lines, limit);
+  const cut = domain[0] > valueDomain(chart.lines, limit)[0] ? ` A line that leaves the bottom is over ${percentOf(domain[0])} less.` : '';
   const { input } = swapTokens(pair, direction);
   const amount = `${formatAmount(size)} ${input}`;
 
   return (
-    <Page>
-      <PageHead title={`${pair.pair} over time`}>
-        <Choice label="Range" param="range" options={rangeOptions()} value={range} />
-        <Choice label="Size" param="size" options={sizeOptions(ladder, input)} value={size} menu />
-        <Choice label="Direction" param="direction" options={directionOptions(pair)} value={direction} />
-        <Choice label="Limit" param="limit" options={limitOptions()} value={String(limit)} />
-      </PageHead>
-      <Group title={`${amount} against the FX rate`} note={`Above zero a venue paid more than the FX rate, below it less. ${BUCKET_WORDS[range]}`} padded>
-        <HistoryChart chart={chart} limitBps={limit} range={range} label={`What each venue paid for ${amount} against the FX rate, over the range. The table below has every point.`} />
-      </Group>
-      <Group title={`Within ${percentOf(limit)}, run by run`} note="From every run in the range, not the points of the chart">
-        <HistorySummary summaries={histories.map(({ venue, points }) => summarize(venue, points, limit))} limitBps={limit} />
-      </Group>
+    <PageFrame
+      title="History"
+      status={<Freshness tone="fresh" words={`Mainnet, ${rangeWords(fromMs, toMs)}`} />}
+      choices={
+        <>
+          <Choice label="Direction" param="direction" options={directionOptions(pair)} value={direction} />
+          <Choice label="Size of the swap" param="size" options={sizeOptions(ladder, input)} value={size} menu />
+          <Choice label="Range" param="range" options={rangeOptions()} value={range} />
+        </>
+      }>
+      <Card className="flex flex-col gap-4 px-6 pt-[20px] pb-4">
+        <CardHead title={`Each venue against the FX rate, for ${amount}`} note={`${BUCKET_WORDS[range]} Above the green line a venue paid more than the FX rate.${cut}`}>
+          <LimitChoice limitBps={limit} />
+        </CardHead>
+        <HistoryChart
+          chart={chart}
+          closed={closedSpans(histories[0]?.points ?? [])}
+          domain={domain}
+          limitBps={limit}
+          range={range}
+          label={`What each venue paid for ${amount} against the FX rate, over the range. The table at the end of the page has every point.`}
+        />
+      </Card>
+      <div className="grid auto-cols-fr grid-flow-col gap-4 max-lg:grid-flow-row">
+        {histories.map(({ venue, points }) => (
+          <HistorySummary key={venue} summary={summarize(venue, points, limit)} limitBps={limit} />
+        ))}
+      </div>
       <HistoryTable chart={chart} />
-    </Page>
+    </PageFrame>
   );
 }

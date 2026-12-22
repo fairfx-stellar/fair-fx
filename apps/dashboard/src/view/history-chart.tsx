@@ -1,54 +1,45 @@
 'use client';
 
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { HistoryRange } from '../api/index.ts';
-import { venueName, venueTone } from '../display/index.ts';
-import { linePath, nearestIndex, scaleOf, TICK_MS, timeTicks, VALUE_TICKS, valueDomain, valueTicks, type HistoryChart as Chart } from '../history/index.ts';
-import { ChartAxes, type Plot } from './chart-axes.tsx';
-import { ChartCrosshair, ChartReadout, LineKey } from './chart-readout.tsx';
+import { useId, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import type { HistoryRange } from '../api/index.ts';
+import { venueLook } from '../display/index.ts';
+import { type ClosedSpan, type HistoryChart as Chart, linePath, nearestIndex, scaleOf, VALUE_TICKS, valueTicks } from '../history/index.ts';
+import { ChartPointer } from './chart-pointer.tsx';
+import { ChartReadout } from './chart-readout.tsx';
+import { LessAxis } from './less-axis.tsx';
+import { TimeAxis } from './time-axis.tsx';
+import { Tube } from './tube.tsx';
+import { useSize } from './use-size.ts';
+import { FX_CLASS, VENUE_CLASS } from './venue.constants.ts';
 
-/** The width drawn before the chart is measured, and the widths below which it is shorter and the axis tighter. */
-const FIRST_WIDTH = 720;
-const NARROW = 480;
-const TALL = 300;
-const SHORT = 220;
-const MARGIN = { left: 56, right: 16, top: 16, bottom: 32 };
+/** The size drawn before the chart is measured, that of the drawing, and the width below which its axis is tighter. */
+const FIRST = { width: 1240, height: 488 };
+const NARROW = 640;
 
 interface HistoryChartProps {
   readonly chart: Chart;
+  /** When the FX market was closed: the FX rate did not move, and a venue may drift from it. */
+  readonly closed: readonly ClosedSpan[];
+  /** The basis points the chart shows, lowest first. A line under them runs off the bottom. */
+  readonly domain: readonly [number, number];
   readonly limitBps: number;
   readonly range: HistoryRange;
   /** What the chart shows, for a screen reader: the table under it has every value. */
   readonly label: string;
 }
 
-/** Each venue against the FX rate over time, a line per venue, with the limit dashed and a readout on hover. */
-export function HistoryChart({ chart, limitBps, range, label }: HistoryChartProps) {
-  const box = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(FIRST_WIDTH);
+/** Each venue against the FX rate over time, with the limit dashed and a readout at the pointer. */
+export function HistoryChart({ chart, closed, domain: [low, high], limitBps, range, label }: HistoryChartProps) {
+  const [box, { width, height }] = useSize(FIRST);
   const [at, setAt] = useState<number | null>(null);
-  useEffect(() => {
-    const frame = box.current;
-    if (frame === null) {
-      return undefined;
-    }
-
-    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
-    observer.observe(frame);
-
-    return () => observer.disconnect();
-  }, []);
-
-  const height = width < NARROW ? SHORT : TALL;
-  const plot: Plot = { left: MARGIN.left, right: width - MARGIN.right, top: MARGIN.top, bottom: height - MARGIN.bottom };
+  const clip = useId();
+  const plot = { left: width < NARROW ? 60 : 72, right: width - (width < NARROW ? 4 : 16), top: 16, bottom: height - 30 };
   const times = chart.times.map((time) => Date.parse(time));
-  const first = times[0] ?? 0;
-  const last = times.at(-1) ?? first;
+  const [first, last] = [times[0] ?? 0, times.at(-1) ?? 0];
   const x = scaleOf([first, last], [plot.left, plot.right]);
-  const ticks = valueTicks(...valueDomain(chart.lines, limitBps), VALUE_TICKS);
-  const y = scaleOf([ticks[0], ticks.at(-1) ?? ticks[0]], [plot.bottom, plot.top]);
+  const room = (high - low) * 0.06;
+  const y = scaleOf([high + room, low - room], [plot.top, plot.bottom]);
   const xAt = (index: number) => x(times[index]);
-  const step = width < NARROW && range === HistoryRange.Day ? 2 * TICK_MS[range] : TICK_MS[range];
 
   const point = (event: PointerEvent<SVGSVGElement>) => {
     const bounds = event.currentTarget.getBoundingClientRect();
@@ -66,35 +57,22 @@ export function HistoryChart({ chart, limitBps, range, label }: HistoryChartProp
   };
 
   return (
-    <div className="grid gap-3">
-      <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-2 p-0 text-caption text-ink">
+    <div className="relative h-[488px] overflow-x-clip @max-[640px]/card:h-[340px]" ref={box}>
+      <svg
+        className="absolute inset-0 touch-pan-y overflow-visible rounded-chip outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+        width={width} height={height} role="img" aria-label={label} tabIndex={0} onPointerMove={point} onPointerDown={point} onPointerLeave={() => setAt(null)} onKeyDown={key} onBlur={() => setAt(null)}>
+        <clipPath id={clip}>
+          <rect x={plot.left - 2} y={plot.top - 14} width={plot.right - plot.left + 4} height={plot.bottom - plot.top + 14} />
+        </clipPath>
+        <TimeAxis plot={plot} from={first} to={last} x={x} range={range} closed={closed} />
+        <LessAxis plot={plot} ticks={valueTicks(low, high, VALUE_TICKS).filter((tick) => tick >= low - room && tick <= high + room)} limitBps={limitBps} y={y} lit />
+        <Tube d={`M${plot.left},${y(0)}H${plot.right}`} look={FX_CLASS} widths={[4, 1.4]} />
         {chart.lines.map((line) => (
-          <li key={line.venue} className="inline-flex items-center gap-2">
-            <LineKey venue={line.venue} />
-            {venueName(line.venue)}
-          </li>
+          <Tube key={line.venue} d={linePath(line.values, xAt, y)} look={VENUE_CLASS[venueLook(line.venue)]} widths={[2.5, 1]} clip={clip} />
         ))}
-      </ul>
-      <div className="relative min-w-0" ref={box}>
-        <svg
-          className="block touch-pan-y overflow-visible rounded-s focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
-          width={width} height={height} role="img" aria-label={label} tabIndex={0} onPointerMove={point} onPointerLeave={() => setAt(null)} onKeyDown={key} onBlur={() => setAt(null)}>
-          <ChartAxes plot={plot} valueTicks={ticks} timeTicks={timeTicks(first, last, step)} hours={range === HistoryRange.Day} limitBps={limitBps} x={x} y={y} />
-          {chart.lines.map((line) => (
-            <path
-              key={line.venue}
-              d={linePath(line.values, xAt, y)}
-              fill="none"
-              strokeWidth={2}
-              strokeLinejoin="round"
-              strokeLinecap="round"
-              style={{ stroke: `var(--anth-data-${venueTone(line.venue)})` }}
-            />
-          ))}
-          {at === null ? null : <ChartCrosshair plot={plot} lines={chart.lines} at={at} px={xAt(at)} y={y} />}
-        </svg>
-        {at === null ? null : <ChartReadout plot={plot} lines={chart.lines} at={at} time={chart.times[at]} px={xAt(at)} />}
-      </div>
+        {at === null ? null : <ChartPointer plot={plot} lines={chart.lines} at={at} px={xAt(at)} y={y} />}
+      </svg>
+      {at === null ? null : <ChartReadout plot={plot} lines={chart.lines} at={at} time={chart.times[at]} px={xAt(at)} />}
     </div>
   );
 }

@@ -2,22 +2,23 @@ import { Direction, QuoteStatus, ReferenceState } from '@fair-fx/core';
 import { buildPairsResponse, buildRatesResponse } from '@fair-fx/api-schema/testing';
 import {
   ageWords,
-  bestAndWorst,
+  bestOf,
+  byVenue,
   clockTime,
   directionWords,
   formatAmount,
+  formatPaid,
+  fxAmount,
   pairOfSlug,
   PairState,
   pairStateOf,
-  safeSizeFact,
-  safeSizeWords,
-  shortfallBpsWords,
+  rangeWords,
+  reopeningWords,
   shortfallWords,
   shortShortfall,
-  toneOf,
   Verdict,
   verdictOf,
-  verdictWords,
+  weekDayOf,
 } from '@fair-fx/dashboard/display';
 
 const STAMP = { run_time: '2026-12-21T04:21:17.163Z', stale: false, reference_state: ReferenceState.Fresh };
@@ -25,14 +26,13 @@ const VENUE = { venue: 'sdex', status: QuoteStatus.Ok, cause: null, rate: '0.93'
 
 describe('the shortfall in words', () => {
   it.each([
-    { bps: 188, words: '1.88% less than the FX rate', short: '1.88% less', exact: '188 bps less' },
-    { bps: -24, words: '0.24% more than the FX rate', short: '0.24% more', exact: '24 bps more' },
-    { bps: 50, words: '0.50% less than the FX rate', short: '0.50% less', exact: '50 bps less' },
-    { bps: 0, words: 'the same as the FX rate', short: 'Same', exact: '0 bps less' },
-  ])('says $bps bps as "$words"', ({ bps, words, short, exact }) => {
+    { bps: 188, words: '1.88% less than the FX rate', short: '1.88% less' },
+    { bps: -24, words: '0.24% more than the FX rate', short: '0.24% more' },
+    { bps: 50, words: '0.50% less than the FX rate', short: '0.50% less' },
+    { bps: 0, words: 'the same as the FX rate', short: 'Same' },
+  ])('says $bps bps as "$words"', ({ bps, words, short }) => {
     expect(shortfallWords(bps)).toBe(words);
     expect(shortShortfall(bps)).toBe(short);
-    expect(shortfallBpsWords(bps)).toBe(exact);
   });
 });
 
@@ -49,18 +49,14 @@ describe('the state of a pair', () => {
 
 describe('the verdict on a quote', () => {
   it.each([
-    { what: 'a shortfall at the limit', status: QuoteStatus.Ok, bps: 100, pair: PairState.Fresh, verdict: Verdict.Within, tone: 'good', words: 'Within 1%' },
-    { what: 'a venue that pays more', status: QuoteStatus.Ok, bps: -35, pair: PairState.Closed, verdict: Verdict.Within, tone: 'good', words: 'Within 1%' },
-    { what: 'a shortfall past the limit', status: QuoteStatus.Ok, bps: 101, pair: PairState.Fresh, verdict: Verdict.Over, tone: 'bad', words: 'Over 1%' },
-    { what: 'no route', status: QuoteStatus.NoRoute, bps: null, pair: PairState.Fresh, verdict: Verdict.NoRoute, tone: 'quiet', words: 'No route' },
-    { what: 'a failed quote', status: QuoteStatus.Error, bps: null, pair: PairState.Fresh, verdict: Verdict.Failed, tone: 'warning', words: 'Failed' },
-    { what: 'an unknown pair', status: QuoteStatus.Ok, bps: 500, pair: PairState.Unknown, verdict: Verdict.Unknown, tone: 'quiet', words: 'Not judged' },
-  ] as const)('is $verdict for $what', ({ status, bps, pair, verdict, tone, words }) => {
-    const judged = verdictOf(status, bps, 100, pair);
-
-    expect(judged).toBe(verdict);
-    expect(toneOf(judged)).toBe(tone);
-    expect(verdictWords(judged, 100)).toBe(words);
+    { what: 'a shortfall at the limit', status: QuoteStatus.Ok, bps: 100, pair: PairState.Fresh, verdict: Verdict.Within },
+    { what: 'a venue that pays more', status: QuoteStatus.Ok, bps: -35, pair: PairState.Closed, verdict: Verdict.Within },
+    { what: 'a shortfall past the limit', status: QuoteStatus.Ok, bps: 101, pair: PairState.Fresh, verdict: Verdict.Over },
+    { what: 'no route', status: QuoteStatus.NoRoute, bps: null, pair: PairState.Fresh, verdict: Verdict.NoRoute },
+    { what: 'a failed quote', status: QuoteStatus.Error, bps: null, pair: PairState.Fresh, verdict: Verdict.Failed },
+    { what: 'an unknown pair', status: QuoteStatus.Ok, bps: 500, pair: PairState.Unknown, verdict: Verdict.Unknown },
+  ] as const)('is $verdict for $what', ({ status, bps, pair, verdict }) => {
+    expect(verdictOf(status, bps, 100, pair)).toBe(verdict);
   });
 });
 
@@ -73,15 +69,23 @@ describe('numbers and times', () => {
   it('says a time in UTC, and how long ago it was', () => {
     expect(clockTime(STAMP.run_time)).toBe('04:21 UTC');
     expect(ageWords(STAMP.run_time, new Date('2026-12-21T04:21:40Z'))).toBe('just now');
-    expect(ageWords(STAMP.run_time, new Date('2026-12-21T04:25:20Z'))).toBe('4 min ago');
-    expect(ageWords(STAMP.run_time, new Date('2026-12-21T07:30:00Z'))).toBe('3 h ago');
+    expect(ageWords(STAMP.run_time, new Date('2026-12-21T04:25:20Z'))).toBe('4 minutes ago');
+    expect(ageWords(STAMP.run_time, new Date('2026-12-21T07:30:00Z'))).toBe('3 hours ago');
   });
 
-  it('says the safe size with its time and limit, and a venue whose smallest rung failed', () => {
-    expect(safeSizeWords('10000', '100', 'USDC', 100)).toBe('Up to 10,000 USDC stayed within 1%');
-    expect(safeSizeWords('0', '100', 'USDC', 50)).toBe('Not even 100 USDC stayed within 0.5%');
-    expect(safeSizeFact('100000')).toBe('100,000');
-    expect(safeSizeFact('0')).toBe('None');
+  it('writes an amount paid with both cents, so a column lines up', () => {
+    expect(formatPaid('9352')).toBe('9,352.00');
+    expect(formatPaid('93.519985')).toBe('93.52');
+  });
+
+  it('says the days a range covers, with the month once when it is the same', () => {
+    expect(rangeWords(Date.parse('2026-12-15T04:00:00Z'), Date.parse('2026-12-22T04:00:00Z'))).toBe('15 to 22 December');
+    expect(rangeWords(Date.parse('2026-11-22T04:00:00Z'), Date.parse('2026-12-22T04:00:00Z'))).toBe('22 November to 22 December');
+    expect(weekDayOf(Date.parse('2026-12-15T12:00:00Z'))).toBe('Tue 15');
+  });
+
+  it('says when the market opens again, from the hours the collector goes by', () => {
+    expect(reopeningWords()).toBe('Sunday at 22:00 UTC');
   });
 });
 
@@ -100,21 +104,35 @@ describe('the pair and its direction', () => {
   });
 });
 
-describe('the best and worst venue', () => {
-  it('ranks the venues that quoted by what they pay, and leaves out no route', () => {
+describe('the amount at the FX rate', () => {
+  const [pair] = buildPairsResponse().pairs;
+  const reference = { ...buildRatesResponse().reference, rate: '1.0693' } as NonNullable<ReturnType<typeof buildRatesResponse>['reference']>;
+
+  it('divides or multiplies by the price of the euro, by the direction', () => {
+    assert(pair);
+    expect(formatPaid(fxAmount(pair, Direction.BaseToQuote, '10000', reference) ?? '')).toBe('9,351.91');
+    expect(formatPaid(fxAmount(pair, Direction.QuoteToBase, '10000', reference) ?? '')).toBe('10,693.00');
+  });
+
+  it('is unknown when the run read no price', () => {
+    assert(pair);
+    expect(fxAmount(pair, Direction.BaseToQuote, '10000', null)).toBeNull();
+  });
+});
+
+describe('the venues', () => {
+  it('takes the one that pays the most, and leaves out no route', () => {
     const venues = [
       { ...VENUE, venue: 'soroswap', amount_out: '933.04' },
       { ...VENUE, venue: 'sdex', amount_out: '938.10' },
       { ...VENUE, venue: 'aquarius', status: QuoteStatus.NoRoute, amount_out: null, rate: null, shortfall_bps: null },
     ];
 
-    const ranked = bestAndWorst(venues);
-
-    expect(ranked?.best.venue).toBe('sdex');
-    expect(ranked?.worst.venue).toBe('soroswap');
+    expect(bestOf(venues)?.venue).toBe('sdex');
+    expect(bestOf([])).toBeUndefined();
   });
 
-  it('has none when no venue quoted the size', () => {
-    expect(bestAndWorst(buildRatesResponse({ venues: [] }).venues)).toBeUndefined();
+  it('keeps one order, with a venue the drawing does not know last', () => {
+    expect(['soroswap', 'newdex', 'sdex', 'aquarius'].toSorted(byVenue)).toEqual(['sdex', 'aquarius', 'soroswap', 'newdex']);
   });
 });

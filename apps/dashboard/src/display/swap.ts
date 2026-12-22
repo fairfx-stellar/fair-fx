@@ -1,5 +1,6 @@
 import { Direction } from '@fair-fx/core';
 import type { ApiPair } from '@fair-fx/api-schema';
+import type { PairCodes } from './display.types.ts';
 
 /** The codes of what is paid and what comes back, for one direction of `pair`. */
 export interface SwapTokens {
@@ -8,14 +9,14 @@ export interface SwapTokens {
 }
 
 /** What is paid and what comes back: base to quote pays the base token. */
-export function swapTokens(pair: ApiPair, direction: Direction): SwapTokens {
+export function swapTokens(pair: PairCodes, direction: Direction): SwapTokens {
   return direction === Direction.BaseToQuote
     ? { input: pair.base.code, output: pair.quote.code }
     : { input: pair.quote.code, output: pair.base.code };
 }
 
 /** The direction as a reader says it: "USDC to EURC". */
-export function directionWords(pair: ApiPair, direction: Direction): string {
+export function directionWords(pair: PairCodes, direction: Direction): string {
   const { input, output } = swapTokens(pair, direction);
 
   return `${input} to ${output}`;

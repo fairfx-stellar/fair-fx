@@ -1,4 +1,4 @@
-import { exportLinks, historyWindows } from '@fair-fx/dashboard/api';
+import { exportHref, historyWindows } from '@fair-fx/dashboard/api';
 
 const DAY_MS = 86_400_000;
 const NOW = new Date('2026-12-21T04:23:41Z');
@@ -23,14 +23,10 @@ describe('historyWindows', () => {
   });
 });
 
-describe('exportLinks', () => {
-  it('asks the API for whole UTC days: yesterday, and the 7 days before today', () => {
-    const [yesterday, week] = exportLinks('USDC/EURC', NOW);
-
-    expect(yesterday).toEqual({
-      label: 'Yesterday, 2026-12-20',
-      href: 'https://api-453742152970.us-east4.run.app/v1/export.csv?pair=USDC%2FEURC&from=2026-12-20&to=2026-12-21',
-    });
-    expect(week?.href).toContain('from=2026-12-14&to=2026-12-21');
+describe('exportHref', () => {
+  it('asks the API for the 31 whole UTC days before today', () => {
+    expect(exportHref('USDC/EURC', NOW)).toBe(
+      'https://api-453742152970.us-east4.run.app/v1/export.csv?pair=USDC%2FEURC&from=2026-11-20&to=2026-12-21',
+    );
   });
 });

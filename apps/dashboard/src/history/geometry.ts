@@ -1,4 +1,6 @@
+import { DEEPEST_BPS } from './history.constants.ts';
 import type { Line } from './history.types.ts';
+import { medianOf } from './summary.ts';
 
 /** A straight map from `domain` onto `range`. */
 export function scaleOf(domain: readonly [number, number], range: readonly [number, number]): (value: number) => number {
@@ -14,6 +16,19 @@ export function valueDomain(lines: readonly Line[], limitBps: number): [number, 
   const values = lines.flatMap((line) => line.values.filter((value) => value !== null));
 
   return [Math.min(-limitBps, ...values), Math.max(0, ...values)];
+}
+
+/**
+ * The part of `valueDomain` a chart shows. One venue far under the others would press every line flat, so the
+ * chart goes no deeper than `DEEPEST_BPS`, or half as deep again as the best venue's middle point when even
+ * that one is deeper. A line under it runs off the bottom.
+ */
+export function shownDomain(lines: readonly Line[], limitBps: number): [number, number] {
+  const [low, high] = valueDomain(lines, limitBps);
+  const middles = lines.flatMap((line) => medianOf(line.values.filter((value) => value !== null).toSorted((a, b) => a - b)) ?? []);
+  const best = middles.length === 0 ? 0 : Math.max(...middles);
+
+  return [Math.max(low, Math.min(-DEEPEST_BPS, 1.5 * best)), high];
 }
 
 /** An SVG path through the values, lifted at every gap so a missing run is never drawn over. */

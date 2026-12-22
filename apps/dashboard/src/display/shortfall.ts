@@ -30,8 +30,3 @@ export function shortShortfall(bps: number): string {
 
   return `${measuredPercent(bps)} ${bps > 0 ? 'less' : 'more'}`;
 }
-
-/** The exact value for a reader who wants it, on hover: "188 bps less". */
-export function shortfallBpsWords(bps: number): string {
-  return `${Math.abs(bps)} bps ${bps >= 0 ? 'less' : 'more'}`;
-}

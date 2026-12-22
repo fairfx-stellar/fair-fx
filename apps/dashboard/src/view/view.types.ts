@@ -1,7 +1,10 @@
-/** One page in the sidebar. */
+import type { IconName } from './icon.tsx';
+
+/** One page in the rail. */
 export interface NavPage {
   readonly title: string;
   readonly href: string;
+  readonly icon: IconName;
 }
 
 /** One answer of a choice kept in the address: its value in the query string and its words. */

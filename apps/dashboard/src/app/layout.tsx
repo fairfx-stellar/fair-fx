@@ -1,31 +1,35 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
+import { Roboto, Tilt_Neon } from 'next/font/google';
 import type { ReactNode } from 'react';
 import '../anthing/components/theme/theme.css';
 import './app.css';
-import { readPairs } from '../api/index.ts';
-import { pairSlug } from '../display/index.ts';
+import { FIRST_PAIR, pairSlug } from '../display/index.ts';
 import { Shell } from '../view/shell.tsx';
+
+/** The pair the rail leads to. It is not asked of the API: every page would wait for that answer, with nothing on screen. */
+const HOME = `/pair/${pairSlug(FIRST_PAIR.pair)}`;
+
+const roboto = Roboto({ subsets: ['latin'], variable: '--font-roboto' });
+const tilt = Tilt_Neon({ subsets: ['latin'], variable: '--font-tilt' });
 
 export const metadata: Metadata = {
   title: 'FairFX: is this rate fair?',
   description: 'What each Stellar venue pays for a stablecoin swap, against the FX rate, measured every 5 minutes.',
 };
 
-export default async function RootLayout({ children }: { children: ReactNode }) {
-  // Without the pairs the sidebar still leads to the overview and to the page about FairFX.
-  const pairs = await readPairs().then((answer) => answer.pairs, () => []);
-  const pages = [
-    { title: 'Overview', href: '/' },
-    ...pairs.flatMap((pair) => [
-      { title: pair.pair, href: `/pair/${pairSlug(pair.pair)}` },
-      { title: 'History', href: `/pair/${pairSlug(pair.pair)}/history` },
-    ]),
-  ];
+export const viewport: Viewport = { themeColor: '#0b0a10', viewportFit: 'cover' };
 
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" data-look="plain" className="h-full">
-      <body className="m-0 h-full bg-page font-sans text-body leading-body text-ink">
-        <Shell pages={pages} more={[{ title: 'About', href: '/about' }]}>
+    <html lang="en" data-look="fairfx" className={`${roboto.variable} ${tilt.variable}`}>
+      <body className="m-0 bg-bg font-sans text-body text-ink antialiased">
+        <Shell
+          pages={[
+            { title: 'Overview', href: '/', icon: 'dashboard' },
+            { title: 'Compare', href: HOME, icon: 'table_chart' },
+            { title: 'History', href: `${HOME}/history`, icon: 'show_chart' },
+          ]}
+          more={[{ title: 'About', href: '/about', icon: 'info' }]}>
           {children}
         </Shell>
       </body>

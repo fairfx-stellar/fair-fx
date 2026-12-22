@@ -31,12 +31,12 @@ export const TICK_MS: Record<HistoryRange, number> = {
 /** About how many ticks the value axis has. */
 export const VALUE_TICKS = 5;
 
-/** What one point of the chart is, said under it. */
+/** What one point of the chart is, said over it. */
 export const BUCKET_WORDS: Record<HistoryRange, string> = {
-  [HistoryRange.Day]: 'Each point is one run, every 5 minutes.',
-  [HistoryRange.Week]: 'Each point is the mean of an hour of runs.',
-  [HistoryRange.Month]: 'Each point is the mean of 4 hours of runs.',
+  [HistoryRange.Day]: 'One point a run, every 5 minutes.',
+  [HistoryRange.Week]: 'One point an hour, the average of its runs.',
+  [HistoryRange.Month]: 'One point every 4 hours, the average of their runs.',
 };
 
-/** The size a history shows until a reader picks another, in whole units of the input token. */
-export const DEFAULT_HISTORY_SIZE = '10000';
+/** How far under the FX rate a chart goes, in basis points, unless every venue is deeper: 4.2 %. */
+export const DEEPEST_BPS = 420;

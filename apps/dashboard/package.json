@@ -12,6 +12,9 @@
     "./api": {
       "@fair-fx/source": "./src/api/index.ts"
     },
+    "./curve": {
+      "@fair-fx/source": "./src/curve/index.ts"
+    },
     "./history": {
       "@fair-fx/source": "./src/history/index.ts"
     },
