@@ -2,11 +2,13 @@ import { QuoteStatus, ReferenceState } from '@fair-fx/core';
 import { HistoryRange } from '@fair-fx/dashboard/api';
 import {
   bucketValues,
+  closedSpans,
   historyChart,
   linePath,
   medianOf,
   nearestIndex,
   scaleOf,
+  shownDomain,
   summarize,
   timeTicks,
   valueDomain,
@@ -64,6 +66,19 @@ describe('the summary of a venue', () => {
   });
 });
 
+describe('the hours the market was closed', () => {
+  const closed = (minutes: number) => ({ ...point(minutes, 10), reference_state: ReferenceState.Closed });
+
+  it('lasts from the first closed run to the next open one', () => {
+    expect(closedSpans([point(0, 10), closed(5), closed(10), point(15, 10)])).toEqual([{ fromMs: FROM + 5 * 60_000, toMs: FROM + 15 * 60_000 }]);
+  });
+
+  it('ends at the last run when the market is still closed, and is empty when it never was', () => {
+    expect(closedSpans([closed(0), closed(5)])).toEqual([{ fromMs: FROM, toMs: FROM + 5 * 60_000 }]);
+    expect(closedSpans([point(0, 10)])).toEqual([]);
+  });
+});
+
 describe('the ticks', () => {
   it('rounds the value axis and covers both ends', () => {
     expect(valueTicks(-120, 30, 5)).toEqual([-150, -100, -50, 0, 50]);
@@ -85,6 +100,17 @@ describe('the geometry of the chart', () => {
 
   it('covers zero and the limit, however good every venue was', () => {
     expect(valueDomain([{ venue: 'sdex', values: [20, null, 35] }], 100)).toEqual([-100, 35]);
+  });
+
+  it('goes no deeper than 4.2% for one venue far under the others', () => {
+    const lines = [{ venue: 'sdex', values: [20, 10] }, { venue: 'soroswap', values: [-360, -5569] }];
+
+    expect(shownDomain(lines, 100)).toEqual([-420, 20]);
+  });
+
+  it('goes as deep as the best venue needs when every venue is deeper, and no deeper than the worst value', () => {
+    expect(shownDomain([{ venue: 'sdex', values: [-1700, -1800, -1750] }, { venue: 'soroswap', values: [-7000] }], 100)).toEqual([-2625, 0]);
+    expect(shownDomain([{ venue: 'sdex', values: [-120] }], 100)).toEqual([-120, 0]);
   });
 
   it('lifts the pen at a gap', () => {

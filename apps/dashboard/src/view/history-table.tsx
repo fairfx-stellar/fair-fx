@@ -1,6 +1,6 @@
 import { dayAndClock, venueName } from '../display/index.ts';
 import type { HistoryChart } from '../history/index.ts';
-import { readoutWords } from './chart-readout.tsx';
+import { readoutWords } from './readout-words.ts';
 import { FactsTable } from './facts-table.tsx';
 import { narrowAt } from './narrow.ts';
 
@@ -12,7 +12,7 @@ export function HistoryTable({ chart }: { chart: HistoryChart }) {
 
   return (
     <details className="group">
-      <summary className="cursor-pointer text-caption text-ink-2 group-open:mb-3">Every point of the chart, as a table</summary>
+      <summary className="cursor-pointer rounded-chip px-2 text-body text-ink-2 group-open:mb-3 focus-visible:outline-2 focus-visible:outline-ink">Every point of the chart, as a table</summary>
       <FactsTable
         label="Every point of the chart"
         nameColumn="Time"

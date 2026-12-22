@@ -18,3 +18,6 @@ export const HISTORY_WINDOW_MS = 7 * DAY_MS;
 
 /** A history ends at the start of the current 5 minute slot, so its address stays the same for 5 minutes. */
 export const SLOT_MS = 300_000;
+
+/** The days one CSV covers: the longest range the API exports. */
+export const EXPORT_DAYS = 31;

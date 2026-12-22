@@ -1,16 +1,11 @@
 import { Direction } from '@fair-fx/core';
-import type { ApiPair } from '@fair-fx/api-schema';
 import { HistoryRange } from '../api/index.ts';
-import { formatAmount, LIMITS_BPS, percentOf, swapTokens } from '../display/index.ts';
+import { directionWords, formatAmount, LIMITS_BPS, type PairCodes, percentOf } from '../display/index.ts';
 import type { ChoiceOption } from './view.types.ts';
 
-/** Both directions of `pair`, as short as a choice side by side: "USDC→EURC". */
-export function directionOptions(pair: ApiPair): ChoiceOption[] {
-  return [Direction.BaseToQuote, Direction.QuoteToBase].map((direction) => {
-    const { input, output } = swapTokens(pair, direction);
-
-    return { id: direction, label: `${input}→${output}` };
-  });
+/** Both directions of `pair`: "USDC to EURC". */
+export function directionOptions(pair: PairCodes): ChoiceOption[] {
+  return [Direction.BaseToQuote, Direction.QuoteToBase].map((direction) => ({ id: direction, label: directionWords(pair, direction) }));
 }
 
 /** The limits a reader can pick: "0.5%", "1%", "2%". */
@@ -26,7 +21,7 @@ export function sizeOptions(ladder: readonly string[], token: string): ChoiceOpt
 /** The ranges a history is shown over. */
 export function rangeOptions(): ChoiceOption[] {
   const labels: Record<HistoryRange, string> = {
-    [HistoryRange.Day]: '24 h',
+    [HistoryRange.Day]: '24 hours',
     [HistoryRange.Week]: '7 days',
     [HistoryRange.Month]: '30 days',
   };

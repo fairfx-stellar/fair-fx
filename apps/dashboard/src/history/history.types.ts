@@ -24,3 +24,9 @@ export interface VenueSummary {
   readonly median: number | null;
   readonly worst: number | null;
 }
+
+/** A stretch of time the FX market was closed for. */
+export interface ClosedSpan {
+  readonly fromMs: number;
+  readonly toMs: number;
+}

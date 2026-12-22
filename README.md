@@ -266,25 +266,26 @@ pnpm --filter @fair-fx/dashboard dev           # the same, rebuilt on each chang
 
 - A Next.js app over the public API: it reads no database. `FAIRFX_API_URL` points it at another API,
   such as `pnpm api` on this machine.
-- Four pages. `/`: the FX rate, who pays the most and the least at three sizes, and the largest size
-  each venue took inside the limit. `/pair/usdc-eurc`: every venue at every size of the ladder.
-  `/pair/usdc-eurc/history`: each venue against the FX rate over 24 hours, 7 days or 30 days, with
-  how often it stayed inside the limit, and every point as a table. `/about`: the method, what a number
-  does not say, and links to the API's CSV.
+- Four pages. `/`: the most one swap gets and on which venue, what the others pay for it, and how each
+  venue pays less as the swap grows, with the largest size inside the limit. `/pair/usdc-eurc`: every
+  venue at every size of the ladder. `/pair/usdc-eurc/history`: each venue against the FX rate over 24
+  hours, 7 days or 30 days, with how often it stayed inside the limit, and every point as a table.
+  `/about`: the method, what a number does not say, and the last 31 days as CSV.
+- The green line is always the FX rate, a venue under it pays less, and the dashed line is the limit. A
+  run that cannot be judged, or a page that could not load, has its lines unlit. A venue has a shape and
+  a name beside its colour: a circle for SDEX, a square for Aquarius, a triangle for Soroswap.
 - The choices of a page (direction, limit, size, range) are kept in its address, so a link shows what
   its sender saw.
 - The server asks the API, not the browser, and keeps each answer: a minute for the latest run, 5
   minutes for a history. The API limits requests per address, and every visitor shares the server's.
-  The CSV links go from the browser to the API, so each visitor's downloads count against their own address.
-- Where the design catalog at design.anth.ing has a part for the job (the split layout, group, row,
-  table, segmented, select, badge, message), the page uses it. Everything else is styled with Tailwind,
-  whose theme in `src/app/app.css` is the catalog's tokens (`text-ink-2`, `gap-5`, `rounded-m`). Its
-  reset is left out, so the catalog's parts look as they came. No other CSS is written.
+  The CSV link goes from the browser to the API, so each visitor's downloads count against their own address.
+- The page is styled with Tailwind, whose theme in `src/app/app.css` holds the look's colours, type,
+  spacing and radii (`text-ink-2`, `gap-5`, `rounded-card`); there is a dark look only. The button, the
+  table, the checkbox and the loading shapes are the design catalog's, from design.anth.ing. Tailwind's
+  reset is left out, so those parts look as they came. No other CSS is written.
 - The parts under `src/anthing/` are copied as they are, with the catalog's `add.sh`; the lint rules for
   the rest of the repo do not apply to them. For them the dashboard's `tsconfig.json` also turns off
   `exactOptionalPropertyTypes` and `noUncheckedIndexedAccess`.
-- On a phone the catalog's table shows one fact and two details for each row, so a table with a column
-  per venue would leave a fourth venue out there. Three venues are quoted today.
 - Next is set not to write an `AGENTS.md` into the app (`agentRules`, `experimental.agentUpgrade`).
 
 ### The collector image

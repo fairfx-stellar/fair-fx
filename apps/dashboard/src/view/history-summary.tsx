@@ -1,42 +1,39 @@
-import { percentOf, shortShortfall, venueName } from '../display/index.ts';
+import { countWords, percentOf, shortShortfall, venueLook, venueName } from '../display/index.ts';
 import type { VenueSummary } from '../history/index.ts';
-import { FactsTable } from './facts-table.tsx';
+import { Card } from './card.tsx';
+import { shareWords } from './share-words.ts';
+import { VenueMark } from './venue-mark.tsx';
+import { VENUE_CLASS } from './venue.constants.ts';
 
-/** The share of judged runs inside the limit: "97% of 2,016 runs". */
-export function withinWords(summary: VenueSummary): string {
-  if (summary.judged === 0) {
-    return 'No run judged';
-  }
-
-  const share = Math.round((summary.within / summary.judged) * 100);
-
-  return `${share}% of ${runsWords(summary.judged)}`;
-}
-
-/** A count of runs: "1 run", "6 runs". */
-export function runsWords(count: number): string {
-  return `${count.toLocaleString('en-US')} ${count === 1 ? 'run' : 'runs'}`;
-}
-
-/** How each venue did over the range, from every run: how often inside the limit, typical, worst, unquoted. */
-export function HistorySummary({ summaries, limitBps }: { summaries: readonly VenueSummary[]; limitBps: number }) {
-  const shortfall = (bps: number | null) => (bps === null ? 'None' : shortShortfall(bps));
+/** How one venue did over the range, from every run: how often inside the limit, the middle run and the worst. */
+export function HistorySummary({ summary, limitBps }: { summary: VenueSummary; limitBps: number }) {
+  const { venue, within, judged, unquoted, median, worst } = summary;
 
   return (
-    <FactsTable
-      label="How each venue did over the range"
-      nameColumn="Venue"
-      columns={[
-        { id: 'within', name: `Within ${percentOf(limitBps)}`, narrow: 'fact', lead: 'Within' },
-        { id: 'median', name: 'Typical', narrow: 'detail', lead: 'Typical' },
-        { id: 'worst', name: 'Worst', narrow: 'detail', lead: 'Worst' },
-        { id: 'unquoted', name: 'No quote', narrow: 'away', lead: 'No quote' },
-      ]}
-      rows={summaries.map((summary) => ({
-        id: summary.venue,
-        name: venueName(summary.venue),
-        cells: [withinWords(summary), shortfall(summary.median), shortfall(summary.worst), runsWords(summary.unquoted)],
-      }))}
-    />
+    <Card label={venueName(venue)} className="flex flex-col gap-3 px-5 py-[20px]">
+      <div className="flex flex-wrap items-center justify-between gap-x-3">
+        <h2 className="m-0 flex items-center gap-2 text-lead font-medium">
+          <VenueMark venue={venue} />
+          {venueName(venue)}
+        </h2>
+        <span className="text-ink-2 tabular-nums">{judged === 0 ? 'No run judged' : `${within.toLocaleString('en-US')} of ${countWords(judged, 'run')}`}</span>
+      </div>
+      {judged === 0 ? null : (
+        <>
+          <p className="m-0 flex items-baseline gap-3 text-ink-2">
+            <span className="font-neon text-figure text-ink">{shareWords(within, judged)}</span>
+            inside {percentOf(limitBps)}
+          </p>
+          <div className="h-[8px] overflow-hidden rounded-[4px] bg-surface-3">
+            <div className={`h-full rounded-[4px] ${VENUE_CLASS[venueLook(venue)].background}`} style={{ width: `${(within / judged) * 100}%` }} />
+          </div>
+          <p className="m-0 flex flex-wrap justify-between gap-x-3 text-ink-2 tabular-nums">
+            <span>Middle run {shortShortfall(median ?? 0)}</span>
+            <span>Worst {shortShortfall(worst ?? 0)}</span>
+          </p>
+        </>
+      )}
+      {unquoted === 0 ? null : <p className="m-0 text-caption text-ink-2">No quote in {countWords(unquoted, 'run')}</p>}
+    </Card>
   );
 }

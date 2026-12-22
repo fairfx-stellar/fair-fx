@@ -1,3 +1,5 @@
+import type { ApiPair } from '@fair-fx/api-schema';
+
 /** How far a pair can be judged, from the run it is read from. */
 export enum PairState {
   /** The FX rate is recent: each quote can be judged against it. */
@@ -18,5 +20,16 @@ export enum Verdict {
   Unknown = 'unknown',
 }
 
-/** The tone a verdict is shown in, as the design catalog names them. */
-export type Tone = 'quiet' | 'good' | 'warning' | 'bad';
+/** How a venue is drawn on every page: its colour and its shape, a circle, a square or a triangle. */
+export enum VenueLook {
+  Sdex = 'sdex',
+  Aquarius = 'aquarius',
+  Soroswap = 'soroswap',
+  Other = 'other',
+}
+
+/** A pair and the codes of its two tokens: all a page needs to name them. */
+export interface PairCodes extends Pick<ApiPair, 'pair'> {
+  readonly base: Pick<ApiPair['base'], 'code'>;
+  readonly quote: Pick<ApiPair['quote'], 'code'>;
+}

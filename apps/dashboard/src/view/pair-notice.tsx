@@ -1,26 +1,25 @@
-import { SECONDS_PER_MINUTE, STALE_AFTER_SECONDS } from '@fair-fx/api-schema';
-import { Badge } from '../anthing/components/badge/badge';
-import { PairState } from '../display/index.ts';
+import { SECONDS_PER_MINUTE, STALE_AFTER_SECONDS, type RunStamp } from '@fair-fx/api-schema';
+import { PairState, pairStateOf, reopeningWords } from '../display/index.ts';
+import { Notice } from './notice.tsx';
 
-/**
- * What a reader must know before the numbers: the FX market is closed, or the pair cannot be judged.
- * Nothing when the rate is fresh.
- */
-export function PairNotice({ state }: { state: PairState }) {
+/** What to know about the run on the page: the FX market is closed, or its quotes cannot be judged. Nothing when it is fresh. */
+export function PairNotice({ stamp }: { stamp: RunStamp }) {
+  const state = pairStateOf(stamp);
   if (state === PairState.Fresh) {
     return null;
   }
 
-  const closed = state === PairState.Closed;
+  if (state === PairState.Closed) {
+    return (
+      <Notice
+        kind="info"
+        title={`The FX market is closed until ${reopeningWords()}`}
+        text="The FX rate does not move until then. Venues still quote, and are compared with the last rate."
+      />
+    );
+  }
 
-  return (
-    <p className="m-0 flex flex-wrap items-baseline gap-x-2 gap-y-1 leading-normal text-pretty" role="status">
-      <Badge tone="warning">{closed ? 'Market closed' : 'Not judged'}</Badge>
-      <span className="text-ink-2">
-        {closed
-          ? 'The FX rate does not move while the market is closed. Venues still quote, and may drift from it.'
-          : `The latest run is more than ${STALE_AFTER_SECONDS / SECONDS_PER_MINUTE} minutes old, or it read no recent FX rate, so these quotes are shown without a judgement.`}
-      </span>
-    </p>
-  );
+  const why = stamp.stale ? `The latest run is more than ${STALE_AFTER_SECONDS / SECONDS_PER_MINUTE} minutes old` : 'The latest run read no recent FX rate';
+
+  return <Notice kind="warning" title="These quotes are not judged" text={`${why}, so the amounts are shown without saying if they are fair.`} />;
 }

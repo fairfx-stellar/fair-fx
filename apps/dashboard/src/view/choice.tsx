@@ -1,37 +1,24 @@
 'use client';
 
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Segmented } from '../anthing/components/segmented/segmented';
-import { Select } from '../anthing/components/select/select';
+import { Menu } from './menu.tsx';
+import { Segments } from './segments.tsx';
+import { useChoice } from './use-choice.ts';
 import type { ChoiceOption } from './view.types.ts';
 
 interface ChoiceProps {
   readonly label: string;
-  /** The query parameter the choice is kept in, so a link or a reload shows the same. */
+  /** The query parameter the choice is kept in. */
   readonly param: string;
   readonly options: readonly ChoiceOption[];
   readonly value: string;
-  /** A menu in place of choices side by side: for five or more. */
+  /** A menu in place of choices side by side: for more than three. */
   readonly menu?: boolean;
 }
 
-/** A choice kept in the page's address. Choosing one replaces the address and the page reads again. */
+/** A choice of a page or a card, kept in the address. */
 export function Choice({ label, param, options, value, menu = false }: ChoiceProps) {
-  const router = useRouter();
-  const path = usePathname();
-  const query = useSearchParams();
-  const choose = (chosen: string) => {
-    const next = new URLSearchParams(query);
-    next.set(param, chosen);
-    router.replace(`${path}?${next}`, { scroll: false });
-  };
+  const [shown, choose] = useChoice(param, value);
+  const Control = menu ? Menu : Segments;
 
-  // The menu is a row of the catalog, its name beside its value: it gets the room of one among the choices.
-  return menu ? (
-    <div className="w-56">
-      <Select label={label} options={[...options]} value={value} onChange={choose} />
-    </div>
-  ) : (
-    <Segmented label={label} options={[...options]} value={value} onChange={choose} />
-  );
+  return <Control label={label} options={options} value={shown} onChoose={choose} />;
 }
